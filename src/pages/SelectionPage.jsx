@@ -111,6 +111,8 @@ const [sidebarOpen, setSidebarOpen] = useState({ category: true, color: true, si
     setSidebarOpen((current) => ({ ...current, [key]: !current[key] }))
 
   const [colourFilter, setColourFilter] = useState([])
+  /* 颜色一次只放 12 个，Show more 每次再放 12 个（跟参考站一致）。 */
+  const [colourShown, setColourShown] = useState(12)
 const [sizeFilter, setSizeFilter] = useState([])
 
 const toggleInList = (setter) => (value) =>
@@ -1040,7 +1042,7 @@ const visible = useMemo(() => {
                     <>
                       <p className="mt-1 text-[11px] text-charcoal/45">Match all</p>
                       <div className="mt-3 grid grid-cols-5 gap-x-2 gap-y-3">
-                        {colourOptions.map((option) => {
+                        {colourOptions.slice(0, colourShown).map((option) => {
                           const active = colourFilter.includes(option.name)
                           return (
                             <button
@@ -1059,6 +1061,24 @@ const visible = useMemo(() => {
                           )
                         })}
                       </div>
+                      {colourOptions.length > colourShown && (
+                        <button
+                          type="button"
+                          onClick={() => setColourShown((current) => current + 12)}
+                          className="mt-3 text-[11px] font-medium text-charcoal/70 hover:text-charcoal"
+                        >
+                          + Show more
+                        </button>
+                      )}
+                      {colourShown > 12 && (
+                        <button
+                          type="button"
+                          onClick={() => setColourShown(12)}
+                          className="mt-3 ml-3 text-[11px] font-medium text-charcoal/70 hover:text-charcoal"
+                        >
+                          − Show less
+                        </button>
+                      )}
                       {colourFilter.length > 0 && (
                         <button
                           type="button"

@@ -3,6 +3,7 @@ import { Heart, ChevronDown } from './icons.jsx'
 import QuantityStepper from './QuantityStepper.jsx'
 import ProductImage from './ProductImage.jsx'
 import { sizedImage, imageSrcSet, CARD_IMAGE_SIZES } from '../utils/image.js'
+import { colourHex } from '../data/colourSwatch.js'
 import { PLACEHOLDER_IMAGE, specTypeLabel } from '../utils/variantImage.js'
 import { soldOutSummary } from '../utils/soldOut.js'
 import { listingKnownFor } from '../store/linkStore.js'
@@ -379,11 +380,9 @@ function ProductCard({
                     active ? 'ring-charcoal/70' : 'ring-charcoal/15 hover:ring-charcoal/40'
                   }`}
                 >
-                  <img
-                    src={sizedImage(colourMap[colour], 80)}
-                    alt={colour}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
+                  <span
+                    className="block h-full w-full"
+                    style={{ backgroundColor: colourHex(colour) }}
                   />
                 </button>
               )
