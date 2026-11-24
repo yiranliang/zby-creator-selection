@@ -348,14 +348,21 @@ function ProductCard({
                 }}
                 aria-label={colour}
                 title={colour}
-                className={`h-5 w-5 shrink-0 overflow-hidden rounded-full ring-1 transition ${
+                className={`group/sw relative h-5 w-5 shrink-0 rounded-[2px] ring-1 transition ${
                   active ? 'ring-charcoal/70' : 'ring-charcoal/15 hover:ring-charcoal/40'
                 }`}
               >
                 <span
-                  className="block h-full w-full"
+                  className="block h-full w-full rounded-[2px]"
                   style={{ backgroundColor: colourHex(colour) }}
                 />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-7 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-md bg-charcoal px-1.5 py-0.5 text-[10px] font-medium text-white opacity-0 shadow-md transition-opacity duration-150 group-hover/sw:opacity-100"
+                >
+                  {colour}
+                  <span className="absolute left-1/2 top-full h-0 w-0 -translate-x-1/2 border-x-[3px] border-t-[3px] border-x-transparent border-t-charcoal" />
+                </span>
               </button>
             )
           })}
