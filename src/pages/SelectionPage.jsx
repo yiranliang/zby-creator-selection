@@ -106,6 +106,30 @@ export default function SelectionPage() {
  */
 const { brands: brandList, nameOf: brandName } = useBrands()
 /* 左侧栏筛选：颜色 / 尺码，多选为 AND（Match all）。 */
+  /* 侧栏两级：先分组、后分类。分组顺序取后台设置里的 categoryGroupOrder。 */
+  const [openGroups, setOpenGroups] = useState({})
+  const sidebarGroups = useMemo(() => {
+    const order = Array.isArray(categoryGroupOrder) ? categoryGroupOrder : []
+    const map = categoryGroups || {}
+    const byGroup = new Map()
+    for (const name of categoryList) {
+      const count = categoryCounts?.[name] || 0
+      if (!count) continue
+      const title = map[name] || "Other"
+      if (!byGroup.has(title)) byGroup.set(title, { title, total: 0, items: [] })
+      const entry = byGroup.get(title)
+      entry.total += count
+      entry.items.push({ name, count })
+    }
+    const list = [...byGroup.values()]
+    list.sort((a, b) => {
+      const ia = order.indexOf(a.title)
+      const ib = order.indexOf(b.title)
+      return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib)
+    })
+    return list
+  }, [categoryList, categoryGroups, categoryGroupOrder, categoryCounts])
+
 const [sidebarOpen, setSidebarOpen] = useState({ category: true, color: true, size: true })
   const toggleSection = (key) =>
     setSidebarOpen((current) => ({ ...current, [key]: !current[key] }))
@@ -1039,25 +1063,49 @@ const visible = useMemo(() => {
               />
               {sidebarOpen.category && (
                 <nav className="mt-1 space-y-1">
-                  {categoryList
-                    .filter((name) => (categoryCounts?.[name] || 0) > 0)
-                    .map((name) => (
-                      <button
-                        key={name}
-                        type="button"
-                        onClick={() => handleViewChange(name)}
-                        className={`flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[12px] transition ${
-                          activeCategory === name
-                            ? 'font-semibold text-charcoal'
-                            : 'text-charcoal/65 hover:text-charcoal'
-                        }`}
-                      >
-                        <span className="truncate">{name}</span>
-                        <span className="shrink-0 text-[10.5px] tabular-nums text-charcoal/40">
-                          {categoryCounts[name]}
-                        </span>
-                      </button>
-                    ))}
+                  {sidebarGroups.map((group) => {
+                    const holdsActive = group.items.some((item) => item.name === activeCategory)
+                    const open = openGroups[group.title] ?? holdsActive
+                    return (
+                      <div key={group.title}>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOpenGroups((current) => ({ ...current, [group.title]: !open }))
+                          }
+                          aria-expanded={open}
+                          className="flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[12px] font-medium text-charcoal transition"
+                        >
+                          <span className="truncate">{group.title.toUpperCase()}</span>
+                          <span className="flex shrink-0 items-baseline gap-1.5 text-[10.5px] tabular-nums text-charcoal/40">
+                            {group.total}
+                            <span aria-hidden="true">{open ? '▾' : '▸'}</span>
+                          </span>
+                        </button>
+                        {open && (
+                          <div className="mt-1 space-y-1 pl-3">
+                            {group.items.map((item) => (
+                              <button
+                                key={item.name}
+                                type="button"
+                                onClick={() => handleViewChange(item.name)}
+                                className={`flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[12px] transition ${
+                                  activeCategory === item.name
+                                    ? 'font-semibold text-charcoal'
+                                    : 'text-charcoal/65 hover:text-charcoal'
+                                }`}
+                              >
+                                <span className="truncate">{item.name}</span>
+                                <span className="shrink-0 text-[10.5px] tabular-nums text-charcoal/40">
+                                  {item.count}
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
                 </nav>
               )}
 
