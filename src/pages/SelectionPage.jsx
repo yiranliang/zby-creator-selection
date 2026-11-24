@@ -832,6 +832,9 @@ const visibleProducts = pageRows
         brandIds={brandIds}
         onBrandChange={selectBrand}
         onHome={() => {
+          /* 字标 = 回到全品牌。单品牌链接下品牌行只显示当前品牌，
+           * 没有这条"退出口"红人就再也回不到全品牌了。 */
+          selectBrand([])
           setActiveCategory('All')
           setHomeTick((tick) => tick + 1)
         }}

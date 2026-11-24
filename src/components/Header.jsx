@@ -155,6 +155,15 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
           {/* 品牌 logo：ZBY Group 右侧，只放图，点图即过滤（PC） */}
           {brands.length > 1 && (brandIds.length !== 1 || brands.some((b) => b.id === brandIds[0])) && (
             <div className="ml-1 flex min-w-0 flex-1 items-center gap-5 overflow-x-auto">
+              {brandIds.length === 1 && (
+                <button
+                  type="button"
+                  onClick={() => onBrandChange?.([])}
+                  className="shrink-0 text-[11px] font-medium tracking-[0.08em] text-charcoal/55 transition hover:text-charcoal"
+                >
+                  All brands
+                </button>
+              )}
               {brands
                 .filter((brand) => brandIds.length !== 1 || brand.id === brandIds[0])
                 .map((brand) => {
