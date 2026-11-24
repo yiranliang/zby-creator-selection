@@ -433,6 +433,8 @@ const {
   }, [categoryCounts, categoryOrder])
 
   /* 侧栏两级：先分组、后分类。分组顺序取后台设置里的 categoryGroupOrder。 */
+  const [filtersOpen, setFiltersOpen] = useState(false)
+
   const [openGroups, setOpenGroups] = useState({})
   const sidebarGroups = useMemo(() => {
     const order = Array.isArray(categoryGroupOrder) ? categoryGroupOrder : []
@@ -956,106 +958,9 @@ const visible = useMemo(() => {
     showToast('Selection cleared', 'default')
   }
 
-  return (
-    <div className="min-h-screen bg-cream">
-      {/* 顶栏：Logo + 菜单 + 搜索同一行，滚动时整条吸顶；Hero 在它下面滚走。 */}
-      <Header
-        influencerName={influencerName}
-        brands={brandList}
-        brandIds={brandIds}
-        onBrandChange={selectBrand}
-        search={<SearchBox value={query} onChange={setQuery} />}
-        onHome={() => {
-          /* 字标 = 回到全品牌。单品牌链接下品牌行只显示当前品牌，
-           * 没有这条"退出口"红人就再也回不到全品牌了。 */
-          selectBrand([])
-          setActiveCategory('All')
-          setHomeTick((tick) => tick + 1)
-        }}
-      >
-        <SiteNav
-          hideDesktopSearch
-          brands={brandList}
-          brandIds={brandIds}
-          onBrandChange={selectBrand}
-          categories={categoryList}
-        categoryGroups={categoryGroups}
-        categoryGroupOrder={categoryGroupOrder}
-          categoryCounts={categoryCounts}
-          active={activeCategory}
-          total={catalogue.length}
-          onChange={handleViewChange}
-          query={query}
-          onQueryChange={setQuery}
-          dealsCount={regularPool.length}
-          campaignCount={campaignPool.length}
-          campaignLabel={campaignTabLabel}
-          tagCounts={tagCounts}
-          bucketCounts={dealBucketCounts}
-          dealStateCounts={dealStateCounts}
-          saleZone={saleZone}
-          dealState={dealState}
-          dealBucket={dealBucket}
-          onPickDealState={(id) => {
-            setDealState(id === 'all' ? null : id)
-            setSaleZone('deals')
-          }}
-          onPickDealBucket={(id) => {
-            setDealBucket(id === 'all' ? null : id)
-            setSaleZone('campaign')
-          }}
-          homeTick={homeTick}
-          holidayLabel={holidayLabel}
-        />
-      </Header>
-
-      {/* 面包屑：Home > Collection > 当前视图（参考站的做法，只有层级不抢戏） */}
-      <nav
-        aria-label="Breadcrumb"
-        className="mx-auto w-full max-w-[88rem] px-5 pt-4 text-[11.5px] text-charcoal/55 sm:px-8"
-      >
-        <ol className="flex items-center gap-2">
-          <li>
-            <button
-              type="button"
-              onClick={() => {
-                /* Home = 回到全品牌 + All products，并滚回顶部 */
-                selectBrand([])
-                handleViewChange('All')
-                window.scrollTo({ top: 0, behavior: 'smooth' })
-              }}
-              className="transition hover:text-charcoal"
-            >
-              Home
-            </button>
-          </li>
-          <li aria-hidden="true" className="text-charcoal/30">›</li>
-          <li>
-            <button
-              type="button"
-              onClick={() => {
-                /* Collection = 当前品牌下的全部商品 */
-                handleViewChange('All')
-                window.scrollTo({ top: 0, behavior: 'smooth' })
-              }}
-              className="transition hover:text-charcoal"
-            >
-              Collection
-            </button>
-          </li>
-          <li aria-hidden="true" className="text-charcoal/30">›</li>
-          <li className="font-medium uppercase tracking-[0.04em] text-charcoal">
-            {activeCategory === 'All' ? 'Sale' : activeCategory}
-          </li>
-        </ol>
-      </nav>
-
-      {/* Bottom padding keeps the sticky bar off the last row */}
-      <main className="pb-32 pt-2 sm:pb-36 sm:pt-3">
-        <div className="mx-auto flex w-full max-w-[88rem] gap-8 px-5 sm:px-8">
-          {/* 左侧分类栏：只有 PC 显示；手机上分类在抽屉里 */}
-          <aside className="hidden w-44 shrink-0 lg:block">
-            <div className="sticky top-[calc(var(--site-nav-h,7rem)+1.25rem)] pb-10">
+  /* 侧栏内容抽成变量：PC 固定在左栏，手机放进「Filter & sort」抽屉。 */
+  const sidebarFilters = (
+    <div className="space-y-1">
               {/* CATEGORY */}
               <SectionHead
                 label="Category"
@@ -1225,6 +1130,110 @@ const visible = useMemo(() => {
                   )}
                 </div>
               )}
+    </div>
+  )
+
+  return (
+    <div className="min-h-screen bg-cream">
+      {/* 顶栏：Logo + 菜单 + 搜索同一行，滚动时整条吸顶；Hero 在它下面滚走。 */}
+      <Header
+        influencerName={influencerName}
+        brands={brandList}
+        brandIds={brandIds}
+        onBrandChange={selectBrand}
+        search={<SearchBox value={query} onChange={setQuery} />}
+        onHome={() => {
+          /* 字标 = 回到全品牌。单品牌链接下品牌行只显示当前品牌，
+           * 没有这条"退出口"红人就再也回不到全品牌了。 */
+          selectBrand([])
+          setActiveCategory('All')
+          setHomeTick((tick) => tick + 1)
+        }}
+      >
+        <SiteNav
+          hideDesktopSearch
+          brands={brandList}
+          brandIds={brandIds}
+          onBrandChange={selectBrand}
+          categories={categoryList}
+        categoryGroups={categoryGroups}
+        categoryGroupOrder={categoryGroupOrder}
+          categoryCounts={categoryCounts}
+          active={activeCategory}
+          total={catalogue.length}
+          onChange={handleViewChange}
+          query={query}
+          onQueryChange={setQuery}
+          dealsCount={regularPool.length}
+          campaignCount={campaignPool.length}
+          campaignLabel={campaignTabLabel}
+          tagCounts={tagCounts}
+          bucketCounts={dealBucketCounts}
+          dealStateCounts={dealStateCounts}
+          saleZone={saleZone}
+          dealState={dealState}
+          dealBucket={dealBucket}
+          onPickDealState={(id) => {
+            setDealState(id === 'all' ? null : id)
+            setSaleZone('deals')
+          }}
+          onPickDealBucket={(id) => {
+            setDealBucket(id === 'all' ? null : id)
+            setSaleZone('campaign')
+          }}
+          homeTick={homeTick}
+          holidayLabel={holidayLabel}
+        />
+      </Header>
+
+      {/* 面包屑：Home > Collection > 当前视图（参考站的做法，只有层级不抢戏） */}
+      <nav
+        aria-label="Breadcrumb"
+        className="mx-auto w-full max-w-[88rem] px-5 pt-4 text-[11.5px] text-charcoal/55 sm:px-8"
+      >
+        <ol className="flex items-center gap-2">
+          <li>
+            <button
+              type="button"
+              onClick={() => {
+                /* Home = 回到全品牌 + All products，并滚回顶部 */
+                selectBrand([])
+                handleViewChange('All')
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
+              className="transition hover:text-charcoal"
+            >
+              Home
+            </button>
+          </li>
+          <li aria-hidden="true" className="text-charcoal/30">›</li>
+          <li>
+            <button
+              type="button"
+              onClick={() => {
+                /* Collection = 当前品牌下的全部商品 */
+                handleViewChange('All')
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
+              className="transition hover:text-charcoal"
+            >
+              Collection
+            </button>
+          </li>
+          <li aria-hidden="true" className="text-charcoal/30">›</li>
+          <li className="font-medium uppercase tracking-[0.04em] text-charcoal">
+            {activeCategory === 'All' ? 'Sale' : activeCategory}
+          </li>
+        </ol>
+      </nav>
+
+      {/* Bottom padding keeps the sticky bar off the last row */}
+      <main className="pb-32 pt-2 sm:pb-36 sm:pt-3">
+        <div className="mx-auto flex w-full max-w-[88rem] gap-8 px-5 sm:px-8">
+          {/* 左侧分类栏：只有 PC 显示；手机上分类在抽屉里 */}
+          <aside className="hidden w-44 shrink-0 lg:block">
+            <div className="sticky top-[calc(var(--site-nav-h,7rem)+1.25rem)] pb-10">
+              {sidebarFilters}
             </div>
           </aside>
 
