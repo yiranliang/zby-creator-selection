@@ -36,6 +36,7 @@ const ProductsPage = lazy(() => import('./pages/admin/ProductsPage.jsx'))
 const PeriodsPage = lazy(() => import('./pages/admin/PeriodsPage.jsx'))
 const AdminNotFound = lazy(() => import('./pages/admin/AdminNotFound.jsx'))
 const BrandHub = lazy(() => import('./pages/admin/BrandHub.jsx'))
+const AdminHome = lazy(() => import('./pages/admin/AdminHome.jsx'))
 
 /** Chunk loading placeholder — same CSS ring as the storefront skeleton */
 function RouteFallback() {

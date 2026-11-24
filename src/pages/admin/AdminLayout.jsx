@@ -80,6 +80,14 @@ export default function AdminLayout() {
             )}
 
             {/* Ends the Supabase session; the gate re-appears immediately */}
+              {/* 编辑商品时要能随手解码：右上角常驻入口 */}
+            <NavLink
+              to="/admin/lookup"
+              className="mr-1 flex items-center gap-1 rounded-full bg-cream-dark px-3 py-1.5 text-[11.5px] font-medium text-charcoal transition hover:bg-charcoal/10"
+            >
+              <Search className="h-3 w-3" />
+              查询商品码
+            </NavLink>
             <button
               type="button"
               onClick={signOut}
