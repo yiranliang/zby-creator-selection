@@ -2018,12 +2018,15 @@ export default function ProductsPage() {
                   <span className="shrink-0 rounded bg-cream-dark px-1.5 py-0.5 text-[10px] font-medium text-charcoal/70">
                     {product.category}
                   </span>
-                  <span
-                    title={`所属品牌：${brandName(product.brandId) || '未设置'}`}
-                    className="shrink-0 rounded bg-charcoal/[0.06] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-charcoal/55"
-                  >
-                    {brandName(product.brandId) || '未设置品牌'}
-                  </span>
+                  {/* 品牌控制台里不显示品牌标：这一页整体就是这个品牌。 */}
+                  {!brandId && (
+                    <span
+                      title={`所属品牌：${brandName(product.brandId) || '未设置'}`}
+                      className="shrink-0 rounded bg-charcoal/[0.06] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-charcoal/55"
+                    >
+                      {brandName(product.brandId) || '未设置品牌'}
+                    </span>
+                  )}
                     {extraCategories.slice(0, 2).map((name) => (
                       <span
                         key={name}

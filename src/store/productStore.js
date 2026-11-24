@@ -444,7 +444,21 @@ async function loadCategoryMembers() {
       .filter((value) => Number.isFinite(value))
     const earliest = times.length ? Math.min(...times) : 0
     const cutoff = earliest + 2000
+
+    /* 回填 = **同一瞬间插入的一大批**（21-product-categories.sql 当时写了 324 行）。
+     *
+     * 必须要求"至少 50 行"：回填行被清掉之后，最早的几行就是运营手工加的
+     * "同时归入"，按旧逻辑每次加载都会把最早的一小簇删掉 —— 每开一次后台就
+     * 少几条额外分类（真实踩过，已造成数据丢失）。
+     *
+     * 少于 50 行的一簇一律当用户数据：不排除、更不删除。 */
+    const cluster = rows.filter((row) => {
+      const t = Date.parse(row.created_at)
+      return Number.isFinite(t) && t <= cutoff
+    })
+    const hasBackfillCluster = cluster.length >= 50
     const isBackfill = (row) => {
+      if (!hasBackfillCluster) return false
       const t = Date.parse(row.created_at)
       return Number.isFinite(t) && t <= cutoff
     }
@@ -461,7 +475,7 @@ async function loadCategoryMembers() {
     membershipsLoaded = true
 
     /* 一次性清理：只删"最早那一簇"的行，绝不碰之后手动加的。 */
-    if (rows.some(isBackfill)) {
+    if (hasBackfillCluster) {
       try {
         const { error: purgeError } = await client
           .from('product_categories')
@@ -1274,6 +1288,11 @@ export async function setProductExtraCategories(id, categories) {
       .eq('category', category)
     if (error) throw new Error(`额外分类移除失败：${error.message}`)
   }
+
+  /* 内存成员表同步：否则同一个会话里再打开编辑器，categories 还是旧的
+   * （"我明明加了同时归入，重开就没了"）。 */
+  if (list.length) membershipsById.set(productId, [...list])
+  else membershipsById.delete(productId)
 
   /* 缓存：把主分类留下，额外分类换成新的。 */
   cache = cache.map((product) => {
