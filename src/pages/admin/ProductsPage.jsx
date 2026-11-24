@@ -810,7 +810,7 @@ export default function ProductsPage() {
   const groupedCategoryChoices = useMemo(() => {
     const order = Array.isArray(categoryGroupList) ? categoryGroupList : []
     const byGroup = new Map()
-    for (const name of categories) {
+    for (const name of managedCategories) {
       const group = categoryGroupMap?.[name] || ''
       if (!byGroup.has(group)) byGroup.set(group, [])
       byGroup.get(group).push(name)
@@ -827,7 +827,7 @@ export default function ProductsPage() {
     const rest = byGroup.get('') || []
     if (rest.length) groups.push({ title: '未分组', items: rest.map((name) => ({ value: name, label: name })) })
     return groups
-  }, [categories, categoryGroupMap, categoryGroupList])
+  }, [managedCategories, categoryGroupMap, categoryGroupList])
 
   /* 分类筛选的两级列表：一级分组（可按分组筛）+ 其下的分类。
    * 分组来自 categories.group_name；没配分组的分类排在最后。 */

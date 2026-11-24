@@ -60,12 +60,9 @@ export default function AdminLayout() {
         {/* Brand row */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-charcoal text-[11px] font-bold text-cream">
-              A
-            </div>
-            <span className="text-[11px] font-medium tracking-[0.16em] text-charcoal-light">
+            <h1 className="text-[19px] font-semibold tracking-tight text-charcoal">
               {t('ADMIN CONSOLE')}
-            </span>
+            </h1>
           </div>
 
           <div className="flex items-center gap-3">
@@ -104,7 +101,7 @@ export default function AdminLayout() {
 
         {brandId && (
           /* 品牌条吸顶：编辑靠下的商品时不用滚回顶部切档期。 */
-          <div className="-mx-5 mb-1 px-5 sm:-mx-7 sm:px-7">
+          <div className="mt-5 -mx-5 mb-1 px-5 sm:-mx-7 sm:px-7">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-4 py-2 ring-1 ring-charcoal/[0.06]">
               <div className="min-w-0">
                 <span className="text-[10px] uppercase tracking-[0.16em] text-charcoal-light/70">当前品牌</span>
