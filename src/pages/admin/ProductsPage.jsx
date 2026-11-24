@@ -806,6 +806,29 @@ export default function ProductsPage() {
 
   /* 批量开关「节日特选」。只写 `is_holiday`：节日是临时编组，商品原本的分类、
    * 标签、价格都不动，节日过后把同一批再关掉即可。 */
+  /* 批量分类弹窗用的"分组 → 分类"结构：分组按设置里的顺序，未分组排最后。 */
+  const groupedCategoryChoices = useMemo(() => {
+    const order = Array.isArray(categoryGroupList) ? categoryGroupList : []
+    const byGroup = new Map()
+    for (const name of categories) {
+      const group = categoryGroupMap?.[name] || ''
+      if (!byGroup.has(group)) byGroup.set(group, [])
+      byGroup.get(group).push(name)
+    }
+    const titles = [...byGroup.keys()].filter(Boolean).sort((a, b) => {
+      const ia = order.indexOf(a)
+      const ib = order.indexOf(b)
+      return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib)
+    })
+    const groups = titles.map((title) => ({
+      title,
+      items: byGroup.get(title).map((name) => ({ value: name, label: name })),
+    }))
+    const rest = byGroup.get('') || []
+    if (rest.length) groups.push({ title: '未分组', items: rest.map((name) => ({ value: name, label: name })) })
+    return groups
+  }, [categories, categoryGroupMap, categoryGroupList])
+
   /* 分类筛选的两级列表：一级分组（可按分组筛）+ 其下的分类。
    * 分组来自 categories.group_name；没配分组的分类排在最后。 */
   const categoryFilterOptions = useMemo(() => {
@@ -2318,7 +2341,9 @@ export default function ProductsPage() {
         categories={batchCategoryOptions}
         onClose={() => setBatchCategoryOpen(false)}
         onApply={handleBatchCategory}
-      />
+      
+        groups={groupedCategoryChoices}
+        />
 
       {/* Import — nothing is written until 确认导入 in this dialog */}
       <ImportPreviewDialog
@@ -3862,7 +3887,7 @@ const NEW_CATEGORY = '__new__'
  * 真的变成两个分类 —— 这里的第二种是"只补没分类的"，并且把真实影响件数
  * 直接印在选项上，而不是让运营自己猜。
  */
-function BatchCategoryDialog({ open, products, categories, onClose, onApply }) {
+function BatchCategoryDialog({ open, products, categories, groups = [], onClose, onApply }) {
   const [choice, setChoice] = useState('')
   const [custom, setCustom] = useState('')
   /* 默认不预选：两种动作后果完全不同，让运营明确点一次。 */
@@ -3957,10 +3982,22 @@ function BatchCategoryDialog({ open, products, categories, onClose, onApply }) {
               width="w-full"
               align="left"
               onChange={setChoice}
-              options={[
-                ...categories.map((category) => ({ value: category, label: category })),
-                { value: NEW_CATEGORY, label: '＋ 新建分类…' },
-              ]}
+              groups={
+                groups.length
+                  ? [
+                      ...groups,
+                      { title: '', items: [{ value: NEW_CATEGORY, label: '＋ 新建分类…' }] },
+                    ]
+                  : [
+                      {
+                        title: '',
+                        items: [
+                          ...categories.map((category) => ({ value: category, label: category })),
+                          { value: NEW_CATEGORY, label: '＋ 新建分类…' },
+                        ],
+                      },
+                    ]
+              }
             />
           </div>
 
