@@ -76,7 +76,7 @@ function Header({ influencerName, children, onHome }) {
   const linkedBrand = brandIds.length === 1 ? brands.find((entry) => entry.id === brandIds[0]) : null
   const displayName = linkedBrand?.name || brandConfig.name
   const logoText = (displayName || 'S').trim().charAt(0).toUpperCase()
-  const logoUrl = linkedBrand?.logoUrl || ''
+  const logoUrl = linkedBrand ? linkedBrand.logoUrl || "/brands/" + linkedBrand.id + ".png" : ""
   const barRef = useRef(null)
 
   useEffect(() => {

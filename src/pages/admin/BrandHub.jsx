@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useBrands } from '../../hooks/useBrands.js'
 import { loadBrandStats } from '../../store/productStore.js'
+import BrandLogo from '../../components/admin/BrandLogo.jsx'
 
 /** 「3 天前 / 2 小时前」 */
 function relativeTime(ms) {
@@ -17,18 +18,7 @@ function relativeTime(ms) {
   return `${Math.floor(days / 30)} 个月前更新`
 }
 
-/* 每张卡一层浅渐变：只为了让九宫格有区分度，不承载信息。 */
-const TINTS = [
-  'linear-gradient(150deg,#eaf7f0 0%,#e7f1fb 100%)',
-  'linear-gradient(150deg,#e8f1fb 0%,#e9e8fb 100%)',
-  'linear-gradient(150deg,#f1eefb 0%,#f6eaf6 100%)',
-  'linear-gradient(150deg,#f7eef8 0%,#f3e9f1 100%)',
-  'linear-gradient(150deg,#eaf5f8 0%,#e6f2ee 100%)',
-  'linear-gradient(150deg,#fdf2e9 0%,#fbe9e6 100%)',
-  'linear-gradient(150deg,#fdeeea 0%,#f6e9f3 100%)',
-  'linear-gradient(150deg,#eaf6f1 0%,#e9f3f8 100%)',
-  'linear-gradient(150deg,#eef4fb 0%,#f1eefb 100%)',
-]
+
 
 /**
  * 品牌选择大厅
@@ -74,11 +64,9 @@ export default function BrandHub() {
             <Link
               key={brand.id}
               to={`/admin/brands/${brand.id}/products`}
-              style={{
-                animationDelay: `${index * 40}ms`,
-                backgroundImage: TINTS[index % TINTS.length],
-              }}
-              className="fade-up group relative flex min-h-[196px] flex-col justify-between overflow-hidden rounded-3xl p-5 ring-1 ring-charcoal/[0.05] transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-charcoal/5 hover:ring-charcoal/15"
+              style={{ animationDelay: `${index * 40}ms` }}
+              /* 液态玻璃：半透明白 + 背景模糊 + 内侧一圈高光，底色直接透出页面的米色 */
+              className="fade-up group relative flex min-h-[196px] flex-col justify-between overflow-hidden rounded-3xl border border-white/70 bg-white/45 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_30px_-12px_rgba(35,32,28,0.18)] backdrop-blur-xl transition hover:-translate-y-0.5 hover:bg-white/60 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_16px_40px_-14px_rgba(35,32,28,0.24)]"
             >
               {/* 右上角：装饰性书签（和参考稿一致，不承载交互） */}
               <span
@@ -92,18 +80,8 @@ export default function BrandHub() {
 
               {/* 顶部：品牌 Logo（白底小方块） */}
               <div className="flex items-start gap-2">
-                <span className="flex h-11 w-[86px] items-center justify-center rounded-xl bg-white/85 px-2 py-1.5 ring-1 ring-charcoal/[0.04]">
-                  {brand.logoUrl ? (
-                    <img
-                      src={brand.logoUrl}
-                      alt={brand.name}
-                      className="max-h-full w-auto max-w-full object-contain"
-                    />
-                  ) : (
-                    <span className="font-serif text-[15px] font-semibold text-charcoal">
-                      {(brand.name || brand.id).charAt(0).toUpperCase()}
-                    </span>
-                  )}
+                <span className="flex h-14 w-[112px] items-center justify-center rounded-2xl bg-white/80 px-2.5 py-2 ring-1 ring-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-sm">
+                  <BrandLogo brand={brand} />
                 </span>
               </div>
 
@@ -133,7 +111,7 @@ export default function BrandHub() {
         {/* 全部品牌：跨品牌总览 */}
         <Link
           to="/admin/products"
-          className="fade-up group relative flex min-h-[196px] flex-col justify-between overflow-hidden rounded-3xl bg-charcoal p-5 text-white transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-charcoal/20"
+          className="fade-up group relative flex min-h-[196px] flex-col justify-between overflow-hidden rounded-3xl border border-charcoal/15 bg-charcoal/90 p-5 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_10px_30px_-12px_rgba(35,32,28,0.3)] backdrop-blur-xl transition hover:-translate-y-0.5 hover:bg-charcoal"
         >
           <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/45">ALL</span>
           <div className="mt-4">
