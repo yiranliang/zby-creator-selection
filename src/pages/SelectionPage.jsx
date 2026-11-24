@@ -102,28 +102,26 @@ export default function SelectionPage() {
  * 只取当前这一页（60 件整行）。品牌过滤同时下推到查询（见 loadCatalogueIndex）。
  */
 const { brands: brandList, nameOf: brandName } = useBrands()
-const [brandFilterState, setBrandFilterState] = useState(() =>
-  parseBrandParam(typeof window === 'undefined' ? '' : window.location.search),
+const [brandIds, setBrandIds] = useState(
+  () => parseBrandParam(typeof window === 'undefined' ? '' : window.location.search).ids,
 )
 
+/* 点品牌 tab：原地过滤 + 同步 URL（可分享、刷新不丢）。 */
+const selectBrand = useCallback((next) => {
+  const ids = Array.isArray(next) ? next.filter(Boolean) : []
+  setBrandIds(ids)
+  if (typeof window !== 'undefined') {
+    window.history.replaceState(null, '', withBrandParam(window.location.href, ids))
+  }
+}, [])
+
 useEffect(() => {
-  const sync = () => setBrandFilterState(parseBrandParam(window.location.search))
+  const sync = () => setBrandIds(parseBrandParam(window.location.search).ids)
   window.addEventListener('popstate', sync)
   return () => window.removeEventListener('popstate', sync)
 }, [])
 
-const knownBrandIds = useMemo(() => brandList.map((brand) => brand.id), [brandList])
-const brandFilterChecked = useMemo(
-  () =>
-    parseBrandParam(
-      typeof window === 'undefined' ? '' : window.location.search,
-      knownBrandIds,
-    ),
-  [knownBrandIds.join(',')],
-)
-const brandIds = brandFilterChecked.ids
-const brandInvalid = brandFilterChecked.invalid
-const showBrandBadges = brandFilterChecked.mixed
+const showBrandBadges = brandIds.length !== 1
 
 const {
   index: products,
@@ -830,12 +828,18 @@ const visibleProducts = pageRows
       {/* 顶栏：Logo + 菜单 + 搜索同一行，滚动时整条吸顶；Hero 在它下面滚走。 */}
       <Header
         influencerName={influencerName}
+        brands={brandList}
+        brandIds={brandIds}
+        onBrandChange={selectBrand}
         onHome={() => {
           setActiveCategory('All')
           setHomeTick((tick) => tick + 1)
         }}
       >
         <SiteNav
+          brands={brandList}
+          brandIds={brandIds}
+          onBrandChange={selectBrand}
           categories={categoryList}
         categoryGroups={categoryGroups}
         categoryGroupOrder={categoryGroupOrder}

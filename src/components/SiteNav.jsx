@@ -41,6 +41,9 @@ const STATE_OPTIONS = [
 ]
 
 export default function SiteNav({
+  brands = [],
+  brandIds = [],
+  onBrandChange,
   categories = [],
   categoryGroups = {},
   categoryGroupOrder = [],
@@ -524,6 +527,46 @@ export default function SiteNav({
         }`}
       >
         <div className="px-5 pb-6 pt-3">
+          {brands.length > 1 && (
+            <DrawerGroup
+              title="Brands"
+              open={Boolean(drawerOpen.brands)}
+              onToggle={() => toggleDrawer('brands')}
+            >
+              {brandIds.length !== 1 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onBrandChange?.([])
+                    closeAll()
+                  }}
+                  className="flex items-center justify-between border-b border-charcoal/[0.05] py-2.5 text-left text-[13px] text-charcoal/80"
+                >
+                  All brands
+                </button>
+              )}
+              {brands
+                .filter((brand) => brandIds.length !== 1 || brand.id === brandIds[0])
+                .map((brand) => (
+                  <button
+                    key={brand.id}
+                    type="button"
+                    onClick={() => {
+                      onBrandChange?.([brand.id])
+                      closeAll()
+                    }}
+                    className="flex items-center gap-2 border-b border-charcoal/[0.05] py-2.5 text-left"
+                  >
+                    <img
+                      src={brand.logoUrl || `/brands/${brand.id}.png`}
+                      alt={brand.name}
+                      className="h-4 w-auto max-w-[92px] object-contain"
+                    />
+                  </button>
+                ))}
+            </DrawerGroup>
+          )}
+
           <DrawerGroup
             title="Sale"
             open={Boolean(drawerOpen.sale)}

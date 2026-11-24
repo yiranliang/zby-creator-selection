@@ -67,12 +67,10 @@ const GARLAND = Array.from({ length: 12 }, (_, index) => {
  * 圣诞装饰（雪、灯带、积雪边缘）全在这里：纯 CSS + 内联样式，零图片、零请求；
  * 所有装饰层 `aria-hidden` + `pointer-events-none`，不挡点击、不进无障碍树。
  */
-function Header({ influencerName, children, onHome }) {
+function Header({ influencerName, children, onHome, brands = [], brandIds = [], onBrandChange }) {
 
   /* 单品牌链接（?brand=fs）时，左上角显示这个品牌的名字与字标；
    * 不带参数 / all / 混合视图时退回站点默认品牌。 */
-  const { brands } = useBrands()
-  const brandIds = parseBrandParam(typeof window === 'undefined' ? '' : window.location.search).ids
   const linkedBrand = brandIds.length === 1 ? brands.find((entry) => entry.id === brandIds[0]) : null
   const displayName = linkedBrand?.name || brandConfig.groupName || brandConfig.name
   const logoText = (displayName || 'S').trim().charAt(0).toUpperCase()
@@ -101,6 +99,43 @@ function Header({ influencerName, children, onHome }) {
         ref={barRef}
         className="sticky top-0 z-40 border-b border-charcoal/[0.07] bg-cream/95 backdrop-blur-md"
       >
+        {/* 品牌行（AE 风格）：平级品牌 tab，只放 logo，点击原地过滤。
+            单品牌链接（brandIds 只有 1 个）时不显示其它品牌 —— 那是品牌专场。 */}
+        {brands.length > 1 && (brandIds.length !== 1 || brands.some((b) => b.id === brandIds[0])) && (
+          <div className="flex h-10 items-center gap-4 overflow-x-auto px-5 sm:px-8">
+            {brandIds.length !== 1 && (
+              <button
+                type="button"
+                onClick={() => onBrandChange?.([])}
+                className="shrink-0 text-[11px] font-medium tracking-[0.08em] text-charcoal/70 transition hover:text-charcoal"
+              >
+                All brands
+              </button>
+            )}
+            {brands
+              .filter((brand) => brandIds.length !== 1 || brand.id === brandIds[0])
+              .map((brand) => {
+                const active = brandIds.includes(brand.id)
+                return (
+                  <button
+                    key={brand.id}
+                    type="button"
+                    onClick={() => onBrandChange?.([brand.id])}
+                    aria-pressed={active}
+                    title={brand.name}
+                    className={`shrink-0 transition ${active ? 'opacity-100' : 'opacity-45 hover:opacity-80'}`}
+                  >
+                    <img
+                      src={brand.logoUrl || `/brands/${brand.id}.png`}
+                      alt={brand.name}
+                      className="h-4 w-auto max-w-[92px] object-contain"
+                    />
+                  </button>
+                )
+              })}
+          </div>
+        )}
+
         <div className="flex h-14 w-full items-center gap-4 px-5 sm:h-16 sm:px-8">
           {/* Brand —— 点它回到 All products（和"点 logo 回首页"的通行习惯一致）。 */}
           <button
