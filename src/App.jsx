@@ -67,8 +67,18 @@ export default function App() {
           </AdminGate>
         }
       >
+        {/* 登录后的第一屏：查码 / 品牌大厅 两个入口 */}
         <Route
           index
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <AdminHome />
+            </Suspense>
+          }
+        />
+        {/* 查码：右上角常驻入口与首页卡片都指向这里 */}
+        <Route
+          path="lookup"
           element={
             <Suspense fallback={<RouteFallback />}>
               <LookupPage />

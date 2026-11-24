@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useOutletContext } from 'react-router-dom'
+import { useOutletContext } from 'react-router-dom'
 import AdminQuery from '../../components/admin/AdminQuery.jsx'
 import AdminResult from '../../components/admin/AdminResult.jsx'
 import { decodeCode } from '../../utils/code.js'
@@ -84,20 +84,6 @@ export default function LookupPage() {
         <AdminQuery onQuery={handleQuery} loading={loading} error={error} />
       )}
 
-        <div className="mt-8 flex flex-wrap gap-2 border-t border-charcoal/[0.07] pt-4">
-          <Link
-            to="/admin/brands"
-            className="rounded-full bg-white px-3 py-1.5 text-[11.5px] font-medium text-charcoal ring-1 ring-charcoal/12 transition hover:ring-charcoal/30"
-          >
-            进入品牌大厅 →
-          </Link>
-          <Link
-            to="/admin/products"
-            className="rounded-full bg-white px-3 py-1.5 text-[11.5px] font-medium text-charcoal ring-1 ring-charcoal/12 transition hover:ring-charcoal/30"
-          >
-            全部商品 →
-          </Link>
-        </div>
     </div>
   )
 }

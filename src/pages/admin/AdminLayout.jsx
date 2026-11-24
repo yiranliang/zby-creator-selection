@@ -8,6 +8,7 @@ import { useAuth } from '../../hooks/useAuth.js'
 import { useSessionTimeout } from '../../hooks/useSessionTimeout.js'
 import { readIdleTimeoutMs } from '../../utils/adminSecurity.js'
 import { t } from '../../i18n/admin.js'
+import { useBrands } from '../../hooks/useBrands.js'
 import { Search, Bag, Calendar, LogOut } from '../../components/icons.jsx'
 
 /**
@@ -29,6 +30,7 @@ export default function AdminLayout() {
   const { user } = useAuth()
   const { pathname } = useLocation()
   /* 品牌在**子路由**里，父布局拿不到 useParams —— 用 useMatch 从路径读。 */
+  const { brands, nameOf } = useBrands()
   const brandMatch = useMatch('/admin/brands/:brandId/*')
   const brandId = brandMatch?.params?.brandId || ''
 
@@ -101,43 +103,57 @@ export default function AdminLayout() {
         </div>
 
         {brandId && (
-          <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-2.5 ring-1 ring-charcoal/[0.06]">
-            <div className="min-w-0">
-              <span className="text-[10px] uppercase tracking-[0.16em] text-charcoal-light/70">当前品牌</span>
-              <div className="truncate text-[13px] font-medium text-charcoal">{brandId}</div>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <NavLink
-                to={`/admin/brands/${brandId}/products`}
-                className={({ isActive }) =>
-                  `rounded-full px-3 py-1.5 text-[11.5px] font-medium transition ${
-                    isActive ? 'bg-charcoal text-white' : 'bg-cream-dark text-charcoal hover:bg-charcoal/10'
-                  }`
-                }
-              >
-                商品库
-              </NavLink>
-              <NavLink
-                to={`/admin/brands/${brandId}/deals`}
-                className={({ isActive }) =>
-                  `rounded-full px-3 py-1.5 text-[11.5px] font-medium transition ${
-                    isActive ? 'bg-charcoal text-white' : 'bg-cream-dark text-charcoal hover:bg-charcoal/10'
-                  }`
-                }
-              >
-                秒杀档期
-              </NavLink>
-              <Link
-                to="/admin/brands"
-                className="rounded-full bg-white px-3 py-1.5 text-[11.5px] font-medium text-charcoal ring-1 ring-charcoal/15 transition hover:ring-charcoal/35"
-              >
-                切换品牌
-              </Link>
+          /* 品牌条吸顶：编辑靠下的商品时不用滚回顶部切档期。 */
+          <div className="sticky top-0 z-30 -mx-5 mb-1 bg-cream/95 px-5 py-2.5 backdrop-blur sm:-mx-7 sm:px-7">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-4 py-2.5 ring-1 ring-charcoal/[0.06]">
+              <div className="min-w-0">
+                <span className="text-[10px] uppercase tracking-[0.16em] text-charcoal-light/70">当前品牌</span>
+                <div className="truncate text-[15px] font-semibold text-charcoal">
+                  {nameOf(brandId) || brandId}
+                </div>
+              </div>
+
+              {/* 商品库 / 秒杀档期：滑动开关（两档，拇指滑动） */}
+              <div className="flex items-center gap-2">
+                <div className="relative flex rounded-full bg-cream-dark p-1">
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-y-1 w-[calc(50%-4px)] rounded-full bg-charcoal transition-transform duration-200 ease-out"
+                    style={{ transform: pathname.includes('/deals') ? 'translateX(100%)' : 'translateX(0)' }}
+                  />
+                  {[
+                    { to: `/admin/brands/${brandId}/products`, label: '商品库' },
+                    { to: `/admin/brands/${brandId}/deals`, label: '秒杀档期' },
+                  ].map((tab) => {
+                    const active = tab.to.endsWith('/deals')
+                      ? pathname.includes('/deals')
+                      : !pathname.includes('/deals')
+                    return (
+                      <NavLink
+                        key={tab.to}
+                        to={tab.to}
+                        className={`relative z-10 rounded-full px-4 py-1.5 text-[11.5px] font-medium transition ${
+                          active ? 'text-white' : 'text-charcoal/70 hover:text-charcoal'
+                        }`}
+                      >
+                        {tab.label}
+                      </NavLink>
+                    )
+                  })}
+                </div>
+                <Link
+                  to="/admin/brands"
+                  className="rounded-full bg-white px-3 py-1.5 text-[11.5px] font-medium text-charcoal ring-1 ring-charcoal/15 transition hover:ring-charcoal/35"
+                >
+                  切换品牌
+                </Link>
+              </div>
             </div>
           </div>
         )}
 
-        {/* Tabs */}
+        {/* Tabs：只在大厅/首页显示；进了品牌控制台就收起，避免误跳。 */}
+        {!brandId && (
         <nav className="mt-5 flex gap-1 rounded-full bg-cream-dark/80 p-1">
           {TABS.map(({ to, label, icon: Icon, end }) => (
             <NavLink
@@ -157,6 +173,7 @@ export default function AdminLayout() {
             </NavLink>
           ))}
         </nav>
+        )}
 
         <div className="mt-7">
           {/* keyed on the path so switching tabs clears a previous crash */}
