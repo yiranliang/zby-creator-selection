@@ -99,43 +99,6 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
         ref={barRef}
         className="sticky top-0 z-40 border-b border-charcoal/[0.07] bg-cream/95 backdrop-blur-md"
       >
-        {/* 品牌行（AE 风格）：平级品牌 tab，只放 logo，点击原地过滤。
-            单品牌链接（brandIds 只有 1 个）时不显示其它品牌 —— 那是品牌专场。 */}
-        {brands.length > 1 && (brandIds.length !== 1 || brands.some((b) => b.id === brandIds[0])) && (
-          <div className="flex h-10 items-center gap-4 overflow-x-auto px-5 sm:px-8">
-            {brandIds.length !== 1 && (
-              <button
-                type="button"
-                onClick={() => onBrandChange?.([])}
-                className="shrink-0 text-[11px] font-medium tracking-[0.08em] text-charcoal/70 transition hover:text-charcoal"
-              >
-                All brands
-              </button>
-            )}
-            {brands
-              .filter((brand) => brandIds.length !== 1 || brand.id === brandIds[0])
-              .map((brand) => {
-                const active = brandIds.includes(brand.id)
-                return (
-                  <button
-                    key={brand.id}
-                    type="button"
-                    onClick={() => onBrandChange?.([brand.id])}
-                    aria-pressed={active}
-                    title={brand.name}
-                    className={`shrink-0 transition ${active ? 'opacity-100' : 'opacity-45 hover:opacity-80'}`}
-                  >
-                    <img
-                      src={brand.logoUrl || `/brands/${brand.id}.png`}
-                      alt={brand.name}
-                      className="h-4 w-auto max-w-[92px] object-contain"
-                    />
-                  </button>
-                )
-              })}
-          </div>
-        )}
-
         <div className="flex h-14 w-full items-center gap-4 px-5 sm:h-16 sm:px-8">
           {/* Brand —— 点它回到 All products（和"点 logo 回首页"的通行习惯一致）。 */}
           <button
@@ -189,8 +152,32 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
             </div>
           </button>
 
-          {/* 导航菜单 + 搜索（由 SelectionPage 传进来） */}
-          {children}
+          {/* 品牌 logo：ZBY Group 右侧，只放图，点图即过滤（PC） */}
+          {brands.length > 1 && (brandIds.length !== 1 || brands.some((b) => b.id === brandIds[0])) && (
+            <div className="ml-1 flex min-w-0 flex-1 items-center gap-5 overflow-x-auto">
+              {brands
+                .filter((brand) => brandIds.length !== 1 || brand.id === brandIds[0])
+                .map((brand) => {
+                  const active = brandIds.includes(brand.id)
+                  return (
+                    <button
+                      key={brand.id}
+                      type="button"
+                      onClick={() => onBrandChange?.([brand.id])}
+                      aria-pressed={active}
+                      title={brand.name}
+                      className={`shrink-0 transition ${active ? 'opacity-100' : 'opacity-40 hover:opacity-75'}`}
+                    >
+                      <img
+                        src={brand.logoUrl || `/brands/${brand.id}.png`}
+                        alt={brand.name}
+                        className="h-6 w-auto max-w-[132px] object-contain"
+                      />
+                    </button>
+                  )
+                })}
+            </div>
+          )}
 
           {/* Creator handle */}
           {influencerName && (
@@ -201,6 +188,10 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
               </span>
             </div>
           )}
+        </div>
+        {/* 第二行：导航 + 搜索（整条仍一起吸顶） */}
+        <div className="flex h-10 w-full items-center gap-5 overflow-x-auto border-t border-charcoal/[0.05] px-5 sm:px-8">
+          {children}
         </div>
       </header>
 

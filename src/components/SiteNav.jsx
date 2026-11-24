@@ -522,50 +522,11 @@ export default function SiteNav({
       {/* ── 手机抽屉：常驻挂载，向右滑出 ── */}
       <div
         aria-hidden={!drawer}
-        className={`absolute inset-x-0 top-full z-50 max-h-[75vh] overflow-y-auto border-t border-charcoal/[0.08] bg-cream shadow-xl shadow-charcoal/10 transition-[transform,opacity] duration-200 ease-out lg:hidden ${
+        className={`absolute inset-x-0 top-full z-50 overflow-y-auto border-t border-charcoal/[0.08] h-[calc(100dvh-var(--site-nav-h,6.5rem))] bg-cream shadow-xl shadow-charcoal/10 transition-[transform,opacity] duration-200 ease-out lg:hidden ${
           drawer ? 'translate-x-0 opacity-100' : 'pointer-events-none translate-x-full opacity-0'
         }`}
       >
         <div className="px-5 pb-6 pt-3">
-          {brands.length > 1 && (
-            <DrawerGroup
-              title="Brands"
-              open={Boolean(drawerOpen.brands)}
-              onToggle={() => toggleDrawer('brands')}
-            >
-              {brandIds.length !== 1 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onBrandChange?.([])
-                    closeAll()
-                  }}
-                  className="flex items-center justify-between border-b border-charcoal/[0.05] py-2.5 text-left text-[13px] text-charcoal/80"
-                >
-                  All brands
-                </button>
-              )}
-              {brands
-                .filter((brand) => brandIds.length !== 1 || brand.id === brandIds[0])
-                .map((brand) => (
-                  <button
-                    key={brand.id}
-                    type="button"
-                    onClick={() => {
-                      onBrandChange?.([brand.id])
-                      closeAll()
-                    }}
-                    className="flex items-center gap-2 border-b border-charcoal/[0.05] py-2.5 text-left"
-                  >
-                    <img
-                      src={brand.logoUrl || `/brands/${brand.id}.png`}
-                      alt={brand.name}
-                      className="h-4 w-auto max-w-[92px] object-contain"
-                    />
-                  </button>
-                ))}
-            </DrawerGroup>
-          )}
 
           <DrawerGroup
             title="Sale"
@@ -716,6 +677,47 @@ export default function SiteNav({
               />
             ))}
           </DrawerGroup>
+
+            {/* 品牌区放在抽屉最底部：滑到最底才出现，像页脚 */}
+          {brands.length > 1 && (
+            <DrawerGroup
+              title="Brands"
+              open={Boolean(drawerOpen.brands)}
+              onToggle={() => toggleDrawer('brands')}
+            >
+              {brandIds.length !== 1 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onBrandChange?.([])
+                    closeAll()
+                  }}
+                  className="flex items-center justify-between border-b border-charcoal/[0.05] py-2.5 text-left text-[13px] text-charcoal/80"
+                >
+                  All brands
+                </button>
+              )}
+              {brands
+                .filter((brand) => brandIds.length !== 1 || brand.id === brandIds[0])
+                .map((brand) => (
+                  <button
+                    key={brand.id}
+                    type="button"
+                    onClick={() => {
+                      onBrandChange?.([brand.id])
+                      closeAll()
+                    }}
+                    className="flex items-center gap-2 border-b border-charcoal/[0.05] py-2.5 text-left"
+                  >
+                    <img
+                      src={brand.logoUrl || `/brands/${brand.id}.png`}
+                      alt={brand.name}
+                      className="h-4 w-auto max-w-[92px] object-contain"
+                    />
+                  </button>
+                ))}
+            </DrawerGroup>
+          )}
         </div>
       </div>
     </>
