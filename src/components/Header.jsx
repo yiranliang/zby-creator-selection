@@ -257,18 +257,6 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
             ))}
           </div>
 
-          {/* Welcome —— 桌面端副标题跟在标题**后面**同一行；手机上自动换到下一行。 */}
-          <div className="mt-5 flex flex-col gap-1 sm:mt-6 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-4 sm:gap-y-1">
-            <h1 className="text-[26px] font-semibold leading-snug tracking-tight text-charcoal sm:text-4xl">
-              <span aria-hidden="true" className="mr-1.5 align-baseline text-[0.62em] text-red-600">
-                ❄
-              </span>
-              {brandConfig.welcome}
-            </h1>
-            <p className="max-w-xl text-sm leading-relaxed text-charcoal-light sm:max-w-2xl sm:text-[15px]">
-              {brandConfig.tagline}
-            </p>
-          </div>
         </div>
 
         {/* 屋檐积雪：一排半圆遮罩，压在 Hero 的底边上。 */}
