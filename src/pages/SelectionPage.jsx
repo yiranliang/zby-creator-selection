@@ -991,7 +991,12 @@ const visible = useMemo(() => {
           <li>
             <button
               type="button"
-              onClick={() => handleViewChange('All')}
+              onClick={() => {
+                /* Home = 回到全品牌 + All products，并滚回顶部 */
+                selectBrand([])
+                handleViewChange('All')
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
               className="transition hover:text-charcoal"
             >
               Home
@@ -1001,7 +1006,11 @@ const visible = useMemo(() => {
           <li>
             <button
               type="button"
-              onClick={() => handleViewChange('All')}
+              onClick={() => {
+                /* Collection = 当前品牌下的全部商品 */
+                handleViewChange('All')
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
               className="transition hover:text-charcoal"
             >
               Collection
