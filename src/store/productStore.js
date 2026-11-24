@@ -400,6 +400,8 @@ function warnAbsent(absent) {
  */
 /** id → 额外分类。目录加载时填一次，其它读路径都从这里补。 */
 let membershipsById = new Map()
+/* 成员表只拉一次：索引、后台目录、编辑器都会调 loadCategoryMembers。 */
+let membershipsLoaded = false
 
 /**
  * 给单个商品补上 `categories`（主分类 + 额外归属）。
@@ -423,6 +425,7 @@ function withMemberships(product) {
 }
 
 async function loadCategoryMembers() {
+  if (membershipsLoaded) return membershipsById
   try {
     const client = requireClient()
     const { data, error } = await client
@@ -455,6 +458,7 @@ async function loadCategoryMembers() {
       map.get(id).push(category)
     }
     membershipsById = map
+    membershipsLoaded = true
 
     /* 一次性清理：只删"最早那一簇"的行，绝不碰之后手动加的。 */
     if (rows.some(isBackfill)) {
@@ -1802,4 +1806,116 @@ if (isConfigured) {
     for (const row of rows) orderById.set(row.id, row.sort_order ?? 0)
     status = 'ready'
   }
+}
+
+/* ── 前台：索引 + 内容分页 ──────────────────────────────────────────────
+ *
+ * 1200 件商品时，"打开网页就拉全量（含 variant_images）"是一次几 MB 的下载。
+ * 这里把前台拆成两层：
+ *
+ *   1. **索引**（`loadCatalogueIndex`）：每件一行、只带"筛选用得到"的列
+ *      （分类/标签/秒杀时间/隐藏/推荐位/specs），用来算分类计数、SALE 专区、
+ *      搜索与排序。1200 行 × 约 100B，gzip 后只有几十 KB。
+ *   2. **内容页**（`loadCataloguePage`）：只拉当前要显示的 60 件**整行**
+ *      （含 variant_images），"Load more" 再拉下一页。卡片换图的体验不变。
+ *
+ * 两个缓存都按"品牌集合"分区：?brand=fs 与 ?brand=all 互不影响，来回切品牌
+ * 不会重复下载；切回已经看过的品牌时直接命中缓存。
+ */
+
+/* 索引需要的列：筛选用得到 + 卡片灰态要用到的（不含 image/variant_images） */
+const INDEX_COLUMNS = [
+  'id',
+  'sku',
+  'name',
+  'category',
+  'specs',
+  'hidden',
+  'tag',
+  'brand_id',
+  'sort_order',
+]
+
+const indexCache = new Map() // brandKey → 产品数组（轻）
+const rowCache = new Map() // id → 整行产品
+
+function brandKeyOf(brands) {
+  const ids = Array.isArray(brands) ? brands.filter(Boolean).map((id) => String(id).trim()) : []
+  if (!ids.length) return 'all'
+  return [...new Set(ids)].sort().join(',')
+}
+
+/* 索引列不是全部可选列：缺列（老库）时逐列回退一次即可，不必进 OPTIONAL_COLUMNS
+ * 那套探测流程 —— 这里缺的无非是 deal/teaser 等本来就要降级的列。 */
+function indexColumnsFor() {
+  const extra = ['is_holiday', 'is_teaser', 'is_campaign', 'sale_start', 'sale_end', 'sale_price', 'original_price', 'discount_label', 'deal_priority'].filter(
+    (column) => !missingColumns.has(column),
+  )
+  return extra.length ? `${INDEX_COLUMNS.join(', ')}, ${extra.join(', ')}` : INDEX_COLUMNS.join(', ')
+}
+
+/**
+ * 拉"索引"：当前品牌范围内所有商品的轻量行。
+ *
+ * @param {{ brands?: string[], force?: boolean }} [options]
+ * @returns {Promise<Array>} 轻量商品（含 categories 成员关系，供分类计数）
+ */
+export async function loadCatalogueIndex({ brands, force = false } = {}) {
+  const key = brandKeyOf(brands)
+  if (!force && indexCache.has(key)) return indexCache.get(key)
+  if (!isConfigured) return cache
+
+  await loadCategoryMembers()
+
+  let query = requireClient()
+    .from('products')
+    .select(indexColumnsFor())
+    .order('sort_order', { ascending: true })
+    .order('id', { ascending: true })
+
+  const ids = Array.isArray(brands) ? brands.filter(Boolean) : []
+  if (ids.length) query = query.in('brand_id', ids)
+
+  const { data, error } = await query
+  if (error) throw new Error(error.message)
+
+  const rows = (data || []).map((row) => withMemberships(rowToProduct(row)))
+  indexCache.set(key, rows)
+  return rows
+}
+
+/**
+ * 拉"内容页"：给定的一批商品 id → 整行（含 variant_images）。
+ *
+ * 只发一次 `.in('id', …)`，返回顺序与传入 ids 一致 —— 顺序由前端的筛选/排序
+ * 决定（索引里算好），这里只负责把内容补齐。
+ *
+ * @param {string[]} ids
+ * @returns {Promise<Object[]>}
+ */
+export async function loadProductRows(ids) {
+  const wanted = (Array.isArray(ids) ? ids : []).map(String).filter(Boolean)
+  if (!wanted.length || !isConfigured) return []
+
+  const missing = wanted.filter((id) => !rowCache.has(id))
+  if (missing.length) {
+    const { data, error } = await requireClient()
+      .from('products')
+      .select(selectColumns())
+      .in('id', missing)
+    if (error) throw new Error(error.message)
+
+    for (const row of data || []) {
+      const product = withMemberships(rowToProduct(row))
+      rowCache.set(String(product.id), product)
+    }
+  }
+
+  return wanted.map((id) => rowCache.get(id)).filter(Boolean)
+}
+
+/** 清空前台分页缓存（品牌切换 / 手动刷新时用） */
+export function clearCatalogueCaches() {
+  indexCache.clear()
+  rowCache.clear()
 }

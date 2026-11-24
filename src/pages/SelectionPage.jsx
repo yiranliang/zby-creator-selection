@@ -13,7 +13,8 @@ import CodeModal from '../components/CodeModal.jsx'
 import Toast from '../components/Toast.jsx'
 import StaffAccess from '../components/StaffAccess.jsx'
 import OnboardingGuide from '../components/OnboardingGuide.jsx'
-import { useProducts, useCatalogueStatus } from '../hooks/useProducts.js'
+import { useCatalogueStatus } from '../hooks/useProducts.js'
+import { useCatalogueIndex, useProductRows } from '../hooks/useCatalogueIndex.js'
 import { useSelection } from '../hooks/useSelection.js'
 import { useToast } from '../hooks/useToast.js'
 import { useAmazonLinks } from '../hooks/useAmazonLinks.js'
@@ -95,7 +96,40 @@ function storefrontSoldOut(product, specs) {
  */
 export default function SelectionPage() {
   const { toasts, showToast } = useToast()
-  const products = useProducts()
+  /* ── 目录：索引全量 + 内容分页 ──
+ *
+ * 1200 件商品时不再一次拉全量：索引（轻列）用来算计数/筛选/排序，卡片内容
+ * 只取当前这一页（60 件整行）。品牌过滤同时下推到查询（见 loadCatalogueIndex）。
+ */
+const { brands: brandList, nameOf: brandName } = useBrands()
+const [brandFilterState, setBrandFilterState] = useState(() =>
+  parseBrandParam(typeof window === 'undefined' ? '' : window.location.search),
+)
+
+useEffect(() => {
+  const sync = () => setBrandFilterState(parseBrandParam(window.location.search))
+  window.addEventListener('popstate', sync)
+  return () => window.removeEventListener('popstate', sync)
+}, [])
+
+const knownBrandIds = useMemo(() => brandList.map((brand) => brand.id), [brandList])
+const brandFilterChecked = useMemo(
+  () =>
+    parseBrandParam(
+      typeof window === 'undefined' ? '' : window.location.search,
+      knownBrandIds,
+    ),
+  [knownBrandIds.join(',')],
+)
+const brandIds = brandFilterChecked.ids
+const brandInvalid = brandFilterChecked.invalid
+const showBrandBadges = brandFilterChecked.mixed
+
+const {
+  index: products,
+  loading: indexLoading,
+  error: indexError,
+} = useCatalogueIndex(brandIds)
   const catalogueStatus = useCatalogueStatus()
 
   const categoryOrder = useCategories()
@@ -141,32 +175,9 @@ export default function SelectionPage() {
    * the counts that produced THAT code, even if the creator keeps shopping. */
   const [codeModal, setCodeModal] = useState({ open: false, code: '', styles: 0, units: 0 })
   const [holdSkeleton, setHoldSkeleton] = useState(false)
-  const dataLoading = catalogueStatus === 'idle' || catalogueStatus === 'loading'
+  const dataLoading = indexLoading
   const [activeCategory, setActiveCategory] = useState('All')
 
-  /* ── 多品牌：`?brand=sdms,fs` ──
-   * 只在页面上过滤，不发额外请求（目录本身按品牌整段拉取，见 productStore 的
-   * `loadProducts({ brands })`；切换品牌走 replaceState，不刷新页面）。 */
-  const { brands: brandList, nameOf: brandName } = useBrands()
-  const [brandFilter, setBrandFilter] = useState(() =>
-    parseBrandParam(typeof window === 'undefined' ? '' : window.location.search),
-  )
-
-  useEffect(() => {
-    const sync = () => setBrandFilter(parseBrandParam(window.location.search))
-    window.addEventListener('popstate', sync)
-    return () => window.removeEventListener('popstate', sync)
-  }, [])
-
-  /* 品牌字典到了之后，把 URL 里的未知品牌标出来（不改变过滤结果）。 */
-  const knownBrandIds = brandList.map((brand) => brand.id)
-  const brandFilterChecked = useMemo(
-    () => parseBrandParam(typeof window === 'undefined' ? '' : window.location.search, knownBrandIds),
-    [knownBrandIds.join(',')],
-  )
-  const brandIds = brandFilterChecked.ids
-  const brandInvalid = brandFilterChecked.invalid
-  const showBrandBadges = brandFilterChecked.mixed
   /* Which discount band the ⚡ Limited Deals tab is narrowed to. `'all'` is the
    * tab's own default; the four real bands come from DEAL_BUCKETS. */
   /* SALE 的三层选择全部单选（null = 不限）：
@@ -222,7 +233,7 @@ export default function SelectionPage() {
     showToast('Your previous selection has expired. Starting a fresh one!', 'default', 4500)
   }, [expiredOnLoad, showToast])
 
-  const loading = dataLoading || holdSkeleton
+  const loading = dataLoading || holdSkeleton || indexLoading
 
   /* 前台要整行目录：详情弹层按颜色换图靠 `variant_images`，而它只在"全量"
    * 目录里才有。如果这一页是从后台切过来的（后台拉的是轻列表），这里补一次
@@ -449,7 +460,11 @@ export default function SelectionPage() {
     () => (showFeatured ? pickFeatured(catalogue, { size: featuredSize, random: mulberry32(featuredSeed) }) : []),
     [showFeatured, catalogue, featuredSeed, featuredSize],
   )
-  const shuffleFeatured = useCallback(() => {
+  /* INSPO 推荐位单独取整行：索引里没有图片，卡片要用完整数据。 */
+  const featuredIds = useMemo(() => featured.map((product) => product.id), [featured])
+  const { rows: featuredRows } = useProductRows(featuredIds)
+
+    const shuffleFeatured = useCallback(() => {
     setFeaturedSeed((prev) => nextSeed(prev))
   }, [])
 
@@ -589,7 +604,15 @@ const ordered = useMemo(
   [filtered, isCampaign, isDeals, activeCategory],
 )
 
-const visibleProducts = useMemo(() => slicePage(ordered, limit), [ordered, limit])
+/* 这一屏要显示的 id（筛选 + 排序 + 切片都在索引上算好）。 */
+const pageIds = useMemo(
+  () => ordered.slice(0, limit).map((product) => product.id),
+  [ordered, limit],
+)
+
+/* 只把这一页补成整行（含 variant_images）：卡片换图的体验不变。 */
+const { rows: pageRows, loading: rowsLoading } = useProductRows(pageIds)
+const visibleProducts = pageRows
 
   const more = hasMore(limit, filtered.length, pageSize)
 
@@ -849,7 +872,7 @@ const visibleProducts = useMemo(() => slicePage(ordered, limit), [ordered, limit
         {/* 推荐位：只在 All + 无搜索时出现在网格上方，下方目录顺序不受影响。 */}
         {showFeatured && (
           <FeaturedSection
-            products={featured}
+            products={featuredRows}
             seed={featuredSeed}
             size={featuredSize}
             onSizeChange={changeFeaturedSize}
