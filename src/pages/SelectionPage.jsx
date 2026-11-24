@@ -865,7 +865,7 @@ const visibleProducts = useMemo(() => slicePage(ordered, limit), [ordered, limit
             onDecrement={decrement}
             onOpenDetail={setDetailProduct}
           /* 多品牌视图（?brand= 缺失或合并）才在卡片上显示品牌小标。 */
-          showBrand={showBrandBadges}
+          showBrand={showBrandBadges || isCampaign}
           brandName={brandName}
             atCap={atCap}
           />
