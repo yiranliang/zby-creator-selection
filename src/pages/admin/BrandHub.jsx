@@ -61,20 +61,21 @@ export default function BrandHub() {
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {brands.map((brand) => {
+        {brands.map((brand, index) => {
           const stat = stats[brand.id] || { count: 0, updatedAt: 0 }
           return (
             <Link
               key={brand.id}
               to={`/admin/brands/${brand.id}/products`}
-              className="group relative flex min-h-[168px] flex-col justify-between overflow-hidden rounded-3xl bg-white p-5 ring-1 ring-charcoal/[0.07] transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-charcoal/5 hover:ring-charcoal/20"
+              style={{ animationDelay: `${index * 40}ms` }}
+              className="fade-up group relative flex min-h-[168px] flex-col justify-between overflow-hidden rounded-3xl bg-white p-5 ring-1 ring-charcoal/[0.07] transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-charcoal/5 hover:ring-charcoal/20"
             >
               {/* 顶部：品牌 id（小） + 商品数（右） */}
               <div className="flex items-start justify-between">
                 <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-charcoal-light/60">
                   {brand.id}
                 </span>
-                <span className="rounded-full bg-cream-dark px-2 py-0.5 text-[11.5px] tabular-nums text-charcoal/60">
+                <span className="rounded-full bg-cream-dark px-2 py-0.5 text-[12.5px] tabular-nums text-charcoal/65">
                   {stat.count} 件商品
                 </span>
               </div>
@@ -88,14 +89,14 @@ export default function BrandHub() {
                     className="mb-2 h-8 w-auto max-w-[130px] object-contain"
                   />
                 )}
-                <div className="truncate text-[26px] font-semibold leading-tight tracking-tight text-charcoal">
+                <div className="truncate text-[20px] font-semibold leading-tight tracking-tight text-charcoal">
                   {brand.name}
                 </div>
               </div>
 
               {/* 底部：最近更新 + 进入箭头 */}
               <div className="mt-4 flex items-center justify-between">
-                <span className="text-[12px] text-charcoal-light/75">
+                <span className="text-[13px] text-charcoal-light">
                   {relativeTime(stat.updatedAt)}
                 </span>
                 <span
@@ -118,13 +119,13 @@ export default function BrandHub() {
             <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/50">ALL</span>
           </div>
           <div className="mt-4">
-            <div className="text-[26px] font-semibold leading-tight tracking-tight">全部品牌</div>
+            <div className="text-[20px] font-semibold leading-tight tracking-tight">全部品牌</div>
             <p className="mt-1 text-[12px] leading-relaxed text-white/70">
               跨品牌总览：核对、导出、改品牌。
             </p>
           </div>
           <div className="mt-4 flex items-center justify-between">
-            <span className="text-[12px] text-white/60">全部商品与档期</span>
+            <span className="text-[13px] text-white/75">全部商品与档期</span>
             <span
               aria-hidden="true"
               className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 text-[13px] transition group-hover:translate-x-0.5 group-hover:bg-white group-hover:text-charcoal"

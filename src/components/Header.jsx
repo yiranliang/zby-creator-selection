@@ -1,5 +1,7 @@
 import { memo, useEffect, useRef } from 'react'
 import { brandConfig } from '../data/products.js'
+import { parseBrandParam } from '../utils/brand.js'
+import { useBrands } from '../hooks/useBrands.js'
 
 /* ── 圣诞装饰的数据 ──
  *
@@ -66,6 +68,15 @@ const GARLAND = Array.from({ length: 12 }, (_, index) => {
  * 所有装饰层 `aria-hidden` + `pointer-events-none`，不挡点击、不进无障碍树。
  */
 function Header({ influencerName, children, onHome }) {
+
+  /* 单品牌链接（?brand=fs）时，左上角显示这个品牌的名字与字标；
+   * 不带参数 / all / 混合视图时退回站点默认品牌。 */
+  const { brands } = useBrands()
+  const brandIds = parseBrandParam(typeof window === 'undefined' ? '' : window.location.search).ids
+  const linkedBrand = brandIds.length === 1 ? brands.find((entry) => entry.id === brandIds[0]) : null
+  const displayName = linkedBrand?.name || brandConfig.name
+  const logoText = (displayName || 'S').trim().charAt(0).toUpperCase()
+  const logoUrl = linkedBrand?.logoUrl || ''
   const barRef = useRef(null)
 
   useEffect(() => {
@@ -102,10 +113,14 @@ function Header({ influencerName, children, onHome }) {
               {/* 字母 S：就是一句**普通文本**，衬线体 + 半粗，靠 flex 居中。
                   没有 SVG 路径、没有 transform、没有旋转 —— 任何"手画"的曲线在
                   36px 的小方块里都会被缩放成歪的，直接用系统字体最稳。 */}
-              <div className="flex h-9 w-9 select-none items-center justify-center rounded-xl bg-accent leading-none text-white sm:h-10 sm:w-10">
-                <span className="font-serif text-[17px] font-semibold leading-none tracking-normal sm:text-[19px]">
-                  {brandConfig.logoText}
-                </span>
+              <div className="flex h-9 w-9 select-none items-center justify-center overflow-hidden rounded-xl bg-accent leading-none text-white sm:h-10 sm:w-10">
+                {logoUrl ? (
+                  <img src={logoUrl} alt={displayName} className="h-full w-full object-cover" />
+                ) : (
+                  <span className="font-serif text-[17px] font-semibold leading-none tracking-normal sm:text-[19px]">
+                    {logoText}
+                  </span>
+                )}
               </div>
 
               {/* 圣诞帽 —— 纯 CSS，挂在方块外侧右上角，不压 S 的任何笔画。
@@ -122,7 +137,7 @@ function Header({ influencerName, children, onHome }) {
             </div>
             <div className="leading-tight">
               <div className="text-[15px] font-semibold tracking-[0.04em] text-charcoal sm:text-base">
-                {brandConfig.name}
+                {displayName}
               </div>
               <div className="mt-0.5 hidden text-[11px] tracking-wider text-charcoal-light sm:block">
                 SELECTION
