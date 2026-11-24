@@ -328,6 +328,45 @@ function ProductCard({
             实心黑胶囊会把视线从照片上抢走，而照片才是这张卡的主角。
             触摸面积靠 `min-h-[44px]` + 左右各 4px 的不可见内边距撑住，
             手机上点起来和原来的胶囊一样大，只是看起来轻。 */}
+      {/* 颜色预览：圆点用该颜色的主图，悬停换图、点击进尺码面板 */}
+      {colourNames.length > 1 && (
+        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          {colourNames.slice(0, 6).map((colour) => {
+            const active = previewColour === colour
+            return (
+              <button
+                key={colour}
+                type="button"
+                onMouseEnter={() => setPreviewColour(colour)}
+                onMouseLeave={() => setPreviewColour('')}
+                onFocus={() => setPreviewColour(colour)}
+                onBlur={() => setPreviewColour('')}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  setPreviewColour(colour)
+                  onOpenDetail?.(product, { colour })
+                }}
+                aria-label={colour}
+                title={colour}
+                className={`h-5 w-5 shrink-0 overflow-hidden rounded-full ring-1 transition ${
+                  active ? 'ring-charcoal/70' : 'ring-charcoal/15 hover:ring-charcoal/40'
+                }`}
+              >
+                <span
+                  className="block h-full w-full"
+                  style={{ backgroundColor: colourHex(colour) }}
+                />
+              </button>
+            )
+          })}
+          {colourNames.length > 6 && (
+            <span className="text-[10px] tabular-nums text-charcoal-light/60">
+              +{colourNames.length - 6}
+            </span>
+          )}
+        </div>
+      )}
+
         <div className="mt-auto flex items-center">
           {single ? (
             <QuantityStepper
@@ -350,54 +389,7 @@ function ProductCard({
             <span className="inline-flex min-h-[44px] items-center text-[11.5px] font-medium text-charcoal/35 sm:text-xs">
               Sold out
             </span>
-          ) : (
-            <button
-              type="button"
-              onClick={handleToggle}
-              className="-ml-1 inline-flex min-h-[44px] items-center px-1 text-[11.5px] font-medium text-charcoal underline decoration-charcoal/25 underline-offset-4 transition hover:decoration-charcoal/60 active:opacity-60 sm:text-xs"
-            >
-        {/* 颜色预览：圆点用该颜色的主图，悬停换图、点击进尺码面板 */}
-        {colourNames.length > 1 && (
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            {colourNames.slice(0, 6).map((colour) => {
-              const active = previewColour === colour
-              return (
-                <button
-                  key={colour}
-                  type="button"
-                  onMouseEnter={() => setPreviewColour(colour)}
-                  onMouseLeave={() => setPreviewColour('')}
-                  onFocus={() => setPreviewColour(colour)}
-                  onBlur={() => setPreviewColour('')}
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    setPreviewColour(colour)
-                    onOpenDetail?.(product, { colour })
-                  }}
-                  aria-label={colour}
-                  title={colour}
-                  className={`h-5 w-5 shrink-0 overflow-hidden rounded-full ring-1 transition ${
-                    active ? 'ring-charcoal/70' : 'ring-charcoal/15 hover:ring-charcoal/40'
-                  }`}
-                >
-                  <span
-                    className="block h-full w-full"
-                    style={{ backgroundColor: colourHex(colour) }}
-                  />
-                </button>
-              )
-            })}
-            {colourNames.length > 6 && (
-              <span className="text-[10px] tabular-nums text-charcoal-light/60">
-                +{colourNames.length - 6}
-              </span>
-            )}
-          </div>
-        )}
-
-              {specTypes.length > 0 ? 'Choose options' : 'Select'}
-            </button>
-          )}
+          ) : null}
         </div>
       </div>
     </article>
