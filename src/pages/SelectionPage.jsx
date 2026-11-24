@@ -4,6 +4,7 @@ import { brandConfig } from '../data/products.js'
 import { parseBrandParam, filterByBrand, withBrandParam } from '../utils/brand.js'
 import { useBrands } from '../hooks/useBrands.js'
 import SiteNav from '../components/SiteNav.jsx'
+import SearchBox from '../components/SearchBox.jsx'
 import ProductGrid from '../components/ProductGrid.jsx'
 import ProductDetail from '../components/ProductDetail.jsx'
 import FeaturedSection from '../components/FeaturedSection.jsx'
@@ -872,6 +873,7 @@ const brandLimitMessage = () => {
         brands={brandList}
         brandIds={brandIds}
         onBrandChange={selectBrand}
+        search={<SearchBox value={query} onChange={setQuery} />}
         onHome={() => {
           /* 字标 = 回到全品牌。单品牌链接下品牌行只显示当前品牌，
            * 没有这条"退出口"红人就再也回不到全品牌了。 */
@@ -881,6 +883,7 @@ const brandLimitMessage = () => {
         }}
       >
         <SiteNav
+          hideDesktopSearch
           brands={brandList}
           brandIds={brandIds}
           onBrandChange={selectBrand}

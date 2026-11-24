@@ -67,7 +67,7 @@ const GARLAND = Array.from({ length: 12 }, (_, index) => {
  * 圣诞装饰（雪、灯带、积雪边缘）全在这里：纯 CSS + 内联样式，零图片、零请求；
  * 所有装饰层 `aria-hidden` + `pointer-events-none`，不挡点击、不进无障碍树。
  */
-function Header({ influencerName, children, onHome, brands = [], brandIds = [], onBrandChange }) {
+function Header({ influencerName, children, onHome, brands = [], brandIds = [], onBrandChange, search }) {
 
   /* 单品牌链接（?brand=fs）时，左上角显示这个品牌的名字与字标；
    * 不带参数 / all / 混合视图时退回站点默认品牌。 */
@@ -153,6 +153,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
           </button>
 
           {/* 品牌 logo：ZBY Group 右侧，只放图，点图即过滤（PC） */}
+
           {brands.length > 1 && (brandIds.length !== 1 || brands.some((b) => b.id === brandIds[0])) && (
             <div className="ml-1 hidden min-w-0 flex-1 items-center gap-5 overflow-x-auto lg:flex">
               {brandIds.length === 1 && (
@@ -188,6 +189,9 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
             </div>
           )}
 
+          {/* 搜索：与品牌同一行，靠最右（手机端在抽屉里） */}
+          {search && <div className="ml-auto shrink-0 pl-2 hidden lg:block">{search}</div>}
+
           {/* Creator handle */}
           {influencerName && (
             <div className="ml-auto flex shrink-0 items-center gap-2 rounded-full border border-charcoal/10 bg-white/70 px-3 py-1.5 sm:ml-0">
@@ -199,7 +203,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
           )}
         </div>
         {/* 第二行：导航 + 搜索（整条仍一起吸顶） */}
-        <div className="flex h-10 w-full items-center gap-5 overflow-x-auto border-t border-charcoal/[0.05] px-5 sm:px-8">
+        <div className="flex h-10 w-full items-center gap-5 overflow-x-auto border-t border-charcoal/[0.05] px-5 sm:px-8 lg:justify-center">
           {children}
         </div>
       </header>
