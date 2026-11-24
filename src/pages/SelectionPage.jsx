@@ -1224,7 +1224,7 @@ const visible = useMemo(() => {
           </li>
           <li aria-hidden="true" className="text-charcoal/30">›</li>
           <li className="font-medium uppercase tracking-[0.04em] text-charcoal">
-            {activeCategory === 'All' ? 'Sale' : activeCategory}
+            {isFeaturedView ? 'Featured' : activeCategory === 'All' ? 'Sale' : activeCategory}
           </li>
         </ol>
       </nav>
@@ -1233,11 +1233,13 @@ const visible = useMemo(() => {
       <main className="pb-32 pt-2 sm:pb-36 sm:pt-3">
         <div className="mx-auto flex w-full max-w-[88rem] gap-8 px-5 sm:px-8">
           {/* 左侧分类栏：只有 PC 显示；手机上分类在抽屉里 */}
+          {!isFeaturedView && (
           <aside className="hidden w-44 shrink-0 lg:block">
             <div className="sticky top-[calc(var(--site-nav-h,7rem)+1.25rem)] pb-10">
               {sidebarFilters}
             </div>
           </aside>
+          )}
 
           <div className="min-w-0 flex-1">
         {/* 推荐位：只在 All + 无搜索时出现在网格上方，下方目录顺序不受影响。 */}
