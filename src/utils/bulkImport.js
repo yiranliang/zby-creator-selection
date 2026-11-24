@@ -230,6 +230,9 @@ export function planImport({
   hideNew = true,
   conflictPolicy = 'first',
   brand = DEFAULT_BRAND,
+  /* 新商品的品牌：表格第 7 列优先，其次弹窗里选的。已有商品不改品牌。 */
+  brandId = '',
+  knownBrands,
 } = {}) {
   const parsed = parseSheetGrid(grid)
   const aligned = alignSkus(parsed.records, dbProducts)
@@ -245,7 +248,14 @@ export function planImport({
   for (const record of resolved) {
     const entry =
       meta[record.sku] ||
-      (meta[record.sku] = { colours: [], sizes: [], images: {}, title: '', multiImage: [] })
+      (meta[record.sku] = {
+        colours: [],
+        sizes: [],
+        images: {},
+        title: '',
+        multiImage: [],
+        brand: '',
+      })
     if (!entry.colours.includes(record.colour)) entry.colours.push(record.colour)
     if (!entry.sizes.includes(record.size)) entry.sizes.push(record.size)
     if (record.image) {
@@ -255,6 +265,7 @@ export function planImport({
       }
     }
     if (!entry.title && record.title) entry.title = record.title
+    if (!entry.brand && record.brand) entry.brand = record.brand
   }
 
   /* 新商品：名字从标题清洗（去品牌/人群词、去末尾颜色与尺码），图片取第一张。 */
@@ -267,6 +278,19 @@ export function planImport({
     entry.name = cleaned.name
     entry.stripped = cleaned.stripped
     entry.image = Object.values(entry.images)[0] || ''
+  }
+
+  /* 品牌解析：表格写了就用表格的（缩写，大小写不敏感），否则用弹窗里选的；
+   * 传了 knownBrands 时校验，未知的记进 unknownBrands 供预览提示。 */
+  const allowBrands = Array.isArray(knownBrands) && knownBrands.length ? knownBrands : null
+  const unknownBrands = []
+  for (const entry of Object.values(meta)) {
+    const fromSheet = String(entry.brand || '').trim().toLowerCase()
+    const resolved = fromSheet || String(brandId || '').trim().toLowerCase()
+    if (resolved && allowBrands && !allowBrands.includes(resolved)) {
+      if (!unknownBrands.includes(resolved)) unknownBrands.push(resolved)
+    }
+    entry.brandId = resolved
   }
 
   const bySkuNew = {}
@@ -359,6 +383,7 @@ export function planImport({
     droppedDuplicates: droppedDuplicates + preferred.dropped,
     conflicts,
     unmatched,
+    unknownBrands,
     meta,
     create,
     update,

@@ -43,6 +43,9 @@ export default function ProductGrid({
   /* 这个专区的活动名（后台改的 Tab 名）。专区内部不重复挂同名标签，
    * 见 `badgeStackFor`。普通目录传空串。 */
   campaign = '',
+  /* 多品牌视图：卡片左上角显示品牌纯文字小标。 */
+  showBrand = false,
+  brandName = () => '',
 }) {
   if (loading) return <GridSkeleton pageSize={pageSize} />
 
@@ -117,6 +120,8 @@ export default function ProductGrid({
             now={now}
             atCap={atCap}
             campaign={campaign}
+            showBrand={showBrand}
+            brand={brandName(product.brandId)}
           />
         ))}
       </div>

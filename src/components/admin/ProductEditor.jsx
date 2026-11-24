@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
 import Modal from '../Modal.jsx'
+import { useBrands } from '../../hooks/useBrands.js'
 import InlineSelect from './InlineSelect.jsx'
 import ProductImage from '../ProductImage.jsx'
 import { Close, Plus, Trash, Check, ChevronDown, ChevronUp, Image as ImageIcon, AlertCircle, ExternalLink, ArrowToTop } from '../icons.jsx'
@@ -96,6 +97,7 @@ export default function ProductEditor({
   const [queuedSave, setQueuedSave] = useState(false)
   const [saving, setSaving] = useState(false)
   const knownCategories = useCategories()
+  const { brands } = useBrands()
   const categoryGroups = useCategoryGroups()
   const categoryGroupOrder = useCategoryGroupList()
 
@@ -684,6 +686,9 @@ export default function ProductEditor({
       sku,
       name: draft.name.trim() || sku,
       category: draft.category.trim() || UNCATEGORISED,
+      /* 品牌：新建商品必须有（默认 sdms），已有商品可以改 —— 改错品牌和改错
+       * 分类一样，是运营要能修的错。 */
+      ...(String(draft.brandId || '').trim() ? { brandId: String(draft.brandId).trim() } : {}),
       /* 运营标签：一个字段、可以有多枚（`Bestseller, New`）。写库前统一
        * 规整成 "A, B" —— 前台按逗号切分并最多显示 3 枚（`trustBadgesFor`）。
        * 颜色仍然保留：文字空 = 没有标签，颜色跟着清（映射层也会兜底）。 */
@@ -1200,7 +1205,34 @@ export default function ProductEditor({
                 block: text, templates, swatches. */}
             <div className="space-y-4">
 
-            <Field label="分类" hint="来自分类表；分组自动跟随">
+            <div className="space-y-1.5">{/* 品牌：新建必填（默认 sdms），已有商品可以改。放在分类上方，
+                      是因为它决定"这件商品属于哪个站"，比分类更外一层。 */}
+                  <div className="mb-3">
+                    <label
+                      htmlFor="product-brand"
+                      className="mb-1 block text-[10.5px] font-medium uppercase tracking-wider text-charcoal-light"
+                    >
+                      品牌
+                    </label>
+                    <select
+                      id="product-brand"
+                      aria-label="Brand"
+                      value={draft.brandId}
+                      onChange={(event) => patch('brandId', event.target.value)}
+                      className="w-full rounded-xl bg-cream-dark/60 px-3 py-2.5 text-[13px] text-charcoal focus:outline-none focus:ring-1 focus:ring-accent"
+                    >
+                      {brands.length === 0 && <option value="sdms">Saodimallsu</option>}
+                      {brands.map((entry) => (
+                        <option key={entry.id} value={entry.id}>
+                          {entry.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  </div>
+
+              <Field label="分类" hint="来自分类表；分组自动跟随">
                 {newCategory ? (
                   <div className="flex items-center gap-1.5">
                     <input
@@ -2121,6 +2153,8 @@ function toDraft(product) {
     sku: product?.sku || '',
     name: product?.name || '',
     category: product?.category || UNCATEGORISED,
+    /* 品牌：新建时默认 sdms（数据库也是这个默认值），已有商品带出自己的。 */
+    brandId: product?.brandId || 'sdms',
     /* 额外分类归属（主分类之外）。存库在 product_categories 表。 */
     extraCategories: (Array.isArray(product?.categories) ? product.categories : []).filter(
       (name) => name && name !== (product?.category || UNCATEGORISED),

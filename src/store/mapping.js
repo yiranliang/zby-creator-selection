@@ -130,6 +130,11 @@ function shared(product) {
   const dealPriority = Number(product?.dealPriority)
   if (Number.isFinite(dealPriority) && dealPriority > 0) out.dealPriority = Math.trunc(dealPriority)
 
+  /* 所属品牌（24-brands.sql 的 brand_id）。域名唯一来源是 brands 表，
+   * 这里只做透传；空值不写进形状。 */
+  const brandId = String(product?.brandId ?? '').trim()
+  if (brandId) out.brandId = brandId
+
   /* 分类内置顶：{ 分类名: 权重 }。0 / 空对象不写进形状。 */
   const pins = product?.categoryPins
   if (pins && typeof pins === 'object') {
@@ -186,6 +191,7 @@ export function rowToProduct(row) {
       badgeColor: row.badge_color,
       isTeaser: row.is_teaser,
     isHoliday: row.is_holiday === true,
+      brandId: row.brand_id,
       categoryPins: row.category_pins,
       /* 13-*.sql。没跑过迁移的库读回来是 `undefined` → `false`（常规秒杀），
        * 正好等于拆分之前的行为：所有秒杀都在同一个 Tab 里。 */
@@ -242,6 +248,11 @@ export function productToRow(product, { id, sortOrder } = {}) {
     /* 大促归属（13-*.sql）。永远是布尔，`not null default false`：写 `false`
      * 才让"在编辑器里把它改回常规"真的落到行上，而不是靠默认值。 */
     is_campaign: product?.isCampaign === true,
+    /* 只有调用方明确给了品牌才写：缺省时交给数据库默认值，避免把"这张表单
+     * 没带品牌"误写成 sdms。 */
+    ...(String(product?.brandId ?? '').trim()
+      ? { brand_id: String(product.brandId).trim() }
+      : {}),
     /* 分类内置顶（23-category-pins.sql）。永远写对象，空对象 = 不置顶：
      * 列是 `not null default '{}'`，显式写空对象才能把"取消置顶"落到行上。 */
     category_pins: normalizePins(product?.categoryPins),

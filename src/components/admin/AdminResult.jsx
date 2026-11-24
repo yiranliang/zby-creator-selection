@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Download, Copy, Check, ArrowLeft, Barcode, AlertCircle } from '../icons.jsx'
 import ProductImage from '../ProductImage.jsx'
 import { t } from '../../i18n/admin.js'
+import { brandName } from '../../store/brandStore.js'
 import {
   exportToCSV,
   copyToClipboard,
@@ -43,6 +44,7 @@ export default function AdminResult({ result, code, onReset, showToast }) {
   const handleExportCSV = () => {
     const rows = result.items.map((item, i) => ({
       No: i + 1,
+      品牌: brandName(item.brandId) || '未知品牌',
       货号: item.sku || '',
       ASIN: item.asin || '',
       Product: item.name,
@@ -204,6 +206,9 @@ export default function AdminResult({ result, code, onReset, showToast }) {
             <div className="min-w-0 flex-1">
               <div className="flex items-start justify-between gap-2">
                 <h3 className="line-clamp-1 text-[13px] font-medium text-charcoal">
+                  <span className="mr-1.5 rounded bg-charcoal/[0.06] px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide text-charcoal/60">
+                    {brandName(item.brandId) || '未知品牌'}
+                  </span>
                   {title}
                 </h3>
                 {item.missing && (

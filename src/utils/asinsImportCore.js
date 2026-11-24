@@ -664,6 +664,7 @@ export function readStaircase(grid, { headerRow = findHeaderRow(grid) } = {}) {
           size: '',
           image: '',
           title: '',
+          brand: '',
         }
         continue
       }
@@ -672,6 +673,7 @@ export function readStaircase(grid, { headerRow = findHeaderRow(grid) } = {}) {
       else if (index === 3) current.size = cell
       else if (index === 4 && /^https?:\/\//i.test(cell)) current.image = cell
       else if (index === 5) current.title = cell
+      else if (index === 6) current.brand = cell
     }
   }
 
@@ -707,6 +709,8 @@ export function readSheet(grid, { allowMissingAsin = true, layout } = {}) {
     const cells = [row[0], row[1], row[2], row[3]].map((cell) => fold(cell))
     const image = /^https?:\/\//i.test(fold(row[4])) ? fold(row[4]) : ''
     const title = fold(row[5])
+    /* 第 7 列（可选）「品牌」：写缩写，如 fs / ctg。空 = 用导入弹窗里选的品牌。 */
+    const brand = fold(row[6])
 
     if (cells.every((cell) => isBlankCell(cell)) && !image && !title) {
       blankRows += 1
@@ -742,6 +746,7 @@ export function readSheet(grid, { allowMissingAsin = true, layout } = {}) {
       size,
       image,
       title,
+      brand,
     })
   }
 
@@ -793,6 +798,8 @@ export function planProducts(
       image: info.image || './placeholders/placeholder.svg',
       specs: incoming,
       variantImages: Object.keys(images).length ? { Colour: images } : {},
+      /* 新商品的品牌：来自表格第 7 列或导入弹窗的选择（见 bulkImport 的 meta）。 */
+      ...(info.brandId ? { brandId: info.brandId } : {}),
       hidden: Boolean(hideNew),
       tag: '',
       sort_order: maxSort + create.length + 1,

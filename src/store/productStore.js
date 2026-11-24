@@ -123,6 +123,7 @@ const OPTIONAL_COLUMNS = [
   ...SUB_BADGE_COLUMNS,
   'deal_priority',
   'category_pins',
+  'brand_id',
   PHOTO_COUNT_COLUMN,
 ]
 
@@ -172,6 +173,8 @@ let priorityColumnStatus = 'unknown'
 /* 23-category-pins.sql：分类内置顶。缺列时按钮会明确报错，而不是静默丢掉。 */
 let pinsColumnAvailable = false
 let pinsColumnStatus = 'unknown'
+let brandColumnAvailable = false
+let brandColumnStatus = 'unknown'
 /* 15-photo-count.sql。有它，列表就能省掉 `variant_images`。 */
 let photoCountAvailable = false
 let photoCountStatus = 'unknown'
@@ -339,12 +342,16 @@ function listColumns() {
     .join(', ')
 }
 
-function queryProducts(columns) {
-  return requireClient()
+function queryProducts(columns, brands) {
+  let query = requireClient()
     .from('products')
     .select(columns)
     .order('sort_order', { ascending: true })
     .order('id', { ascending: true })
+
+  const ids = Array.isArray(brands) ? brands.filter(Boolean) : []
+  if (ids.length) query = query.in('brand_id', ids)
+  return query
 }
 
 /**
@@ -470,7 +477,7 @@ async function loadCategoryMembers() {
   }
 }
 
-async function fetchCatalogueRows({ light = false } = {}) {
+async function fetchCatalogueRows({ light = false, brands } = {}) {
   /* One probe first: on a fully migrated database this is the only extra
    * request, and on a stale one it replaces up to six failures with one
    * success. */
@@ -489,7 +496,7 @@ async function fetchCatalogueRows({ light = false } = {}) {
     /* 轻列表只在 `photo_count` 真的存在时才省得到东西：没有那一列，
      * 「N 张图」只能靠数 `variant_images`，于是老老实实退回全量。 */
     const columns = light && photoCountAvailable ? listColumns() : selectColumns()
-    const { data, error } = await queryProducts(columns)
+    const { data, error } = await queryProducts(columns, brands)
     if (!error) return { data, columns }
 
     const absent = OPTIONAL_COLUMNS.find(
@@ -507,6 +514,7 @@ async function fetchCatalogueRows({ light = false } = {}) {
 function rowFor(product, options) {
   const row = productToRow(product, options)
   if (!badgeColumnAvailable) delete row.badge_color
+  if (!brandColumnAvailable) delete row.brand_id
   if (!teaserColumnAvailable) delete row.is_teaser
   if (!holidayColumnAvailable) delete row.is_holiday
   if (!campaignColumnAvailable) delete row.is_campaign
@@ -566,7 +574,7 @@ function patchCachedRow(id, columns) {
  *
  * @param {{ silent?: boolean, light?: boolean }} [options]
  */
-export async function loadProducts({ silent = false, light } = {}) {
+export async function loadProducts({ silent = false, light, brands } = {}) {
   if (!isConfigured) return cache
 
   const wantLight = light === undefined ? lightMode : Boolean(light)
@@ -595,7 +603,7 @@ export async function loadProducts({ silent = false, light } = {}) {
       let result = { data: [], columns: selectColumns() }
       for (let attempt = 0; attempt < 3; attempt++) {
         const epoch = orderEpoch
-        result = await fetchCatalogueRows({ light: wantLight })
+        result = await fetchCatalogueRows({ light: wantLight, brands })
         if (epoch === orderEpoch) break
       }
 
@@ -623,6 +631,8 @@ export async function loadProducts({ silent = false, light } = {}) {
       priorityColumnStatus = priorityColumnAvailable ? 'ok' : 'missing'
       pinsColumnAvailable = columns.includes('category_pins')
       pinsColumnStatus = pinsColumnAvailable ? 'ok' : 'missing'
+      brandColumnAvailable = columns.includes('brand_id')
+      brandColumnStatus = brandColumnAvailable ? 'ok' : 'missing'
       photoCountAvailable = columns.includes(PHOTO_COUNT_COLUMN)
       photoCountStatus = photoCountAvailable ? 'ok' : 'missing'
 
@@ -1307,6 +1317,49 @@ export async function clearAllExtraMemberships() {
  * `weight > 0` = 在该分类置顶（值越大越靠前），`0` = 取消。
  * 只动这一列，**不碰全局 sort_order** —— 这正是"只在某个分类里置顶"的实现方式。
  */
+/**
+ * 单个商品改品牌。只写 `brand_id` 一列，缓存原地更新。
+ *
+ * 为什么需要它：库里混着测试品牌，运营要能一件一件纠正；批量版见
+ * `setProductsBrand`（后台"批量改品牌"）。
+ */
+export async function setProductBrand(id, brandId) {
+  const value = String(brandId ?? '').trim().toLowerCase()
+  if (!value) throw new Error('缺少品牌')
+  if (!brandColumnAvailable) {
+    throw new Error('品牌存不进去：缺 brand_id 列。先在 Supabase 跑一次 supabase/24-brands.sql。')
+  }
+
+  const { error } = await requireClient().from('products').update({ brand_id: value }).eq('id', id)
+  if (error) throw new Error(error.message)
+
+  patchCachedRow(id, { brand_id: value })
+  notify()
+}
+
+/** 批量改品牌：一条 UPDATE + 缓存逐行补丁。 */
+export async function setProductsBrand(ids, brandId) {
+  const list = (Array.isArray(ids) ? ids : []).filter(Boolean)
+  if (!list.length) return 0
+  const value = String(brandId ?? '').trim().toLowerCase()
+  if (!value) throw new Error('缺少品牌')
+  if (!brandColumnAvailable) {
+    throw new Error('品牌存不进去：缺 brand_id 列。先在 Supabase 跑一次 supabase/24-brands.sql。')
+  }
+
+  const { error } = await requireClient().from('products').update({ brand_id: value }).in('id', list)
+  if (error) throw new Error(error.message)
+
+  for (const id of list) patchCachedRow(id, { brand_id: value })
+  notify()
+  return list.length
+}
+
+/** 品牌列是否可用（后台在没跑迁移时要给出提示，而不是静默失败）。 */
+export function getBrandColumnStatus() {
+  return brandColumnStatus
+}
+
 export async function setProductCategoryPin(id, category, weight) {
   const name = String(category || '').trim()
   if (!name) throw new Error('缺少分类名')

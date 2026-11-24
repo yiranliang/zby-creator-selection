@@ -52,6 +52,9 @@ function ProductCard({
   now,
   /* 整份选款已满（`MAX_CART_ITEMS`）：卡上的步进器 `+` 置灰。 */
   atCap = false,
+  /* 多品牌视图才显示品牌小标：单品牌视图每张卡挂同一个名字是噪音。 */
+  showBrand = false,
+  brand = '',
 }) {
   const [beat, setBeat] = useState(false)
   const selected = lines.length > 0
@@ -154,6 +157,12 @@ function ProductCard({
             ~169 CSS px on a phone, so the 741 px file was 3× the pixels and 3×
             the bytes. `sizes` matches ProductGrid's columns exactly — overstate
             it and the browser quietly downloads the bigger file. */}
+        {showBrand && brand && (
+          <span className="pointer-events-none absolute left-2 top-2 z-10 text-[9px] font-medium uppercase tracking-[0.14em] text-charcoal/40">
+            {brand}
+          </span>
+        )}
+
         <ProductImage
           src={sizedImage(product.image, 320)}
           srcSet={imageSrcSet(product.image)}

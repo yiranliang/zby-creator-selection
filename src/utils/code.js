@@ -973,6 +973,8 @@ function decodeCompact(parts, { checksumBody } = {}) {
       asin: variantLost ? '' : getAsinFor(sku, colour, size),
       name: hit.product.name,
       category: hit.product.category,
+      /* 品牌不进码；解码时从商品反查，查单页据此显示 [品牌: X]。 */
+      brandId: hit.product.brandId || '',
       image: resolveProductImage(hit.product, specs),
       qty,
       specs,
@@ -1095,6 +1097,7 @@ function decodeIdBased(parts, { version, hasNames }) {
         asin: getAsinFor(sku, colour, size),
         name: hit.product.name,
         category: hit.product.category,
+        brandId: hit.product.brandId || '',
         // The photo for the colour that was actually picked, so ops can eyeball
         // the line without opening the catalogue
         image: resolveProductImage(hit.product, specs),

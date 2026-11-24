@@ -41,7 +41,8 @@ import {createProduct,
   getDealColumnStatus,
   getCampaignColumnStatus,
   getPriorityColumnStatus,
-  UNCATEGORISED, setProductsHoliday, setProductsExtraCategory, setProductCategoryPin } from '../../store/productStore.js'
+  UNCATEGORISED, setProductsHoliday, setProductsExtraCategory, setProductCategoryPin,
+  setProductsBrand, getBrandColumnStatus } from '../../store/productStore.js'
 import { deleteDealSlotsBySku } from '../../store/dealStore.js'
 import {useCategories, useCategoryGroups, useCategoryGroupList } from '../../hooks/useCategories.js'
 import {addCategory, renameCategory, removeCategory, moveCategory, setCategoryGroup, addCategoryGroup, removeCategoryGroup, moveCategoryGroup, saveMenuLayout, renameCategoryGroup } from '../../utils/categoryStore.js'
@@ -51,6 +52,8 @@ import { removeAsins, loadAsins, saveVariantAsins, moveAsins } from '../../utils
 import { combinationsOf, soldOutListOf } from '../../utils/soldOut.js'
 import { readSheetGrid } from '../../utils/sheetFile.js'
 import { planImport, executeImport, planIsEmpty } from '../../utils/bulkImport.js'
+import { useBrands } from '../../hooks/useBrands.js'
+import { brandName, getBrands } from '../../store/brandStore.js'
 import { dropsCampaignTag, DEALS_TAB_DEFAULT_LABEL } from '../../utils/deal.js'
 import {
   CATEGORY_MODES,
@@ -170,6 +173,7 @@ function SortableRow({ id, disabled, children }) {
  */
 export default function ProductsPage() {
   const { showToast } = useOutletContext()
+  const { brands } = useBrands()
   const products = useProducts()
 
   const [editing, setEditing] = useState(null) // product being edited
@@ -184,6 +188,7 @@ export default function ProductsPage() {
   /* 批量秒杀 / 批量分类。三个弹窗互斥打开（同一个按钮条，一次只想改一件事）。 */
   const [batchDealOpen, setBatchDealOpen] = useState(false)
   const [batchCategoryOpen, setBatchCategoryOpen] = useState(false)
+  const [batchBrandOpen, setBatchBrandOpen] = useState(false)
   const [bulkHolidayBusy, setBulkHolidayBusy] = useState(false)
 
   /* ── 轻列表 ──
@@ -259,6 +264,8 @@ export default function ProductsPage() {
   const [selectedIds, setSelectedIds] = useState(() => new Set())
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState(ALL)
+  /* 多品牌：'ALL' = 不筛。值来自 brands 表（不硬编码）。 */
+  const [brand, setBrand] = useState(ALL)
   const [soldOutOnly, setSoldOutOnly] = useState(false)
   /* 「只看已隐藏」：隐藏的商品在默认列表里和普通商品混在一起，
    * 这个视图是唯一能把它们单独拎出来的地方。 */
@@ -275,6 +282,8 @@ export default function ProductsPage() {
      the same grid, and re-planning is a pure function over data the page
      already has. */
   const [importSheet, setImportSheet] = useState(null) // { grid, fileName }
+  /* 本次导入的品牌（必选）。表格第 7 列写了品牌时，列优先。 */
+  const [importBrand, setImportBrand] = useState('')
   const [importBusy, setImportBusy] = useState(false)
   const [importResult, setImportResult] = useState(null)
   const [hideNewSkus, setHideNewSkus] = useState(true)
@@ -409,20 +418,20 @@ export default function ProductsPage() {
    *  sold-out view is a third narrowing. All three combine with AND, and this is
    *  the only definition of "visible" — Select all, the bulk actions and the
    *  drag guard all read it. */
-  const visible = useMemo(
-    () =>
-      filterProducts(products, {
-        query,
-        category,
-    categoryGroups: categoryGroupMap,
-        soldOutOnly,
-        asinMap,
-        tagView,
-        tagQuery,
-        hiddenOnly,
-      }),
-    [products, category, query, asinMap, soldOutOnly, tagView, tagQuery, hiddenOnly],
-  )
+  const visible = useMemo(() => {
+    const filtered = filterProducts(products, {
+      query,
+      category,
+      categoryGroups: categoryGroupMap,
+      soldOutOnly,
+      asinMap,
+      tagView,
+      tagQuery,
+      hiddenOnly,
+    })
+    /* 品牌是最后一道 narrowing：'ALL' 不筛，其它值与 brand_id 严格相等。 */
+    return brand === ALL ? filtered : filtered.filter((product) => product.brandId === brand)
+  }, [products, brand, category, query, asinMap, soldOutOnly, tagView, tagQuery, hiddenOnly])
 
   /* The pasted 货号, parsed once per keystroke. `filterProducts` parses the same
    * string internally — that is the whole rule in one place — and this copy
@@ -793,6 +802,24 @@ export default function ProductsPage() {
 
   /* 批量开关「节日特选」。只写 `is_holiday`：节日是临时编组，商品原本的分类、
    * 标签、价格都不动，节日过后把同一批再关掉即可。 */
+  /* 品牌筛选：'ALL' + brands 表里的每个品牌（按 sort_order），带商品数。 */
+  const brandFilterOptions = useMemo(() => {
+    const counts = new Map()
+    for (const product of products) {
+      const key = product.brandId || ''
+      if (!key) continue
+      counts.set(key, (counts.get(key) || 0) + 1)
+    }
+    return [
+      { value: ALL, label: '全部', count: products.length },
+      ...brands.map((entry) => ({
+        value: entry.id,
+        label: entry.name,
+        count: counts.get(entry.id) || 0,
+      })),
+    ]
+  }, [products, brands])
+
   /* 分类筛选的两级列表：一级分组（可按分组筛）+ 其下的分类。
    * 分组来自 categories.group_name；没配分组的分类排在最后。 */
   const categoryFilterOptions = useMemo(() => {
@@ -868,6 +895,19 @@ export default function ProductsPage() {
    * 有 FK 指向它，顺序反了就是一次 constraint violation。新名字走 `addCategory`，
    * 已有名字则解析回数据库里的规范拼写（大小写不同也认）。
    */
+  /* 批量改品牌：把归错品牌的商品一次改对。只写 `brand_id` 一列。 */
+  const handleBatchBrand = async (brandId) => {
+    if (!selectedCount || !brandId) return
+    try {
+      const count = await setProductsBrand(selectedProducts.map((p) => p.id), brandId)
+      setBatchBrandOpen(false)
+      clearSelection()
+      showToast?.(`${count} 件商品已改为「${brandName(brandId)}」`, 'success')
+    } catch (err) {
+      showToast?.(err.message, 'error')
+    }
+  }
+
   const handleBatchCategory = async ({ category, mode }) => {
     const { name, isNew } = resolveCategoryName(category, batchCategoryOptions)
     if (!name) {
@@ -1375,8 +1415,10 @@ export default function ProductsPage() {
       dbProducts: products,
       existingAsins: asinMap,
       hideNew: hideNewSkus,
+      brandId: importBrand,
+      knownBrands: brands.map((entry) => entry.id),
     })
-  }, [importSheet, products, asinMap, hideNewSkus])
+  }, [importSheet, products, asinMap, hideNewSkus, importBrand, brands])
 
   const handleImportFile = async (event) => {
     const file = event.target.files?.[0]
@@ -1395,6 +1437,11 @@ export default function ProductsPage() {
 
   const runImport = async () => {
     if (!importPlan || importBusy) return
+    /* 新货号必须有品牌：弹窗里没选、表格第 7 列也没写 → 直接拦下。 */
+    if (importPlan.create.length && !importBrand && !importPlan.create.every((row) => row.brandId)) {
+      showToast?.('请先选择本次导入的品牌（或在表格第 7 列写品牌缩写）', 'error', 4000)
+      return
+    }
     setImportBusy(true)
     try {
       const stats = await executeImport(importPlan, {
@@ -1570,6 +1617,17 @@ export default function ProductsPage() {
           options={categoryFilterOptions}
         />
 
+        {/* 品牌筛选：BD 看全量商品，靠这个下拉缩小到某个品牌。 */}
+        <FilterMenu
+          open={openFilter === 'brand'}
+          onOpenChange={(next) => setOpenFilter(next ? 'brand' : null)}
+          label="品牌"
+          ariaLabel="Filter by brand"
+          value={brand}
+          onChange={setBrand}
+          options={brandFilterOptions}
+        />
+
         {/* Tag filter — 和前台 New / Bestseller / Holiday 完全同一套判定
             （`matchesTagView`），所以「前台归到 New 的商品」在这里一定筛得出来。
             右边那个输入框是自由文本：输入 best 会把 Bestseller / Best-seller 一起捞出来。 */}
@@ -1617,13 +1675,14 @@ export default function ProductsPage() {
         </div>
 
 
-        {(category !== ALL || tagView !== ALL_TAGS) && (
+        {(category !== ALL || tagView !== ALL_TAGS || brand !== ALL) && (
           <button
             type="button"
             onClick={() => {
               setCategory(ALL)
               setTagView(ALL_TAGS)
               setTagQuery('')
+              setBrand(ALL)
             }}
             className="shrink-0 rounded-full px-2.5 py-2 text-[11px] text-charcoal-light underline-offset-2 transition hover:text-charcoal hover:underline"
           >
@@ -1985,6 +2044,12 @@ export default function ProductsPage() {
                   <span className="shrink-0 rounded bg-cream-dark px-1.5 py-0.5 text-[10px] font-medium text-charcoal/70">
                     {product.category}
                   </span>
+                  <span
+                    title={`所属品牌：${brandName(product.brandId) || '未设置'}`}
+                    className="shrink-0 rounded bg-charcoal/[0.06] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-charcoal/55"
+                  >
+                    {brandName(product.brandId) || '未设置品牌'}
+                  </span>
                     {extraCategories.slice(0, 2).map((name) => (
                       <span
                         key={name}
@@ -2269,6 +2334,14 @@ export default function ProductsPage() {
       />
 
       {/* Batch category — one column, after the category row exists. */}
+      <BatchBrandDialog
+        open={batchBrandOpen}
+        brands={brands}
+        count={selectedCount}
+        onClose={() => setBatchBrandOpen(false)}
+        onApply={handleBatchBrand}
+      />
+
       <BatchCategoryDialog
         open={batchCategoryOpen}
         products={selectedProducts}
@@ -2285,6 +2358,9 @@ export default function ProductsPage() {
         busy={importBusy}
         hideNewSkus={hideNewSkus}
         onHideNewSkusChange={setHideNewSkus}
+        brand={importBrand}
+        onBrandChange={setImportBrand}
+        brands={brands}
         onCancel={() => setImportSheet(null)}
         onConfirm={runImport}
       />
@@ -2950,12 +3026,18 @@ function ImportPreviewDialog({
   busy,
   hideNewSkus,
   onHideNewSkusChange,
+  brand,
+  onBrandChange,
+  brands,
   onCancel,
   onConfirm,
 }) {
   if (!plan) return null
   const s = plan.summary
   const nothingToWrite = planIsEmpty(plan)
+  /* 新货号必须有品牌：弹窗没选、表格第 7 列也没写 → 不允许确认。 */
+  const brandMissing =
+    plan.create.length > 0 && !brand && !plan.create.every((row) => row.brandId)
   const errors = plan.parse.rejected
 
   return (
@@ -2988,6 +3070,25 @@ function ImportPreviewDialog({
             </p>
           </div>
         )}
+
+        {/* 品牌：新商品必选。表格第 7 列写了品牌时，那一列优先。 */}
+        <div className="mt-4">
+          <label className="mb-1.5 block text-[10.5px] font-medium uppercase tracking-wider text-charcoal-light">
+            本次导入的品牌 <span className="text-red-500">*</span>
+          </label>
+          <InlineSelect
+            value={brand}
+            options={brands.map((entry) => ({ value: entry.id, label: entry.name }))}
+            placeholder="选择品牌…"
+            ariaLabel="导入品牌"
+            width="w-full"
+            align="left"
+            onChange={onBrandChange}
+          />
+          <p className="mt-1 text-[10px] leading-relaxed text-charcoal-light/70">
+            只作用于新货号；已有货号不会被改品牌。表格第 7 列写了品牌缩写（如 fs）时以表格为准。
+          </p>
+        </div>
 
         {/* The four numbers that decide whether to run this sheet */}
         <div className="mt-4 space-y-2">
@@ -3044,6 +3145,15 @@ function ImportPreviewDialog({
             hint="变体会照常建立，可稍后在编辑器补填"
           />
         </div>
+
+        {plan.unknownBrands?.length > 0 && (
+          <div className="mt-3 rounded-xl bg-amber-50 px-3.5 py-2.5 ring-1 ring-amber-200/60">
+            <p className="text-[11.5px] leading-relaxed text-amber-900/85">
+              表格里的品牌 {plan.unknownBrands.map((id) => `「${id}」`).join('、')} 不在品牌字典里，
+              这些新货号会按弹窗里选的品牌创建。先到 brands 表里补上，或改表格。
+            </p>
+          </div>
+        )}
 
         {errors.length > 0 && (
           <div className="mt-2 rounded-xl bg-red-50/70 px-3.5 py-2.5 ring-1 ring-red-200/60">
@@ -3151,7 +3261,7 @@ function ImportPreviewDialog({
           <button
             type="button"
             onClick={onConfirm}
-            disabled={busy || nothingToWrite}
+            disabled={busy || nothingToWrite || brandMissing}
             className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-accent py-2.5 text-[12.5px] font-medium text-white shadow-lg shadow-accent/20 transition hover:bg-accent-dark active:scale-[0.98] disabled:opacity-50 disabled:shadow-none"
           >
             {busy ? '导入中…' : '确认导入'}
@@ -3913,6 +4023,86 @@ function BatchCategoryDialog({ open, products, categories, onClose, onApply }) {
             className="ml-auto rounded-full bg-charcoal px-4 py-2.5 text-[12.5px] font-medium text-cream transition hover:bg-charcoal/85 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {busy ? '保存中…' : name ? actionLabel : `移动 ${count} 件`}
+          </button>
+        </div>
+      </div>
+    </Modal>
+  )
+}
+
+/* ───────────────── batch brand ───────────────── */
+
+/**
+ * 批量改品牌。
+ *
+ * 用途很具体：库里混着测试品牌、也有归错的商品，运营要能"筛出来 → 全选 →
+ * 改对"。只写 `brand_id` 一列（见 store 的 setProductsBrand），分类、图片、
+ * ASIN、秒杀全都不动。
+ */
+function BatchBrandDialog({ open, brands, count, onClose, onApply }) {
+  const [choice, setChoice] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    setChoice('')
+    setBusy(false)
+  }, [open])
+
+  const options = brands.map((brand) => ({ value: brand.id, label: brand.name }))
+
+  return (
+    <Modal open={open} onClose={busy ? () => {} : onClose} title="批量改品牌" maxWidth="max-w-sm">
+      <div className="px-5 pb-5 pt-2">
+        <p className="text-[12px] leading-relaxed text-charcoal-light">
+          把选中的 <span className="font-medium text-charcoal">{count}</span> 件商品改成同一个品牌。
+          只改「品牌」这一列，分类 / 图片 / ASIN / 秒杀都不会被动。
+        </p>
+
+        <div className="mt-4">
+          <label className="mb-1.5 block text-[10.5px] font-medium uppercase tracking-wider text-charcoal-light">
+            目标品牌
+          </label>
+          <InlineSelect
+            value={choice}
+            options={options}
+            placeholder="选择品牌…"
+            ariaLabel="批量目标品牌"
+            width="w-full"
+            align="left"
+            onChange={setChoice}
+          />
+        </div>
+
+        {brands.length === 0 && (
+          <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-900/85">
+            读不到 brands 表 —— 先在 Supabase 跑一次 supabase/24-brands.sql。
+          </p>
+        )}
+
+        <div className="mt-5 flex gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={busy}
+            className="flex-1 rounded-full bg-cream-dark py-2.5 text-[12.5px] font-medium text-charcoal transition disabled:opacity-50"
+          >
+            取消
+          </button>
+          <button
+            type="button"
+            disabled={!choice || busy}
+            onClick={async () => {
+              setBusy(true)
+              try {
+                await onApply(choice)
+              } finally {
+                setBusy(false)
+              }
+            }}
+            className="flex-[1.4] rounded-full bg-accent py-2.5 text-[12.5px] font-medium text-white transition disabled:opacity-40"
+          >
+            {busy ? '处理中…' : '改品牌'}
           </button>
         </div>
       </div>

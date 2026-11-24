@@ -1,6 +1,8 @@
 import { useState, useEffect, useMemo, useRef, useCallback, useDeferredValue } from 'react'
 import Header from '../components/Header.jsx'
 import { brandConfig } from '../data/products.js'
+import { parseBrandParam, filterByBrand, withBrandParam } from '../utils/brand.js'
+import { useBrands } from '../hooks/useBrands.js'
 import SiteNav from '../components/SiteNav.jsx'
 import ProductGrid from '../components/ProductGrid.jsx'
 import ProductDetail from '../components/ProductDetail.jsx'
@@ -141,6 +143,30 @@ export default function SelectionPage() {
   const [holdSkeleton, setHoldSkeleton] = useState(false)
   const dataLoading = catalogueStatus === 'idle' || catalogueStatus === 'loading'
   const [activeCategory, setActiveCategory] = useState('All')
+
+  /* ── 多品牌：`?brand=sdms,fs` ──
+   * 只在页面上过滤，不发额外请求（目录本身按品牌整段拉取，见 productStore 的
+   * `loadProducts({ brands })`；切换品牌走 replaceState，不刷新页面）。 */
+  const { brands: brandList, nameOf: brandName } = useBrands()
+  const [brandFilter, setBrandFilter] = useState(() =>
+    parseBrandParam(typeof window === 'undefined' ? '' : window.location.search),
+  )
+
+  useEffect(() => {
+    const sync = () => setBrandFilter(parseBrandParam(window.location.search))
+    window.addEventListener('popstate', sync)
+    return () => window.removeEventListener('popstate', sync)
+  }, [])
+
+  /* 品牌字典到了之后，把 URL 里的未知品牌标出来（不改变过滤结果）。 */
+  const knownBrandIds = brandList.map((brand) => brand.id)
+  const brandFilterChecked = useMemo(
+    () => parseBrandParam(typeof window === 'undefined' ? '' : window.location.search, knownBrandIds),
+    [knownBrandIds.join(',')],
+  )
+  const brandIds = brandFilterChecked.ids
+  const brandInvalid = brandFilterChecked.invalid
+  const showBrandBadges = brandFilterChecked.mixed
   /* Which discount band the ⚡ Limited Deals tab is narrowed to. `'all'` is the
    * tab's own default; the four real bands come from DEAL_BUCKETS. */
   /* SALE 的三层选择全部单选（null = 不限）：
@@ -266,12 +292,19 @@ export default function SelectionPage() {
     [products, dealSlots, dealNow],
   )
 
+  /* 品牌过滤放在最前面：分类计数、SALE 计数、搜索、Load more 全部基于
+   * 当前品牌集合，才不会出现"A 品牌的链接里混进 B 品牌的秒杀"。 */
+  const brandScopedProducts = useMemo(
+    () => filterByBrand(productsWithSlots, brandIds),
+    [productsWithSlots, brandIds.join(',')],
+  )
+
   const catalogue = useMemo(
     () =>
       SHOW_HIDDEN_PRODUCTS
-        ? productsWithSlots.slice()
-        : productsWithSlots.filter((p) => !p.hidden),
-    [productsWithSlots],
+        ? brandScopedProducts.slice()
+        : brandScopedProducts.filter((p) => !p.hidden),
+    [brandScopedProducts],
   )
 
   /* ⚡ / 🔥 两个秒杀专区 —— 同一批 `sale_*` 数据的两个切片，不是两张表。
@@ -315,7 +348,7 @@ export default function SelectionPage() {
   /* 导航上的数字按**整本目录**算（含隐藏商品）：运营刚打完标签、还没点"显示"
    * 的时候，入口也应该出现 —— 否则她会以为标签没存进去。筛选与网格仍然只看
    * 已发布的商品（`tagIndex` 用的是 `catalogue`）。 */
-  const navTagIndex = useMemo(() => buildTagIndex(products), [products])
+  const navTagIndex = useMemo(() => buildTagIndex(brandScopedProducts), [brandScopedProducts])
   const tagCounts = useMemo(
     () => ({
       [TAG_VIEW.NEW]: tagViewCount(navTagIndex, TAG_VIEW.NEW),
@@ -831,6 +864,9 @@ const visibleProducts = useMemo(() => slicePage(ordered, limit), [ordered, limit
             onIncrement={increment}
             onDecrement={decrement}
             onOpenDetail={setDetailProduct}
+          /* 多品牌视图（?brand= 缺失或合并）才在卡片上显示品牌小标。 */
+          showBrand={showBrandBadges}
+          brandName={brandName}
             atCap={atCap}
           />
         )}
