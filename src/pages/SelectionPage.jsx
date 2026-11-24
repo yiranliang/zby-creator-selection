@@ -113,6 +113,8 @@ const [sidebarOpen, setSidebarOpen] = useState({ category: true, color: true, si
   const [colourFilter, setColourFilter] = useState([])
   /* 颜色一次只放 12 个，Show more 每次再放 12 个（跟参考站一致）。 */
   const [colourShown, setColourShown] = useState(12)
+  /* 悬停时即时显示颜色名（原生 title 要等 1 秒，参考站是立刻显示）。 */
+  const [hoverColour, setHoverColour] = useState('')
 const [sizeFilter, setSizeFilter] = useState([])
 
 const toggleInList = (setter) => (value) =>
@@ -1079,6 +1081,8 @@ const visible = useMemo(() => {
                               type="button"
                               onClick={() => toggleInList(setColourFilter)(option.name)}
                               aria-pressed={active}
+                              onMouseEnter={() => setHoverColour(`${option.name} (${option.count})`)}
+                              onMouseLeave={() => setHoverColour('')}
                               title={`${option.name} (${option.count})`}
                               className={`h-6 w-6 rounded-[2px] transition ${
                                 active
@@ -1090,6 +1094,9 @@ const visible = useMemo(() => {
                           )
                         })}
                       </div>
+                      <p className="mt-2 h-4 text-[11px] text-charcoal/55" aria-live="polite">
+                        {hoverColour}
+                      </p>
                       {colourOptions.length > colourShown && (
                         <button
                           type="button"

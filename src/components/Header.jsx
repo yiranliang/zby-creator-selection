@@ -232,43 +232,6 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
         </div>
 
         <div className="relative z-10 w-full px-5 pb-8 pt-0 sm:px-8 sm:pb-10">
-          {/* 彩灯串：一条两次下垂的灯线 + 12 颗错落的灯泡（纯 CSS/SVG） */}
-          <div aria-hidden="true" className="relative mt-0 h-[88px] w-full select-none">
-            <svg
-              viewBox="0 0 100 88"
-              preserveAspectRatio="none"
-              className="absolute inset-0 h-full w-full"
-            >
-              <path
-                d="M0 2 Q25 56 50 4 Q75 56 100 2"
-                fill="none"
-                stroke="#2B2B2B"
-                strokeOpacity="0.5"
-                strokeWidth="1"
-                strokeLinecap="round"
-                strokeDasharray="0.4 2.6"
-                pathLength="100"
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
-
-            {GARLAND.map((bulb) => (
-              <span
-                key={bulb.pct}
-                className="absolute flex -translate-x-1/2 flex-col items-center"
-                style={{ left: `${bulb.pct}%`, top: `${bulb.wireY}px` }}
-              >
-                <span
-                  className="block w-px"
-                  style={{ height: `${bulb.strand}px`, background: "rgba(43,43,43,0.22)" }}
-                />
-                <span
-                  className="block h-3 w-3 rounded-full"
-                  style={{ background: bulb.color, boxShadow: `0 0 6px ${bulb.color}55` }}
-                />
-              </span>
-            ))}
-          </div>
 
         </div>
 
