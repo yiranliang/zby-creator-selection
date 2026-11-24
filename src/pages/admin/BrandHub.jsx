@@ -73,7 +73,7 @@ export default function BrandHub() {
               </span>
 
               {/* Logo：白底方块，居中占满整行 */}
-              <div className="mt-3 flex h-[76px] w-full items-center justify-center rounded-2xl bg-white/90 px-4 py-3 ring-1 ring-white/80">
+              <div className="mt-3 flex h-[76px] w-full items-center justify-center px-2 py-2">
                 <BrandLogo brand={brand} className="max-h-full w-auto max-w-full object-contain" />
               </div>
 
