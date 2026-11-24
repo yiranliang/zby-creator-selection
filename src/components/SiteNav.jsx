@@ -686,37 +686,44 @@ export default function SiteNav({
               open
               onToggle={() => toggleDrawer('brands')}
             >
-              {brandIds.length !== 1 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onBrandChange?.([])
-                    closeAll()
-                  }}
-                  className="flex items-center justify-between border-b border-charcoal/[0.05] py-2.5 text-left text-[13px] text-charcoal/80"
-                >
-                  All brands
-                </button>
-              )}
-              {brands
-                .filter((brand) => brandIds.length !== 1 || brand.id === brandIds[0])
-                .map((brand) => (
+              {/* 品牌方块：3 列网格，点一下即过滤 */}
+              <div className="grid grid-cols-3 gap-2 pb-3">
+                {brandIds.length !== 1 && (
                   <button
-                    key={brand.id}
                     type="button"
                     onClick={() => {
-                      onBrandChange?.([brand.id])
+                      onBrandChange?.([])
                       closeAll()
                     }}
-                    className="flex items-center gap-2 border-b border-charcoal/[0.05] py-2.5 text-left"
+                    className="flex aspect-square items-center justify-center rounded-xl bg-white px-2 text-[11px] font-medium uppercase tracking-[0.08em] text-charcoal/70 ring-1 ring-charcoal/10 transition active:scale-[0.98]"
                   >
-                    <img
-                      src={brand.logoUrl || `/brands/${brand.id}.png`}
-                      alt={brand.name}
-                      className="h-4 w-auto max-w-[92px] object-contain"
-                    />
+                    All
                   </button>
-                ))}
+                )}
+                {brands
+                  .filter((brand) => brandIds.length !== 1 || brand.id === brandIds[0])
+                  .map((brand) => {
+                    const active = brandIds.includes(brand.id)
+                    return (
+                      <button
+                        key={brand.id}
+                        type="button"
+                        onClick={() => {
+                          onBrandChange?.([brand.id])
+                          closeAll()
+                        }}
+                        aria-pressed={active}
+                        className={`flex aspect-square items-center justify-center rounded-xl bg-white px-2 ring-1 transition active:scale-[0.98] ${active ? 'ring-charcoal/60' : 'ring-charcoal/10'}`}
+                      >
+                        <img
+                          src={brand.logoUrl || `/brands/${brand.id}.png`}
+                          alt={brand.name}
+                          className="max-h-7 w-auto max-w-full object-contain"
+                        />
+                      </button>
+                    )
+                  })}
+              </div>
             </DrawerGroup>
           )}
         </div>
