@@ -106,29 +106,6 @@ export default function SelectionPage() {
  */
 const { brands: brandList, nameOf: brandName } = useBrands()
 /* 左侧栏筛选：颜色 / 尺码，多选为 AND（Match all）。 */
-  /* 侧栏两级：先分组、后分类。分组顺序取后台设置里的 categoryGroupOrder。 */
-  const [openGroups, setOpenGroups] = useState({})
-  const sidebarGroups = useMemo(() => {
-    const order = Array.isArray(categoryGroupOrder) ? categoryGroupOrder : []
-    const map = categoryGroups || {}
-    const byGroup = new Map()
-    for (const name of categoryList) {
-      const count = categoryCounts?.[name] || 0
-      if (!count) continue
-      const title = map[name] || "Other"
-      if (!byGroup.has(title)) byGroup.set(title, { title, total: 0, items: [] })
-      const entry = byGroup.get(title)
-      entry.total += count
-      entry.items.push({ name, count })
-    }
-    const list = [...byGroup.values()]
-    list.sort((a, b) => {
-      const ia = order.indexOf(a.title)
-      const ib = order.indexOf(b.title)
-      return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib)
-    })
-    return list
-  }, [categoryList, categoryGroups, categoryGroupOrder, categoryCounts])
 
 const [sidebarOpen, setSidebarOpen] = useState({ category: true, color: true, size: true })
   const toggleSection = (key) =>
@@ -454,6 +431,30 @@ const {
       .filter((name) => (categoryCounts[name] || 0) > 0)
       .sort((a, b) => rank(a) - rank(b))
   }, [categoryCounts, categoryOrder])
+
+  /* 侧栏两级：先分组、后分类。分组顺序取后台设置里的 categoryGroupOrder。 */
+  const [openGroups, setOpenGroups] = useState({})
+  const sidebarGroups = useMemo(() => {
+    const order = Array.isArray(categoryGroupOrder) ? categoryGroupOrder : []
+    const map = categoryGroups || {}
+    const byGroup = new Map()
+    for (const name of categoryList) {
+      const count = categoryCounts?.[name] || 0
+      if (!count) continue
+      const title = map[name] || "Other"
+      if (!byGroup.has(title)) byGroup.set(title, { title, total: 0, items: [] })
+      const entry = byGroup.get(title)
+      entry.total += count
+      entry.items.push({ name, count })
+    }
+    const list = [...byGroup.values()]
+    list.sort((a, b) => {
+      const ia = order.indexOf(a.title)
+      const ib = order.indexOf(b.title)
+      return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib)
+    })
+    return list
+  }, [categoryList, categoryGroups, categoryGroupOrder, categoryCounts])
 
   /** 所有入口都是单选：换视图 = 换 activeCategory。 */
   const handleViewChange = (value) => {
