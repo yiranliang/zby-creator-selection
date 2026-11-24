@@ -1063,7 +1063,7 @@ const visible = useMemo(() => {
                 onToggle={() => toggleSection('category')}
               />
               {sidebarOpen.category && (
-                <nav className="mt-1 space-y-1">
+                <nav className="mt-2 space-y-1">
                   {sidebarGroups.map((group) => {
                     const holdsActive = group.items.some((item) => item.name === activeCategory)
                     const open = openGroups[group.title] ?? holdsActive
@@ -1075,29 +1075,29 @@ const visible = useMemo(() => {
                             setOpenGroups((current) => ({ ...current, [group.title]: !open }))
                           }
                           aria-expanded={open}
-                          className="flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[12px] font-medium text-charcoal transition"
+                          className="flex w-full items-baseline justify-between gap-2 py-1.5 text-left text-[13px] font-medium text-charcoal transition"
                         >
                           <span className="truncate">{group.title.toUpperCase()}</span>
-                          <span className="flex shrink-0 items-baseline gap-1.5 text-[10.5px] tabular-nums text-charcoal/40">
+                          <span className="flex shrink-0 items-baseline gap-1.5 text-[11.5px] tabular-nums text-charcoal/40">
                             {group.total}
                             <span aria-hidden="true">{open ? '▾' : '▸'}</span>
                           </span>
                         </button>
                         {open && (
-                          <div className="mt-1 space-y-1 pl-3">
+                          <div className="mt-1.5 space-y-1 pl-3">
                             {group.items.map((item) => (
                               <button
                                 key={item.name}
                                 type="button"
                                 onClick={() => handleViewChange(item.name)}
-                                className={`flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[12px] transition ${
+                                className={`flex w-full items-baseline justify-between gap-2 py-1.5 text-left text-[13px] transition ${
                                   activeCategory === item.name
                                     ? 'font-semibold text-charcoal'
                                     : 'text-charcoal/65 hover:text-charcoal'
                                 }`}
                               >
                                 <span className="truncate">{item.name}</span>
-                                <span className="shrink-0 text-[10.5px] tabular-nums text-charcoal/40">
+                                <span className="shrink-0 text-[11.5px] tabular-nums text-charcoal/40">
                                   {item.count}
                                 </span>
                               </button>
@@ -1120,8 +1120,8 @@ const visible = useMemo(() => {
                   />
                   {sidebarOpen.color && (
                     <>
-                      <p className="mt-1 text-[11px] text-charcoal/45">Match all</p>
-                      <div className="mt-3 grid grid-cols-5 gap-x-2 gap-y-3">
+                      <p className="mt-1 text-[12px] text-charcoal/55">Match all</p>
+                      <div className="mt-4 grid grid-cols-5 gap-x-2.5 gap-y-4">
                         {colourOptions.slice(0, colourShown).map((option) => {
                           const active = colourFilter.includes(option.name)
                           return (
@@ -1133,7 +1133,7 @@ const visible = useMemo(() => {
                               onMouseEnter={() => setHoverColour(`${option.name} (${option.count})`)}
                               onMouseLeave={() => setHoverColour('')}
                               title={`${option.name} (${option.count})`}
-                              className={`h-6 w-6 rounded-[2px] transition ${
+                              className={`h-7 w-7 rounded-[2px] transition ${
                                 active
                                   ? 'ring-2 ring-charcoal ring-offset-1'
                                   : 'ring-1 ring-charcoal/10 hover:ring-charcoal/40'
@@ -1188,7 +1188,7 @@ const visible = useMemo(() => {
                   />
                   {sidebarOpen.size && (
                     <>
-                      <p className="mt-1 text-[11px] text-charcoal/45">Match all</p>
+                      <p className="mt-1 text-[12px] text-charcoal/55">Match all</p>
                       <nav className="mt-2 space-y-1">
                         {sizeOptions.map(([name, count]) => {
                           const active = sizeFilter.includes(name)
@@ -1198,14 +1198,14 @@ const visible = useMemo(() => {
                               type="button"
                               onClick={() => toggleInList(setSizeFilter)(name)}
                               aria-pressed={active}
-                              className={`flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[12px] transition ${
+                              className={`flex w-full items-baseline justify-between gap-2 py-1.5 text-left text-[13px] transition ${
                                 active
                                   ? 'font-semibold text-charcoal'
                                   : 'text-charcoal/65 hover:text-charcoal'
                               }`}
                             >
                               <span className="truncate">{name}</span>
-                              <span className="shrink-0 text-[10.5px] tabular-nums text-charcoal/40">
+                              <span className="shrink-0 text-[11.5px] tabular-nums text-charcoal/40">
                                 {count}
                               </span>
                             </button>
