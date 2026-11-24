@@ -84,7 +84,7 @@ export default function AdminQuery({ onQuery, loading, error }) {
         </div>
         <ol className="mt-2 space-y-1.5 text-[12px] leading-relaxed text-charcoal/70">
           <li>1. 红人在前台挑款，点「Generate my code」生成选品码</li>
-          <li>2. 她把码发给你（以 {CODE_PREFIX}- 开头）</li>
+          <li>2. 她把码发给你（以 {CODE_PREFIX}- 开头；历史 sdm- / aoysky- 的码也能查）</li>
           <li>3. 粘到上面，点查询</li>
           <li>
             4. <strong className="font-medium text-charcoal">复制 ASIN</strong>：把所有 ASIN 贴进寄样系统，一键寄样；

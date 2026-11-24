@@ -826,6 +826,29 @@ check(
 )
 check('aoysky- 前缀同样接受', decodeCode(legacyV7.replace('sdm-', 'aoysky-')).ok, true)
 
+/* ── 20. 复制过程会弄坏分隔符：老码仍然要能解 ── */
+console.log('\n[20] 老码的分隔符容错')
+
+const legacyProbe =
+  'sdm-7.guest.s31Q,1Q,2L,2L,2L,2X,2X,2X,3K,3K,3K,43,43,6E,6E.n.JB3gQWTdrmNB02._.1xTsQ3.eqOCgLHw'
+
+check('缺连字符（sdm7.…）也能解', decodeCode(legacyProbe.replace('sdm-', 'sdm')).ok, true)
+check(
+  '缺连字符解出的行数不变',
+  decodeCode(legacyProbe.replace('sdm-', 'sdm')).items.length,
+  15,
+)
+check('全角横线（－）也能解', decodeCode(legacyProbe.replace('sdm-', 'sdm－')).ok, true)
+check('en dash（–）也能解', decodeCode(legacyProbe.replace('sdm-', 'sdm–')).ok, true)
+check('em dash（—）也能解', decodeCode(legacyProbe.replace('sdm-', 'sdm—')).ok, true)
+check('Unicode 减号（−）也能解', decodeCode(legacyProbe.replace('sdm-', 'sdm−')).ok, true)
+/* 补分隔符只补"丢掉的横线"，不会放过被改过的内容：动一下校验位仍然拒绝。 */
+const probeParts = legacyProbe.replace('sdm-', 'sdm').split('.')
+const lastIndex = probeParts.length - 1
+const fpProbe = probeParts[lastIndex]
+probeParts[lastIndex] = `${fpProbe[0] === 'e' ? 'f' : 'e'}${fpProbe.slice(1)}`
+check('修好分隔符后仍然会校验内容', decodeCode(probeParts.join('.')).ok, false)
+
 /* summary */
 console.log(`\n${'─'.repeat(44)}`)
 console.log(`Passed ${passed}${failed ? `, failed ${failed}` : ''}`)

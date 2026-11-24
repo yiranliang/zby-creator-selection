@@ -328,7 +328,7 @@ export function codeErrorZh(error, prefix) {
     return `品牌前缀不匹配：这份码不属于本品牌（当前 ${prefix}），请确认是不是把别家品牌的码粘过来了`
   }
   if (error.startsWith('Code must start with')) {
-    return `选款码要以 ${prefix}- 开头，请检查复制是否完整`
+    return `选款码要以 ${prefix}- 开头，请检查复制是否完整（历史码 sdm- / aoysky- 同样可以查询）`
   }
   if (error.startsWith('Unknown code version')) {
     return '无法识别的选款码版本 —— 这份码可能来自更新前的版本，请对照开发文档确认'

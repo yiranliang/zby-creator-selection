@@ -176,6 +176,10 @@ export function normaliseCodeText(value) {
   return String(value ?? '')
     .replace(/[\u200b-\u200d\ufeff]/g, '')
     .replace(/[\s\u00a0\u3000]+/g, '')
+    /* 破折号家族 → 半角连字符。从 Excel / 微信复制时会变成这些：
+     * U+2010 ‐, U+2011 ‑, U+2012 ‒, U+2013 –, U+2014 —, U+2212 −, U+FF0D －, U+FE63 ﹣
+     * 不归一的话 "sdm‑7.…" 会被判成"前缀不对"，而码本身完全没问题。 */
+    .replace(/[\u2010\u2011\u2012\u2013\u2014\u2212\uff0d\ufe63]/g, '-')
     .replace(/[。．]/g, '.')
     .replace(/[，、]/g, ',')
     .replace(/；/g, ';')
@@ -590,6 +594,24 @@ export function generateCode(ref, selection = {}, specs = {}) {
  * @param {string} trimmed
  * @returns {string|null} 例如 `'sdm'` / `'zby'`，未匹配返回 null
  */
+/**
+ * 前缀和版本号之间漏了一个连字符的码：sdm7.guest… → sdm-7.guest…
+ *
+ * 这不是"帮人猜码"，只是把一种**复制过程产生的**丢失补回来：所有版本号都是
+ * 单个数字 1–7，而前缀后面紧跟数字在合法码里不可能出现，所以补上不会把两条
+ * 不同的码混成一条。补完仍然要走完整的校验和检查。
+ */
+export function repairedPrefixSeparator(trimmed) {
+  const text = String(trimmed ?? '')
+  for (const prefix of ACCEPTED_CODE_PREFIXES) {
+    const head = text.slice(0, prefix.length)
+    if (head.toUpperCase() !== prefix.toUpperCase()) continue
+    const next = text.charAt(prefix.length)
+    if (/^[1-7]$/.test(next)) return `${head}-${text.slice(prefix.length)}`
+  }
+  return text
+}
+
 export function matchAcceptedPrefix(trimmed) {
   for (const prefix of ACCEPTED_CODE_PREFIXES) {
     const head = trimmed.slice(0, prefix.length + 1).toUpperCase()
@@ -667,7 +689,8 @@ export function decodeCode(code) {
      改了大小写，而过去的教训正是"比对了 upper 的码和 lower 的前缀，
      结果每一条合法码都被拒"（当时前缀是全大写的 MAKO，改名后才暴露）。
      下面的 slice 用的仍是原始 `trimmed`，所以 body 不受影响。 */
-  const prefix = matchAcceptedPrefix(trimmed)
+  const repaired = repairedPrefixSeparator(trimmed)
+  const prefix = matchAcceptedPrefix(repaired)
   if (!prefix) {
     /* 带着别家前缀 vs 压根没有前缀，是两种错误，措辞也该不同：
        前者要让人立刻明白"粘错地方了"，后者只需要给出正确格式。 */
@@ -678,7 +701,7 @@ export function decodeCode(code) {
     )
   }
 
-  const body = trimmed.slice(prefix.length + 1)
+  const body = repaired.slice(prefix.length + 1)
 
   /* v7 is plain text; v1–v6 are base64url. A base64url body can never contain
    * a dot, so one look decides which envelope this is. */
