@@ -40,6 +40,8 @@ export default {
          * resolve to SF + PingFang SC on iOS, Segoe UI + a CJK fallback on
          * Windows, Roboto on Android — all already on the device. */
         sans: [
+        'Inter',
+        '"Noto Sans SC"',
           'ui-sans-serif',
           'system-ui',
           '-apple-system',
