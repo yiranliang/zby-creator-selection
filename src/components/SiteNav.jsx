@@ -683,7 +683,7 @@ export default function SiteNav({
           {brands.length > 1 && (
             <DrawerGroup
               title="Brands"
-              open={Boolean(drawerOpen.brands)}
+              open
               onToggle={() => toggleDrawer('brands')}
             >
               {brandIds.length !== 1 && (
