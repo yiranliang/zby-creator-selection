@@ -680,52 +680,46 @@ export default function SiteNav({
           </DrawerGroup>
 
             {/* 品牌区放在抽屉最底部：滑到最底才出现，像页脚 */}
-          {brands.length > 1 && (
-            <DrawerGroup
-              title="Brands"
-              open
-              onToggle={() => toggleDrawer('brands')}
-            >
-              {/* 品牌方块：3 列网格，点一下即过滤 */}
-              <div className="grid grid-cols-3 gap-2 pb-3">
-                {brandIds.length !== 1 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onBrandChange?.([])
-                      closeAll()
-                    }}
-                    className="flex aspect-square items-center justify-center rounded-xl bg-white px-2 text-[11px] font-medium uppercase tracking-[0.08em] text-charcoal/70 ring-1 ring-charcoal/10 transition active:scale-[0.98]"
-                  >
-                    All
-                  </button>
-                )}
-                {brands
-                  .filter((brand) => brandIds.length !== 1 || brand.id === brandIds[0])
-                  .map((brand) => {
-                    const active = brandIds.includes(brand.id)
-                    return (
-                      <button
-                        key={brand.id}
-                        type="button"
-                        onClick={() => {
-                          onBrandChange?.([brand.id])
-                          closeAll()
-                        }}
-                        aria-pressed={active}
-                        className={`flex aspect-square items-center justify-center rounded-xl bg-white px-2 ring-1 transition active:scale-[0.98] ${active ? 'ring-charcoal/60' : 'ring-charcoal/10'}`}
-                      >
-                        <img
-                          src={brand.logoUrl || `/brands/${brand.id}.png`}
-                          alt={brand.name}
-                          className="max-h-7 w-auto max-w-full object-contain"
-                        />
-                      </button>
-                    )
-                  })}
+              {/* 品牌：抽屉最底部的横幅块（无折叠标题），点一下即过滤 */}
+              <div className="mt-4 border-t border-charcoal/[0.07] pt-4">
+                <div className="grid grid-cols-2 gap-2">
+                  {brandIds.length !== 1 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onBrandChange?.([])
+                        closeAll()
+                      }}
+                      className="flex h-14 items-center justify-center rounded-xl bg-white px-2 text-[11px] font-medium uppercase tracking-[0.14em] text-charcoal/70 ring-1 ring-charcoal/10 transition active:scale-[0.99]"
+                    >
+                      All
+                    </button>
+                  )}
+                  {brands
+                    .filter((brand) => brandIds.length !== 1 || brand.id === brandIds[0])
+                    .map((brand) => {
+                      const active = brandIds.includes(brand.id)
+                      return (
+                        <button
+                          key={brand.id}
+                          type="button"
+                          onClick={() => {
+                            onBrandChange?.([brand.id])
+                            closeAll()
+                          }}
+                          aria-pressed={active}
+                          className={`flex h-14 items-center justify-center rounded-xl bg-white px-3 ring-1 transition active:scale-[0.99] ${active ? 'ring-charcoal/60' : 'ring-charcoal/10'}`}
+                        >
+                          <img
+                            src={brand.logoUrl || `/brands/${brand.id}.png`}
+                            alt={brand.name}
+                            className="max-h-6 w-auto max-w-full object-contain"
+                          />
+                        </button>
+                      )
+                    })}
+                </div>
               </div>
-            </DrawerGroup>
-          )}
         </div>
       </div>
     </>

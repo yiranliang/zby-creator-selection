@@ -99,7 +99,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
         ref={barRef}
         className="sticky top-0 z-40 border-b border-charcoal/[0.07] bg-cream/95 backdrop-blur-md"
       >
-        <div className="flex h-14 w-full items-center gap-4 px-5 sm:h-16 sm:px-8">
+        <div className="relative flex h-14 w-full items-center gap-4 px-5 sm:h-16 sm:px-8">
           {/* Brand —— 点它回到 All products（和"点 logo 回首页"的通行习惯一致）。 */}
           <button
             type="button"
@@ -203,7 +203,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
           )}
         </div>
         {/* 第二行：导航 + 搜索（整条仍一起吸顶） */}
-        <div className="flex h-10 w-full items-center gap-5 overflow-x-auto border-t border-charcoal/[0.05] px-5 sm:px-8 lg:justify-center">
+        <div className="absolute right-3 top-1.5 flex items-center gap-4 lg:static lg:h-10 lg:w-full lg:justify-center lg:gap-5 lg:overflow-x-auto lg:border-t lg:border-charcoal/[0.05] lg:px-5 lg:py-0 sm:lg:px-8">
           {children}
         </div>
       </header>
