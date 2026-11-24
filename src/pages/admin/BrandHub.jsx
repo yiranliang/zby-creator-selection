@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useBrands } from '../../hooks/useBrands.js'
+import { useAdminRole } from '../../hooks/useAdminRole.js'
 
 /**
  * 品牌选择大厅
@@ -14,6 +15,7 @@ import { useBrands } from '../../hooks/useBrands.js'
  */
 export default function BrandHub() {
   const { brands, status } = useBrands()
+  const role = useAdminRole()
 
   return (
     <div className="mx-auto w-full max-w-5xl">
@@ -39,6 +41,13 @@ export default function BrandHub() {
             className="group flex items-center justify-between rounded-2xl bg-white px-5 py-6 ring-1 ring-charcoal/[0.06] transition hover:-translate-y-0.5 hover:ring-charcoal/20"
           >
             <div className="min-w-0">
+              {brand.logoUrl && (
+                <img
+                  src={brand.logoUrl}
+                  alt={brand.name}
+                  className="mb-2 h-8 w-auto max-w-[120px] object-contain"
+                />
+              )}
               <div className="truncate text-[16px] font-medium text-charcoal">{brand.name}</div>
               <div className="mt-0.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-charcoal-light/70">
                 {brand.id}
@@ -56,6 +65,15 @@ export default function BrandHub() {
 
       {!brands.length && status !== 'missing' && (
         <p className="mt-6 text-[12px] text-charcoal-light">正在读取品牌…</p>
+      )}
+
+      {role === 'owner' && (
+        <Link
+          to="/admin/products"
+          className="mt-6 inline-flex items-center gap-2 rounded-full bg-charcoal px-4 py-2 text-[12px] font-medium text-white transition hover:bg-charcoal/85"
+        >
+          全部品牌总览 →
+        </Link>
       )}
 
       <p className="mt-8 text-[11.5px] leading-relaxed text-charcoal-light">

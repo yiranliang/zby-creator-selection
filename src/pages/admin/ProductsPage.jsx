@@ -42,7 +42,7 @@ import {createProduct,
   getCampaignColumnStatus,
   getPriorityColumnStatus,
   UNCATEGORISED, setProductsHoliday, setProductsExtraCategory, setProductCategoryPin,
-  getBrandColumnStatus } from '../../store/productStore.js'
+  getBrandColumnStatus, reorderBrandProducts } from '../../store/productStore.js'
 import { deleteDealSlotsBySku } from '../../store/dealStore.js'
 import {useCategories, useCategoryGroups, useCategoryGroupList } from '../../hooks/useCategories.js'
 import {addCategory, renameCategory, removeCategory, moveCategory, setCategoryGroup, addCategoryGroup, removeCategoryGroup, moveCategoryGroup, saveMenuLayout, renameCategoryGroup } from '../../utils/categoryStore.js'
@@ -1319,6 +1319,10 @@ export default function ProductsPage() {
   /* One write each, so the toast can be specific: "moved to top" is true the
    * moment the promise resolves, not after a reindex settles. */
   const handleMoveToEdge = (id, edge) => {
+    if (brandId) {
+      showToast?.('品牌内顺序请用拖拽调整（只影响本品牌）', 'default', 2600)
+      return
+    }
     moveProductToEdge(id, edge)
       .then(() => showToast?.(edge === 'top' ? '已移到最前' : '已移到最后', 'success'))
       .catch((err) => showToast?.(err.message, 'error'))
@@ -1359,6 +1363,13 @@ export default function ProductsPage() {
 
     const nextIds = arrayMove(products, from, to).map((product) => product.id)
 
+    /* 品牌内拖拽只写 brand_sort（不会改变其他品牌的货架顺序）。 */
+    if (brandId) {
+      reorderBrandProducts(nextIds)
+        .then(() => showToast?.(`已调整「${brandName(brandId)}」内的顺序`, 'success'))
+        .catch((err) => showToast?.(err.message, 'error'))
+      return
+    }
     reorderProducts(nextIds)
       .then(() => showToast?.(`已移到第 ${to + 1} 位`, 'success'))
       .catch((err) => showToast?.(err.message, 'error'))

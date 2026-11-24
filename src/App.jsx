@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import SelectionPage from './pages/SelectionPage.jsx'
 import { AdminGate } from './components/admin/AccessGate.jsx'
 import { brandConfig } from './data/products.js'

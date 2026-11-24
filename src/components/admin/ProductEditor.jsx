@@ -92,7 +92,7 @@ export default function ProductEditor({
   onClose,
   showToast,
 }) {
-  const [draft, setDraft] = useState(() => toDraft(product))
+  const [draft, setDraft] = useState(() => toDraft(product, lockedBrandId))
   const [imageError, setImageError] = useState('')
   /* 点了保存、正在等数据 —— 数据一到就自动接着存，不弹"没加载完"的红字。 */
   const [queuedSave, setQueuedSave] = useState(false)
@@ -160,7 +160,7 @@ export default function ProductEditor({
    * 摆进表单。等 `loading` 变 false 再播种一次，用户看到的就是完整商品。 */
   if (open && product && !loading && (seedId !== product.id || !wasOpen)) {
     setSeedId(product.id)
-    setDraft(toDraft(product))
+    setDraft(toDraft(product, lockedBrandId))
     setImageError('')
     setNewCategory(false)
     setAsinEdits({})
@@ -2147,7 +2147,7 @@ function draftComboKeys(draft) {
 }
 
 /** Product → editable draft (specs as an array to keep ordering stable) */
-function toDraft(product) {
+function toDraft(product, lockedBrandId = '') {
   const variantImages = product?.variantImages || {}
 
   return {

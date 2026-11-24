@@ -1954,6 +1954,7 @@ export async function loadBrandCatalogue(brandId, { silent = false } = {}) {
     .from('products')
     .select(selectColumns())
     .eq('brand_id', id)
+    .order('brand_sort', { ascending: true })
     .order('sort_order', { ascending: true })
     .order('id', { ascending: true })
 
@@ -1980,4 +1981,27 @@ export function subscribeBrandCatalogue(listener) {
 /** 丢弃某个品牌的缓存（品牌切换/手动刷新时用） */
 export function invalidateBrandCatalogue(brandId) {
   brandCaches.delete(String(brandId))
+}
+
+
+/**
+ * 品牌内拖拽排序：只写这些商品的 `brand_sort`（1,2,3…）。
+ *
+ * 为什么不用 sort_order：那是全集团货架的顺序。品牌内拖动如果改它，别的品牌的
+ * 相对顺序也会跟着变 —— 这正是 `brand_sort` 存在的理由。
+ */
+export async function reorderBrandProducts(ids) {
+  const list = (Array.isArray(ids) ? ids : []).map(String).filter(Boolean)
+  if (!list.length) return 0
+  if (!isConfigured) return 0
+
+  const client = requireClient()
+  /* 逐行 update：PostgREST 没有批量 CASE WHEN，品牌内一次最多几十行。 */
+  for (let i = 0; i < list.length; i += 1) {
+    const { error } = await client.from('products').update({ brand_sort: i + 1 }).eq('id', list[i])
+    if (error) throw new Error(error.message)
+  }
+
+  notify()
+  return list.length
 }

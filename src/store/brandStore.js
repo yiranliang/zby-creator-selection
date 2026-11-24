@@ -69,7 +69,7 @@ export async function loadBrands({ silent = false } = {}) {
     try {
       const { data, error } = await requireClient()
         .from('brands')
-        .select('id, name, sort_order, active')
+        .select('id, name, sort_order, active, logo_url')
         .order('sort_order', { ascending: true })
 
       if (error) throw error
@@ -81,6 +81,7 @@ export async function loadBrands({ silent = false } = {}) {
           name: String(row.name || '').trim() || normaliseBrandId(row.id).toUpperCase(),
           sortOrder: Number(row.sort_order) || 0,
           active: row.active !== false,
+          logoUrl: String(row.logo_url || '').trim(),
         }))
 
       status = 'ready'

@@ -6,6 +6,7 @@ import { useToast } from '../../hooks/useToast.js'
 import { signOut } from '../../lib/auth.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useSessionTimeout } from '../../hooks/useSessionTimeout.js'
+import { useAdminRole } from '../../hooks/useAdminRole.js'
 import { readIdleTimeoutMs } from '../../utils/adminSecurity.js'
 import { t } from '../../i18n/admin.js'
 import { Search, Bag, Calendar, LogOut } from '../../components/icons.jsx'
@@ -25,6 +26,7 @@ const TABS = [
 
 export default function AdminLayout() {
   const { toasts, showToast } = useToast()
+  const role = useAdminRole()
   const { user } = useAuth()
   const { pathname } = useLocation()
   /* 品牌在**子路由**里，父布局拿不到 useParams —— 用 useMatch 从路径读。 */
@@ -130,7 +132,7 @@ export default function AdminLayout() {
 
         {/* Tabs */}
         <nav className="mt-5 flex gap-1 rounded-full bg-cream-dark/80 p-1">
-          {TABS.map(({ to, label, icon: Icon, end }) => (
+          {[...TABS, ...(role === 'owner' ? OWNER_TABS : [])].map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
