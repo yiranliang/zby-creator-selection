@@ -105,23 +105,25 @@ export default function BrandHub() {
           )
         })}
 
-        {/* 全部品牌：跨品牌总览 */}
+        {/* 全部品牌：整行铺开，用页面同色系（卡其）而不是黑块 */}
         <Link
           to="/admin/products"
-          className="fade-up group relative flex min-h-[196px] flex-col justify-between overflow-hidden rounded-3xl border border-charcoal/15 bg-charcoal/90 p-5 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_10px_30px_-12px_rgba(35,32,28,0.3)] backdrop-blur-xl transition hover:-translate-y-0.5 hover:bg-charcoal"
+          className="fade-up group col-span-1 flex min-h-[132px] flex-col justify-between gap-4 rounded-3xl border border-white/70 bg-[#ece2d3]/85 p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_30px_-12px_rgba(35,32,28,0.18)] backdrop-blur-xl transition hover:-translate-y-0.5 hover:bg-[#e8ddcb]/90 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_16px_40px_-14px_rgba(35,32,28,0.24)] sm:col-span-2 lg:col-span-3 sm:flex-row sm:items-center sm:justify-between"
         >
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/45">ALL</span>
-          <div className="mt-4">
-            <div className="text-[20px] font-semibold leading-tight tracking-tight">全部品牌</div>
-            <p className="mt-1.5 text-[12.5px] leading-relaxed text-white/65">
-              跨品牌总览：核对、导出、改品牌。
+          <div className="min-w-0">
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-charcoal/40">ALL</span>
+            <div className="mt-2 text-[22px] font-semibold leading-tight tracking-tight text-charcoal">
+              全部品牌
+            </div>
+            <p className="mt-1.5 text-[12.5px] leading-relaxed text-charcoal/60">
+              跨品牌总览：核对、导出、改品牌。所有商品的全局排序都在这里。
             </p>
           </div>
-          <div className="mt-4 flex items-center justify-between">
-            <span className="text-[12.5px] text-white/55">全部商品与档期</span>
+          <div className="flex shrink-0 items-center gap-3">
+            <span className="text-[12.5px] text-charcoal/55">全部商品与档期</span>
             <span
               aria-hidden="true"
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 text-[13px] transition group-hover:translate-x-0.5 group-hover:bg-white group-hover:text-charcoal"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/70 text-[15px] text-charcoal/70 ring-1 ring-white/80 transition group-hover:translate-x-0.5 group-hover:bg-charcoal group-hover:text-white"
             >
               →
             </span>
