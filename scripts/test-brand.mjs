@@ -154,6 +154,50 @@ console.log('\n[5] 导入品牌')
   check('已有商品只补 ASIN', Object.keys(existing.asinWrites[0].variants), ['Black|M'])
 }
 
+/* ── 6. 品牌锁定：表格写了别的品牌 → 拒绝整批 ── */
+console.log('\n[6] 导入防错店铺')
+{
+  const header = ['货号', 'asin', '颜色', '尺寸', 'asin图片', 'asin标题', '品牌']
+  const knownBrands = ['sdms', 'fs', 'ctg']
+
+  const conflict = planImport({
+    grid: [header, ['NEW-X-01', 'B0CONFL001', 'Blue', 'M', '', 'Title', 'ctg']],
+    dbProducts: [],
+    existingAsins: {},
+    knownBrands,
+    brandId: 'fs',
+    brandLocked: true,
+  })
+  check('冲突被记录', conflict.brandConflicts.length, 1)
+  check('冲突里的行', conflict.brandConflicts[0].sku, 'NEW-X-01')
+  check('期望品牌是当前品牌', conflict.brandConflicts[0].expected, 'fs')
+  check('商品仍按当前品牌建（不会写成别的品牌）', conflict.create[0].brandId, 'fs')
+
+  const clean = planImport({
+    grid: [header, ['NEW-X-02', 'B0CONFL002', 'Blue', 'M', '', 'Title', 'fs']],
+    dbProducts: [],
+    existingAsins: {},
+    knownBrands,
+    brandId: 'fs',
+    brandLocked: true,
+  })
+  check('品牌一致时不报冲突', clean.brandConflicts.length, 0)
+
+  const noColumn = planImport({
+    grid: [
+      ['货号', 'asin', '颜色', '尺寸'],
+      ['NEW-X-03', 'B0CONFL003', 'Blue', 'M'],
+    ],
+    dbProducts: [],
+    existingAsins: {},
+    knownBrands,
+    brandId: 'fs',
+    brandLocked: true,
+  })
+  check('没有品牌列时不算冲突', noColumn.brandConflicts.length, 0)
+  check('仍按当前品牌建', noColumn.create[0].brandId, 'fs')
+}
+
 /* ── summary ── */
 console.log(`\n${'─'.repeat(44)}`)
 console.log(`Passed ${passed}${failed ? `, failed ${failed}` : ''}`)

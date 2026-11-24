@@ -3031,6 +3031,18 @@ function ImportPreviewDialog({
           </div>
         </div>
 
+        {/* ⚠️ 防错店铺：这一行必须在点确认前被看见。 */}
+        {(lockedBrandName || brand || brandLocked) && (
+          <div className="mt-4 rounded-2xl bg-amber-100 px-4 py-5 ring-2 ring-amber-300">
+            <div className="text-[22px] font-extrabold leading-tight tracking-tight text-amber-950">
+              ⚠️ 你正在向【{lockedBrandName || brandName(brand) || brand}】导入商品！
+            </div>
+            <p className="mt-1.5 text-[12px] leading-relaxed text-amber-900/85">
+              请再确认一次这是目标店铺。导入后，新商品会全部归到这个品牌；表格里写了其他品牌的行会被直接拒绝。
+            </p>
+          </div>
+        )}
+
         {!plan.parse.headerLooksRight && (
           <div className="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 px-3.5 py-3 ring-1 ring-amber-200/60">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
@@ -3116,6 +3128,24 @@ function ImportPreviewDialog({
             hint="变体会照常建立，可稍后在编辑器补填"
           />
         </div>
+
+        {plan.brandConflicts?.length > 0 && (
+          <div className="mt-3 rounded-xl bg-red-50 px-3.5 py-3 ring-1 ring-red-300/70">
+            <p className="text-[13px] font-semibold text-red-800">
+              表格里有 {plan.brandConflicts.length} 行写了别的品牌，已拒绝导入
+            </p>
+            <p className="mt-1 text-[11.5px] leading-relaxed text-red-700/85">
+              {plan.brandConflicts
+                .slice(0, 5)
+                .map((entry) => `${entry.sku}（表格写 ${entry.brand}，当前是 ${entry.expected}）`)
+                .join('；')}
+              {plan.brandConflicts.length > 5 ? ' …' : ''}
+            </p>
+            <p className="mt-1 text-[11px] text-red-700/70">
+              请把表格里的品牌列改成当前品牌，或到对应品牌的品牌大厅里导入。
+            </p>
+          </div>
+        )}
 
         {plan.unknownBrands?.length > 0 && (
           <div className="mt-3 rounded-xl bg-amber-50 px-3.5 py-2.5 ring-1 ring-amber-200/60">
@@ -3232,7 +3262,7 @@ function ImportPreviewDialog({
           <button
             type="button"
             onClick={onConfirm}
-            disabled={busy || nothingToWrite || brandMissing}
+            disabled={busy || nothingToWrite || brandMissing || plan.brandConflicts?.length > 0}
             className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-accent py-2.5 text-[12.5px] font-medium text-white shadow-lg shadow-accent/20 transition hover:bg-accent-dark active:scale-[0.98] disabled:opacity-50 disabled:shadow-none"
           >
             {busy ? '导入中…' : '确认导入'}

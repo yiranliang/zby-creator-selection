@@ -285,9 +285,14 @@ export function planImport({
    * 传了 knownBrands 时校验，未知的记进 unknownBrands 供预览提示。 */
   const allowBrands = Array.isArray(knownBrands) && knownBrands.length ? knownBrands : null
   const unknownBrands = []
-  for (const entry of Object.values(meta)) {
+  /* 锁定时：表格里写了别的品牌 → 整批拒绝（不是悄悄改成当前品牌）。 */
+  const brandConflicts = []
+  for (const [sku, entry] of Object.entries(meta)) {
     const fromSheet = String(entry.brand || '').trim().toLowerCase()
     const locked = String(brandId || '').trim().toLowerCase()
+    if (brandLocked && fromSheet && locked && fromSheet !== locked) {
+      brandConflicts.push({ sku, brand: fromSheet, expected: locked })
+    }
     const resolved = brandLocked ? locked : fromSheet || locked
     if (resolved && allowBrands && !allowBrands.includes(resolved)) {
       if (!unknownBrands.includes(resolved)) unknownBrands.push(resolved)
@@ -386,6 +391,7 @@ export function planImport({
     conflicts,
     unmatched,
     unknownBrands,
+    brandConflicts,
     meta,
     create,
     update,
