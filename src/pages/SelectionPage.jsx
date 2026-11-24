@@ -1037,22 +1037,26 @@ const visible = useMemo(() => {
                               type="button"
                               onClick={() => toggleInList(setColourFilter)(option.name)}
                               aria-pressed={active}
-                              onMouseEnter={() => setHoverColour(`${option.name} (${option.count})`)}
-                              onMouseLeave={() => setHoverColour('')}
                               title={`${option.name} (${option.count})`}
-                              className={`h-7 w-7 rounded-[2px] transition ${
+                              className={`group/sw relative h-7 w-7 rounded-[2px] transition ${
                                 active
                                   ? 'ring-2 ring-charcoal ring-offset-1'
                                   : 'ring-1 ring-charcoal/10 hover:ring-charcoal/40'
                               }`}
                               style={{ backgroundColor: colourHex(option.name) }}
-                            />
+                            >
+                              {/* 悬停气泡：深色圆角 + 小三角，参考独立站的做法 */}
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute -top-8 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-md bg-charcoal px-2 py-1 text-[10.5px] font-medium text-white opacity-0 shadow-md transition-opacity duration-150 group-hover/sw:opacity-100"
+                              >
+                                {option.name}
+                                <span className="absolute left-1/2 top-full h-0 w-0 -translate-x-1/2 border-x-4 border-t-4 border-x-transparent border-t-charcoal" />
+                              </span>
+                            </button>
                           )
                         })}
                       </div>
-                      <p className="mt-2 h-4 text-[11px] text-charcoal/55" aria-live="polite">
-                        {hoverColour}
-                      </p>
                       {colourOptions.length > colourShown && (
                         <button
                           type="button"
