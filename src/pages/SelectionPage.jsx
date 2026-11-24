@@ -6,6 +6,7 @@ import { useBrands } from '../hooks/useBrands.js'
 import SiteNav from '../components/SiteNav.jsx'
 import SearchBox from '../components/SearchBox.jsx'
 import ProductGrid from '../components/ProductGrid.jsx'
+import { sizedImage } from '../utils/image.js'
 import ProductDetail from '../components/ProductDetail.jsx'
 import FeaturedSection from '../components/FeaturedSection.jsx'
 import CartDrawer from '../components/CartDrawer.jsx'
@@ -103,6 +104,15 @@ export default function SelectionPage() {
  * 只取当前这一页（60 件整行）。品牌过滤同时下推到查询（见 loadCatalogueIndex）。
  */
 const { brands: brandList, nameOf: brandName } = useBrands()
+/* 左侧栏筛选：颜色 / 尺码，多选为 AND（Match all）。 */
+const [colourFilter, setColourFilter] = useState([])
+const [sizeFilter, setSizeFilter] = useState([])
+
+const toggleInList = (setter) => (value) =>
+  setter((current) =>
+    current.includes(value) ? current.filter((item) => item !== value) : [...current, value],
+  )
+
 const [brandIds, setBrandIds] = useState(
   () => parseBrandParam(typeof window === 'undefined' ? '' : window.location.search).ids,
 )
@@ -703,7 +713,54 @@ const brandLimitMessage = () => {
    * Counts come from the visible cart, not from the raw line list. A style
    * hidden after the creator picked it must not be counted but invisible.
    */
-  const visible = useMemo(() => {
+  /* 颜色 / 尺码：specs 里必须包含全部选中项（Match all）。 */
+const specFiltered = useMemo(() => {
+  if (!colourFilter.length && !sizeFilter.length) return filtered
+  const hasAll = (product, key, wanted) => {
+    if (!wanted.length) return true
+    const values = product.specs?.[key]
+    const list = Array.isArray(values) ? values.map((value) => String(value)) : []
+    return wanted.every((value) => list.includes(value))
+  }
+  return filtered.filter(
+    (product) => hasAll(product, 'Colour', colourFilter) && hasAll(product, 'Size', sizeFilter),
+  )
+}, [filtered, colourFilter, sizeFilter])
+
+const colourOptions = useMemo(() => {
+  const seen = new Map()
+  for (const product of filtered) {
+    const values = product.specs?.Colour
+    const images = product.variantImages?.Colour || product.variantImages?.Color || {}
+    if (!Array.isArray(values)) continue
+    for (const value of values) {
+      const key = String(value)
+      if (!seen.has(key)) seen.set(key, { name: key, count: 0, image: images[key] || '' })
+      seen.get(key).count += 1
+    }
+  }
+  return [...seen.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+}, [filtered])
+
+const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', 'One Size']
+const sizeOptions = useMemo(() => {
+  const counts = new Map()
+  for (const product of filtered) {
+    const values = product.specs?.Size
+    if (!Array.isArray(values)) continue
+    for (const value of values) {
+      const key = String(value)
+      counts.set(key, (counts.get(key) || 0) + 1)
+    }
+  }
+  return [...counts.entries()].sort((a, b) => {
+    const ia = SIZE_ORDER.indexOf(a[0])
+    const ib = SIZE_ORDER.indexOf(b[0])
+    return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib)
+  })
+}, [filtered])
+
+const visible = useMemo(() => {
     const styles = new Set(cartItems.map((item) => item.product.id)).size
     const units = cartItems.reduce((sum, item) => sum + item.qty, 0)
     return { styles, variants: cartItems.length, units }
@@ -963,6 +1020,92 @@ const brandLimitMessage = () => {
                   ))}
               </nav>
             </div>
+  {/* COLOR：动态色块（用该颜色的商品图），Match all */}
+            {colourOptions.length > 1 && (
+              <div className="mt-7">
+                <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-charcoal/45">
+                  Color
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {colourOptions.map((option) => {
+                    const active = colourFilter.includes(option.name)
+                    return (
+                      <button
+                        key={option.name}
+                        type="button"
+                        onClick={() => toggleInList(setColourFilter)(option.name)}
+                        aria-pressed={active}
+                        title={`${option.name} (${option.count})`}
+                        className={`h-6 w-6 overflow-hidden rounded-[4px] ring-1 transition ${
+                          active ? 'ring-2 ring-charcoal/70' : 'ring-charcoal/15 hover:ring-charcoal/40'
+                        }`}
+                      >
+                        {option.image ? (
+                          <img
+                            src={sizedImage(option.image, 80)}
+                            alt={option.name}
+                            loading="lazy"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <span className="block h-full w-full bg-charcoal/10" />
+                        )}
+                      </button>
+                    )
+                  })}
+                </div>
+                {colourFilter.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setColourFilter([])}
+                    className="mt-2 text-[11px] text-charcoal/50 hover:text-charcoal hover:underline"
+                  >
+                    Clear color
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* SIZE：固定档位 + 数量 */}
+            {sizeOptions.length > 0 && (
+              <div className="mt-7">
+                <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-charcoal/45">
+                  Size
+                </p>
+                <nav className="mt-2 space-y-0.5">
+                  {sizeOptions.map(([name, count]) => {
+                    const active = sizeFilter.includes(name)
+                    return (
+                      <button
+                        key={name}
+                        type="button"
+                        onClick={() => toggleInList(setSizeFilter)(name)}
+                        aria-pressed={active}
+                        className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-[12.5px] transition ${
+                          active
+                            ? 'bg-charcoal/[0.06] font-medium text-charcoal'
+                            : 'text-charcoal/70 hover:bg-charcoal/[0.04] hover:text-charcoal'
+                        }`}
+                      >
+                        <span className="truncate">{name}</span>
+                        <span className="shrink-0 pl-2 text-[10.5px] tabular-nums text-charcoal/40">
+                          {count}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </nav>
+                {sizeFilter.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSizeFilter([])}
+                    className="mt-2 text-[11px] text-charcoal/50 hover:text-charcoal hover:underline"
+                  >
+                    Clear size
+                  </button>
+                )}
+              </div>
+            )}
           </aside>
 
           <div className="min-w-0 flex-1">
