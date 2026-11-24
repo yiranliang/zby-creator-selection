@@ -11,7 +11,7 @@
  * 目前只有一套：极简（米白 + 炭黑 + 暖棕橘），也就是 `brandConfig.theme`
  * 的默认值 `'minimal'`。 */
 :root {
-  --c-cream: 250 248 245;
+  --c-cream: 255 255 255;
   --c-cream-dark: 242 238 232;
   --c-charcoal: 43 43 43;
   --c-charcoal-light: 107 107 107;

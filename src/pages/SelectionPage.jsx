@@ -920,6 +920,52 @@ const brandLimitMessage = () => {
 
       {/* Bottom padding keeps the sticky bar off the last row */}
       <main className="pb-32 pt-5 sm:pb-36 sm:pt-7">
+        <div className="mx-auto flex w-full max-w-[88rem] gap-8 px-5 sm:px-8">
+          {/* 左侧分类栏：只有 PC 显示；手机上分类在抽屉里 */}
+          <aside className="hidden w-48 shrink-0 lg:block">
+            <div className="sticky top-[calc(var(--site-nav-h,7rem)+1.25rem)]">
+              <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-charcoal/45">
+                Category
+              </p>
+              <nav className="mt-3 space-y-0.5">
+                <button
+                  type="button"
+                  onClick={() => handleViewChange('All')}
+                  className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-[12.5px] transition ${
+                    activeCategory === 'All'
+                      ? 'bg-charcoal/[0.06] font-medium text-charcoal'
+                      : 'text-charcoal/70 hover:bg-charcoal/[0.04] hover:text-charcoal'
+                  }`}
+                >
+                  <span className="truncate">All products</span>
+                  <span className="shrink-0 pl-2 text-[10.5px] tabular-nums text-charcoal/40">
+                    {catalogue.length}
+                  </span>
+                </button>
+                {categoryList
+                  .filter((name) => (categoryCounts?.[name] || 0) > 0)
+                  .map((name) => (
+                    <button
+                      key={name}
+                      type="button"
+                      onClick={() => handleViewChange(name)}
+                      className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-[12.5px] transition ${
+                        activeCategory === name
+                          ? 'bg-charcoal/[0.06] font-medium text-charcoal'
+                          : 'text-charcoal/70 hover:bg-charcoal/[0.04] hover:text-charcoal'
+                      }`}
+                    >
+                      <span className="truncate">{name}</span>
+                      <span className="shrink-0 pl-2 text-[10.5px] tabular-nums text-charcoal/40">
+                        {categoryCounts[name]}
+                      </span>
+                    </button>
+                  ))}
+              </nav>
+            </div>
+          </aside>
+
+          <div className="min-w-0 flex-1">
         {/* 推荐位：只在 All + 无搜索时出现在网格上方，下方目录顺序不受影响。 */}
         {showFeatured && (
           <FeaturedSection
@@ -1028,6 +1074,8 @@ const brandLimitMessage = () => {
             </div>
           </footer>
         )}
+          </div>
+        </div>
       </main>
 
       <BottomBar
