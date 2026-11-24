@@ -57,6 +57,11 @@ function ProductCard({
   brand = '',
 }) {
   const [beat, setBeat] = useState(false)
+  /* 颜色预览：鼠标悬停色点时临时换主图，不改任何购物车状态。 */
+  const [previewColour, setPreviewColour] = useState('')
+  const colourMap = product.variantImages?.Colour || product.variantImages?.Color || {}
+  const colourNames = Object.keys(colourMap).filter((name) => colourMap[name])
+  const previewSrc = previewColour ? colourMap[previewColour] : ''
   const selected = lines.length > 0
   const single = lines.length === 1
   const units = lines.reduce((sum, line) => sum + line.qty, 0)
@@ -164,8 +169,8 @@ function ProductCard({
         )}
 
         <ProductImage
-          src={sizedImage(product.image, 320)}
-          srcSet={imageSrcSet(product.image)}
+          src={sizedImage(previewSrc || product.image, 320)}
+          srcSet={imageSrcSet(previewSrc || product.image)}
           sizes={CARD_IMAGE_SIZES}
           fallback={PLACEHOLDER_IMAGE}
           alt={product.name}
@@ -350,6 +355,47 @@ function ProductCard({
               onClick={handleToggle}
               className="-ml-1 inline-flex min-h-[44px] items-center px-1 text-[11.5px] font-medium text-charcoal underline decoration-charcoal/25 underline-offset-4 transition hover:decoration-charcoal/60 active:opacity-60 sm:text-xs"
             >
+        {/* 颜色预览：圆点用该颜色的主图，悬停换图、点击进尺码面板 */}
+        {colourNames.length > 1 && (
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            {colourNames.slice(0, 6).map((colour) => {
+              const active = previewColour === colour
+              return (
+                <button
+                  key={colour}
+                  type="button"
+                  onMouseEnter={() => setPreviewColour(colour)}
+                  onMouseLeave={() => setPreviewColour('')}
+                  onFocus={() => setPreviewColour(colour)}
+                  onBlur={() => setPreviewColour('')}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    setPreviewColour(colour)
+                    onOpenDetail?.(product, { colour })
+                  }}
+                  aria-label={colour}
+                  title={colour}
+                  className={`h-5 w-5 shrink-0 overflow-hidden rounded-full ring-1 transition ${
+                    active ? 'ring-charcoal/70' : 'ring-charcoal/15 hover:ring-charcoal/40'
+                  }`}
+                >
+                  <img
+                    src={sizedImage(colourMap[colour], 80)}
+                    alt={colour}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                </button>
+              )
+            })}
+            {colourNames.length > 6 && (
+              <span className="text-[10px] tabular-nums text-charcoal-light/60">
+                +{colourNames.length - 6}
+              </span>
+            )}
+          </div>
+        )}
+
               {specTypes.length > 0 ? 'Choose options' : 'Select'}
             </button>
           )}

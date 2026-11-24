@@ -189,7 +189,7 @@ export default function SiteNav({
   const saleActive = active === DEALS_TAB || active === CAMPAIGN_TAB
 
   const menuClass = (on, accent = false) =>
-    `inline-flex items-center gap-1 py-2 text-[12px] font-semibold uppercase tracking-[0.14em] transition-colors ${
+    `inline-flex items-center gap-1 py-2 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors ${
       accent
         ? on
           ? 'text-red-700 underline decoration-2 underline-offset-[10px]'
