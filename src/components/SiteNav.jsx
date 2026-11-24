@@ -220,7 +220,7 @@ export default function SiteNav({
   return (
     <>
       {/* ── 桌面：横排菜单 ── */}
-      <div ref={menuRootRef} className="hidden min-w-0 flex-1 items-center gap-5 lg:flex xl:gap-7">
+      <div ref={menuRootRef} className="hidden w-full min-w-0 items-center justify-center gap-5 lg:flex xl:gap-7">
         <div className="relative" onMouseEnter={() => setOpenMenu('sale')}>
           <button
             type="button"
