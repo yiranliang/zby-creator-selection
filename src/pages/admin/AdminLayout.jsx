@@ -9,6 +9,7 @@ import { useSessionTimeout } from '../../hooks/useSessionTimeout.js'
 import { readIdleTimeoutMs } from '../../utils/adminSecurity.js'
 import { t } from '../../i18n/admin.js'
 import { useBrands } from '../../hooks/useBrands.js'
+import { setBrandMaxItems } from '../../store/brandStore.js'
 import { Search, Bag, Calendar, LogOut } from '../../components/icons.jsx'
 
 /**
@@ -138,6 +139,24 @@ export default function AdminLayout() {
                     )
                   })}
                 </div>
+                <label className="flex items-center gap-1 text-[11px] text-charcoal/60">
+                  选款上限
+                  <input
+                    key={`${brandId}-${brandEntry?.maxItems ?? ''}`}
+                    type="number"
+                    min="0"
+                    step="1"
+                    inputMode="numeric"
+                    defaultValue={brandEntry?.maxItems ?? ''}
+                    placeholder="不限"
+                    onBlur={(event) => saveBrandLimit(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') event.currentTarget.blur()
+                    }}
+                    className="w-14 rounded-full border border-charcoal/15 bg-white px-2 py-1 text-right text-[11px] tabular-nums text-charcoal outline-none placeholder:text-charcoal/35 focus:border-charcoal/40"
+                  />
+                  件
+                </label>
                 <Link
                   to="/admin/brands"
                   className="rounded-full bg-white px-3 py-1.5 text-[11.5px] font-medium text-charcoal ring-1 ring-charcoal/15 transition hover:ring-charcoal/35"

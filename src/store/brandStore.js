@@ -69,7 +69,7 @@ export async function loadBrands({ silent = false } = {}) {
     try {
       const { data, error } = await requireClient()
         .from('brands')
-        .select('id, name, sort_order, active, logo_url')
+        .select('id, name, sort_order, active, logo_url, max_items')
         .order('sort_order', { ascending: true })
 
       if (error) throw error
@@ -82,6 +82,10 @@ export async function loadBrands({ silent = false } = {}) {
           sortOrder: Number(row.sort_order) || 0,
           active: row.active !== false,
           logoUrl: String(row.logo_url || '').trim(),
+          maxItems:
+            row.max_items === null || row.max_items === undefined || row.max_items === ''
+              ? null
+              : Math.max(0, Math.trunc(Number(row.max_items) || 0)),
         }))
 
       status = 'ready'
@@ -113,4 +117,28 @@ export function __setBrandsForTests(list) {
   }))
   status = 'ready'
   notify()
+}
+
+
+/**
+ * 设置某个品牌的选款件数上限。
+ *
+ * @param {string} id 品牌 id
+ * @param {number|string|null} value 上限；空字符串 / null = 不限
+ * @returns {Promise<Array>} 更新后的品牌表
+ */
+export async function setBrandMaxItems(id, value) {
+  const brandId = normaliseBrandId(id)
+  if (!brandId) throw new Error('brand id required')
+
+  const raw = value === null || value === undefined ? '' : String(value).trim()
+  const limit = raw === '' ? null : Math.max(0, Math.trunc(Number(raw) || 0))
+
+  const client = requireClient()
+  const { error } = await client.from('brands').update({ max_items: limit }).eq('id', brandId)
+  if (error) throw new Error(error.message)
+
+  cache = cache.map((brand) => (brand.id === brandId ? { ...brand, maxItems: limit } : brand))
+  notify()
+  return cache
 }

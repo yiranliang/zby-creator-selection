@@ -123,6 +123,46 @@ useEffect(() => {
 
 const showBrandBadges = brandIds.length !== 1
 
+/* 每品牌件数上限（brands.max_items）：
+ *   全品牌视图 → 不限；单品牌 → 该品牌的值；多品牌 → 各品牌之和（跳过空值）。
+ * 只统计"当前品牌范围"内的件数，购物车里别的品牌的件数不占这里的额度。 */
+const brandItemLimit = useMemo(() => {
+  if (!brandIds.length) return null
+  const limits = brandIds
+    .map((id) => brandList.find((brand) => brand.id === id)?.maxItems)
+    .filter((value) => Number.isFinite(value) && value > 0)
+  if (!limits.length) return null
+  return limits.reduce((sum, value) => sum + value, 0)
+}, [brandIds, brandList])
+
+const unitsInBrandScope = useMemo(() => {
+  if (!brandItemLimit) return 0
+  const scope = new Set(brandIds)
+  return cartItems.reduce(
+    (sum, item) => sum + (scope.has(item.product.brandId) ? item.qty : 0),
+    0,
+  )
+}, [brandItemLimit, brandIds, cartItems])
+
+/* 加件数之前先问一句：会超就返回 true，调用方只弹提示、不写状态。 */
+const wouldExceedBrandLimit = useCallback(
+  (product, qty = 1) => {
+    if (!brandItemLimit) return false
+    if (brandIds.length && !brandIds.includes(product.brandId)) return false
+    return unitsInBrandScope + qty > brandItemLimit
+  },
+  [brandItemLimit, brandIds, unitsInBrandScope],
+)
+
+const brandLimitMessage = () => {
+  if (!brandItemLimit) return ''
+  const scopeName =
+    brandIds.length === 1
+      ? brandList.find((brand) => brand.id === brandIds[0])?.name || 'this brand'
+      : 'these brands'
+  return `Limit reached: ${brandItemLimit} items for ${scopeName}.`
+}
+
 const {
   index: products,
   loading: indexLoading,
