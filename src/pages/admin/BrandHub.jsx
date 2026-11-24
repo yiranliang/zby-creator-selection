@@ -61,11 +61,10 @@ export default function BrandHub() {
         {brands.map((brand, index) => {
           const stat = stats[brand.id] || { count: 0, updatedAt: 0 }
           return (
+            <div key={brand.id} style={{ animationDelay: `${index * 40}ms` }} className="fade-up">
             <Link
-              key={brand.id}
               to={`/admin/brands/${brand.id}/products`}
-              style={{ animationDelay: `${index * 40}ms` }}
-              className="fade-up group relative flex min-h-[188px] flex-col justify-between overflow-hidden rounded-3xl border border-white/70 bg-white/45 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_30px_-12px_rgba(35,32,28,0.18)] backdrop-blur-xl transition duration-200 ease-out hover:z-20 hover:scale-[1.06] hover:bg-white/70 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.98),0_26px_60px_-16px_rgba(35,32,28,0.32)]"
+              className="group relative flex h-full min-h-[188px] flex-col justify-between overflow-hidden rounded-3xl border border-white/70 bg-white/45 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_30px_-12px_rgba(35,32,28,0.18)] backdrop-blur-xl transition duration-200 ease-out hover:z-20 hover:scale-[1.06] hover:bg-white/70 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.98),0_26px_60px_-16px_rgba(35,32,28,0.32)]"
             >
               {/* 左上角：品牌缩写 */}
               <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-charcoal/40">
@@ -87,13 +86,15 @@ export default function BrandHub() {
                 </span>
               </div>
             </Link>
+            </div>
           )
         })}
 
         {/* 全部品牌：整行铺开，用页面同色系（卡其）而不是黑块 */}
+        <div className="fade-up col-span-1 sm:col-span-2 lg:col-span-3">
         <Link
           to="/admin/products"
-          className="fade-up group col-span-1 flex min-h-[132px] flex-col justify-between gap-4 rounded-3xl border border-white/70 bg-[#ece2d3]/85 p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_30px_-12px_rgba(35,32,28,0.18)] backdrop-blur-xl transition duration-200 ease-out hover:-translate-y-1 hover:bg-[#e8ddcb]/90 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_16px_40px_-14px_rgba(35,32,28,0.24)] sm:col-span-2 sm:flex-row sm:items-center sm:justify-between lg:col-span-3"
+          className="group col-span-1 flex min-h-[132px] flex-col justify-between gap-4 rounded-3xl border border-white/70 bg-[#ece2d3]/85 p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_30px_-12px_rgba(35,32,28,0.18)] backdrop-blur-xl transition duration-200 ease-out hover:-translate-y-1 hover:bg-[#e8ddcb]/90 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_16px_40px_-14px_rgba(35,32,28,0.24)] sm:col-span-2 sm:flex-row sm:items-center sm:justify-between lg:col-span-3"
         >
           <div className="min-w-0">
             <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-charcoal/40">ALL</span>
@@ -114,6 +115,7 @@ export default function BrandHub() {
             </span>
           </div>
         </Link>
+        </div>
       </div>
 
       {!brands.length && status !== 'missing' && (
