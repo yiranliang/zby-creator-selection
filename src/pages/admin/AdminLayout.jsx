@@ -153,7 +153,7 @@ export default function AdminLayout() {
         )}
 
         {/* Tabs：只在大厅/首页显示；进了品牌控制台就收起，避免误跳。 */}
-        {!brandId && (
+        {!brandId && pathname !== '/admin' && (
         <nav className="mt-5 flex gap-1 rounded-full bg-cream-dark/80 p-1">
           {TABS.map(({ to, label, icon: Icon, end }) => (
             <NavLink

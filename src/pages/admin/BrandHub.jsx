@@ -74,7 +74,7 @@ export default function BrandHub() {
                 <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-charcoal-light/60">
                   {brand.id}
                 </span>
-                <span className="rounded-full bg-cream-dark px-2 py-0.5 text-[10.5px] tabular-nums text-charcoal/60">
+                <span className="rounded-full bg-cream-dark px-2 py-0.5 text-[11.5px] tabular-nums text-charcoal/60">
                   {stat.count} 件商品
                 </span>
               </div>
@@ -88,14 +88,14 @@ export default function BrandHub() {
                     className="mb-2 h-8 w-auto max-w-[130px] object-contain"
                   />
                 )}
-                <div className="truncate text-[20px] font-semibold leading-tight tracking-tight text-charcoal">
+                <div className="truncate text-[26px] font-semibold leading-tight tracking-tight text-charcoal">
                   {brand.name}
                 </div>
               </div>
 
               {/* 底部：最近更新 + 进入箭头 */}
               <div className="mt-4 flex items-center justify-between">
-                <span className="text-[11px] text-charcoal-light/75">
+                <span className="text-[12px] text-charcoal-light/75">
                   {relativeTime(stat.updatedAt)}
                 </span>
                 <span
@@ -108,32 +108,38 @@ export default function BrandHub() {
             </Link>
           )
         })}
+
+        {/* 全部品牌：进跨品牌总览（数量大、适合核对与导出） */}
+        <Link
+          to="/admin/products"
+          className="group relative flex min-h-[168px] flex-col justify-between overflow-hidden rounded-3xl bg-charcoal p-5 text-white transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-charcoal/20"
+        >
+          <div className="flex items-start justify-between">
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/50">ALL</span>
+          </div>
+          <div className="mt-4">
+            <div className="text-[26px] font-semibold leading-tight tracking-tight">全部品牌</div>
+            <p className="mt-1 text-[12px] leading-relaxed text-white/70">
+              跨品牌总览：核对、导出、改品牌。
+            </p>
+          </div>
+          <div className="mt-4 flex items-center justify-between">
+            <span className="text-[12px] text-white/60">全部商品与档期</span>
+            <span
+              aria-hidden="true"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 text-[13px] transition group-hover:translate-x-0.5 group-hover:bg-white group-hover:text-charcoal"
+            >
+              →
+            </span>
+          </div>
+        </Link>
+
       </div>
 
       {!brands.length && status !== 'missing' && (
         <p className="mt-6 text-[12px] text-charcoal-light">正在读取品牌…</p>
       )}
 
-      <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-charcoal/[0.07] pt-4">
-        <Link
-          to="/admin/products"
-          className="rounded-full bg-white px-3 py-1.5 text-[11.5px] font-medium text-charcoal ring-1 ring-charcoal/12 transition hover:ring-charcoal/30"
-        >
-          全部商品总览 →
-        </Link>
-        <Link
-          to="/admin/periods"
-          className="rounded-full bg-white px-3 py-1.5 text-[11.5px] font-medium text-charcoal ring-1 ring-charcoal/12 transition hover:ring-charcoal/30"
-        >
-          全部档期 →
-        </Link>
-        <Link
-          to="/admin/lookup"
-          className="rounded-full bg-white px-3 py-1.5 text-[11.5px] font-medium text-charcoal ring-1 ring-charcoal/12 transition hover:ring-charcoal/30"
-        >
-          查询选品码 →
-        </Link>
-      </div>
     </div>
   )
 }
