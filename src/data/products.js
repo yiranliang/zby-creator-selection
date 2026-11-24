@@ -1716,6 +1716,8 @@ export const products = [
 /** Brand strings shown across the site */
 export const brandConfig = {
   name: 'Saodimallsu',
+  /* 全品牌视图（不带 ?brand= 或 ?brand=all）左上角显示的集团名。 */
+  groupName: 'ZBY Group',
   welcome: 'Casual & Stylish, Inclusive & Diverse',
   tagline:
     'Knitwear made for real life: comfortable, flattering, and easy to make your own.',

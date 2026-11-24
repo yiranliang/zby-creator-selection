@@ -74,7 +74,7 @@ function Header({ influencerName, children, onHome }) {
   const { brands } = useBrands()
   const brandIds = parseBrandParam(typeof window === 'undefined' ? '' : window.location.search).ids
   const linkedBrand = brandIds.length === 1 ? brands.find((entry) => entry.id === brandIds[0]) : null
-  const displayName = linkedBrand?.name || brandConfig.name
+  const displayName = linkedBrand?.name || brandConfig.groupName || brandConfig.name
   const logoText = (displayName || 'S').trim().charAt(0).toUpperCase()
   const logoUrl = linkedBrand ? linkedBrand.logoUrl || "/brands/" + linkedBrand.id + ".png" : ""
   const barRef = useRef(null)
@@ -109,6 +109,8 @@ function Header({ influencerName, children, onHome }) {
             aria-label="Back to all products"
             className="flex shrink-0 items-center gap-3 rounded-xl text-left transition active:scale-[0.98]"
           >
+            {/* 图标：只有单品牌链接才显示字标/logo；全品牌视图纯文字。 */}
+            {linkedBrand && (
             <div className="relative">
               {/* 字母 S：就是一句**普通文本**，衬线体 + 半粗，靠 flex 居中。
                   没有 SVG 路径、没有 transform、没有旋转 —— 任何"手画"的曲线在
@@ -141,6 +143,7 @@ function Header({ influencerName, children, onHome }) {
               </span>
               )}
             </div>
+            )}
             <div className="leading-tight">
               <div className="text-[15px] font-semibold tracking-[0.04em] text-charcoal sm:text-base">
                 {displayName}
