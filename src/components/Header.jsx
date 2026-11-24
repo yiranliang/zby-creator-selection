@@ -113,19 +113,26 @@ function Header({ influencerName, children, onHome }) {
               {/* 字母 S：就是一句**普通文本**，衬线体 + 半粗，靠 flex 居中。
                   没有 SVG 路径、没有 transform、没有旋转 —— 任何"手画"的曲线在
                   36px 的小方块里都会被缩放成歪的，直接用系统字体最稳。 */}
-              <div className="flex h-9 w-9 select-none items-center justify-center overflow-hidden rounded-xl bg-accent leading-none text-white sm:h-10 sm:w-10">
-                {logoUrl ? (
-                  <img src={logoUrl} alt={displayName} className="h-full w-full object-cover" />
-                ) : (
+              {logoUrl ? (
+                /* 品牌 logo 多为横版（如 FISOEW / CICY BELL），方块里裁切会只剩一半，
+                   所以按高度自适应、宽度放开。 */
+                <img
+                  src={logoUrl}
+                  alt={displayName}
+                  className="h-8 w-auto max-w-[132px] object-contain sm:h-9"
+                />
+              ) : (
+                <div className="flex h-9 w-9 select-none items-center justify-center rounded-xl bg-accent leading-none text-white sm:h-10 sm:w-10">
                   <span className="font-serif text-[17px] font-semibold leading-none tracking-normal sm:text-[19px]">
                     {logoText}
                   </span>
-                )}
-              </div>
+                </div>
+              )}
 
-              {/* 圣诞帽 —— 纯 CSS，挂在方块外侧右上角，不压 S 的任何笔画。
+              {/* 圣诞帽 —— 纯 CSS，挂在方块外侧右上角，不压 S 的任何笔画。只在字母字标时显示。 */}
                   尺寸 16px（比原来大 4px）、`rotate-[7deg]`：仍然朝右，但比原来的
                   12° 往左收了 5°，看起来像随便扣上去的，而不是插在角上。 */}
+{!logoUrl && (
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-1 -top-2 z-10 block h-4 w-4 rotate-[7deg]"
@@ -134,6 +141,7 @@ function Header({ influencerName, children, onHome }) {
                 <span className="absolute bottom-0 left-0 h-[3px] w-full rounded-full bg-white ring-1 ring-charcoal/10" />
                 <span className="absolute left-1/2 top-0 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-white ring-1 ring-charcoal/10" />
               </span>
+              )}
             </div>
             <div className="leading-tight">
               <div className="text-[15px] font-semibold tracking-[0.04em] text-charcoal sm:text-base">
