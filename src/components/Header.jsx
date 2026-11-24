@@ -209,40 +209,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
       </header>
 
       {/* ── Hero：普通流，滚走 ── */}
-      <section aria-label="Welcome" className="relative overflow-hidden bg-cream">
-        {/* 飘雪：只动 transform（合成器线程），层级压在文字下面 */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
-        >
-          {SNOWFLAKES.map((flake, index) => (
-            <span
-              key={index}
-              className="header-snow-dot"
-              style={{
-                left: `${flake.left}%`,
-                width: flake.size,
-                height: flake.size,
-                opacity: flake.opacity,
-                animationDelay: `${flake.delay}s`,
-                animationDuration: `${flake.duration}s`,
-              }}
-            />
-          ))}
-        </div>
 
-        <div className="relative z-10 w-full px-5 pb-8 pt-0 sm:px-8 sm:pb-10">
-
-        </div>
-
-        {/* 屋檐积雪：一排半圆遮罩，压在 Hero 的底边上。 */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-10"
-        >
-          <div className="header-snowdrift" />
-        </div>
-      </section>
     </>
   )
 }
