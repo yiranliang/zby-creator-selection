@@ -104,7 +104,7 @@ export default function AdminLayout() {
 
         {brandId && (
           /* 品牌条吸顶：编辑靠下的商品时不用滚回顶部切档期。 */
-          <div className="sticky top-0 z-30 -mx-5 mb-0 bg-cream px-5 py-2 sm:-mx-7 sm:px-7">
+          <div className="-mx-5 mb-1 px-5 sm:-mx-7 sm:px-7">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-4 py-2 ring-1 ring-charcoal/[0.06]">
               <div className="min-w-0">
                 <span className="text-[10px] uppercase tracking-[0.16em] text-charcoal-light/70">当前品牌</span>
