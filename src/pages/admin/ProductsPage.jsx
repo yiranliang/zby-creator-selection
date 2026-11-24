@@ -2975,7 +2975,7 @@ function ImportPreviewDialog({
               {fileName}
             </h2>
             <p className="mt-1 text-[11.5px] leading-relaxed text-charcoal-light">
-              货号 | ASIN | 颜色 | 尺寸 · 只追加颜色/尺码与 ASIN，绝不覆盖已有商品属性
+              支持 4 列 / 6 列 / 透视表导出 · 新货号会用标题当商品名、图片按颜色写入；已有货号只补 ASIN
             </p>
           </div>
         </div>
@@ -3001,7 +3001,7 @@ function ImportPreviewDialog({
             tone="merge"
             label="已有货号"
             value={s.mergedSkus}
-            hint="将合并追加颜色/尺码与 ASIN"
+            hint="只补 ASIN；颜色/尺码对不上会跳过"
           />
           <PreviewRow
             tone="error"
@@ -3010,6 +3010,32 @@ function ImportPreviewDialog({
             unit="行"
             hint="缺货号/颜色/尺寸，无法建立变体，已跳过"
           />
+          <PreviewRow
+            tone="new"
+            label="识别为"
+            value={plan.layout === 'staircase' ? '透视表（阶梯）' : '平铺表'}
+            hint={
+              plan.layout === 'staircase'
+                ? '每个字段各占一行，已按 ASIN 向下继承'
+                : '一行一条记录'
+            }
+          />
+          <PreviewRow
+            tone="merge"
+            label="颜色图片"
+            value={s.images}
+            unit="张"
+            hint="按颜色写入 variant_images（已有商品不覆盖）"
+          />
+          {s.unmatched > 0 && (
+            <PreviewRow
+              tone="error"
+              label="规格对不上"
+              value={s.unmatched}
+              unit="条"
+              hint="颜色/尺码不在该商品现有规格里，已跳过（不会新增颜色）"
+            />
+          )}
           <PreviewRow
             tone="warn"
             label="缺少 ASIN"

@@ -28,6 +28,7 @@
 
 import {
   fold,
+  readSheet,
   aggregate,
   dedupeExact,
   resolveConflicts,
@@ -39,6 +40,7 @@ import {
   alignValue,
   VALUE_ALIASES,
 } from './asinsImportCore.js'
+import { cleanProductName, DEFAULT_BRAND } from './importTitle.js'
 
 /* 导入时只做**固定换算**（`2XL → XXL`），不做"像目录里哪个"的模糊匹配 ——
  * 浏览器这条路径拿不到一份可信的目录词表，而模糊匹配猜错会把两个尺码并成
@@ -90,52 +92,19 @@ const DECODING_PROBES = ['货号', '款号', '颜色', '尺寸']
  * `saveVariantAsins` only filters empties, not garbage.
  */
 export function parseSheetGrid(rows) {
-  const grid = Array.isArray(rows) ? rows : []
-  const header = (grid[0] || []).map((cell) => fold(cell).toLowerCase())
-  const headerLooksRight = header.some((cell) => HEADER_HINTS.includes(cell))
-
-  const records = []
-  const rejected = []
-  let blankRows = 0
-
-  for (let i = 1; i < grid.length; i++) {
-    const row = grid[i] || []
-    const cells = [row[0], row[1], row[2], row[3]].map(fold)
-    const rowNumber = i + 1
-
-    if (cells.every((cell) => cell === '')) {
-      blankRows++
-      continue
-    }
-
-    const [sku, rawAsin, colour, rawSize] = cells
-    /* 2XL → XXL：同一个尺码两种拼写，在 variants 里就是**两套键** —— 一旦
-     * 导进来，同一件衣服会多出一个"看起来一样、ASIN 却是空的"尺码。 */
-    const size = normaliseImportedSize(rawSize)
-    const missing = []
-    if (!sku) missing.push('货号')
-    if (!colour) missing.push('颜色')
-    if (!size) missing.push('尺寸')
-
-    if (missing.length) {
-      rejected.push({ row: rowNumber, reason: `空字段：${missing.join('、')}`, cells })
-      continue
-    }
-
-    const asin = rawAsin ? rawAsin.toUpperCase() : ''
-    const asinValid = !asin || ASIN_SHAPE.test(asin)
-    records.push({
-      row: rowNumber,
-      sku,
-      asin: asinValid ? asin : '',
-      asinRaw: rawAsin,
-      asinValid,
-      colour,
-      size,
-    })
+  /* 形态（4 列平铺 / 6 列平铺 / 6 列透视阶梯）由 core 的 readSheet 自动判别，
+   * 这里只把结果原样返回 —— 老调用方拿到的字段一个不少，多出的 image/title
+   * 供"上新"时写进商品。 */
+  const parsed = readSheet(rows, { allowMissingAsin: true })
+  return {
+    records: parsed.records,
+    rejected: parsed.rejected,
+    blankRows: parsed.blankRows,
+    headerLooksRight: parsed.headerLooksRight,
+    header: parsed.header,
+    layout: parsed.layout,
+    headerRow: parsed.headerRow,
   }
-
-  return { records, rejected, blankRows, headerLooksRight, header }
 }
 
 /**
@@ -260,6 +229,7 @@ export function planImport({
   existingAsins = {},
   hideNew = true,
   conflictPolicy = 'first',
+  brand = DEFAULT_BRAND,
 } = {}) {
   const parsed = parseSheetGrid(grid)
   const aligned = alignSkus(parsed.records, dbProducts)
@@ -268,32 +238,98 @@ export function planImport({
   const { records: resolved, conflicts } = resolveConflicts(preferred.records, conflictPolicy)
   const bySku = aggregate(resolved)
 
-  const { create, update } = planProducts(dbProducts, bySku, { hideNew })
+  /* ── 每个货号的元信息：颜色顺序、尺码、颜色图、标题 ──
+   * 颜色顺序取表格出现顺序（新商品的 specs 就按这个排）；颜色图取该颜色第一条
+   * 非空链接；同一颜色出现第二张不同图时记下来，预览里要提示。 */
+  const meta = {}
+  for (const record of resolved) {
+    const entry =
+      meta[record.sku] ||
+      (meta[record.sku] = { colours: [], sizes: [], images: {}, title: '', multiImage: [] })
+    if (!entry.colours.includes(record.colour)) entry.colours.push(record.colour)
+    if (!entry.sizes.includes(record.size)) entry.sizes.push(record.size)
+    if (record.image) {
+      if (!entry.images[record.colour]) entry.images[record.colour] = record.image
+      else if (entry.images[record.colour] !== record.image && !entry.multiImage.includes(record.colour)) {
+        entry.multiImage.push(record.colour)
+      }
+    }
+    if (!entry.title && record.title) entry.title = record.title
+  }
 
-  /* ASIN writes: the union, per 货号. Keys the sheet never mentions are not in
-   * the payload at all, which is the "绝不准删除原有键值" guarantee expressed
-   * as arithmetic — `mergeVariants` counts them as `kept`. */
-  const asinWrites = []
+  /* 新商品：名字从标题清洗（去品牌/人群词、去末尾颜色与尺码），图片取第一张。 */
+  for (const [sku, entry] of Object.entries(meta)) {
+    const cleaned = cleanProductName(entry.title, {
+      colours: entry.colours,
+      sizes: entry.sizes,
+      brand,
+    })
+    entry.name = cleaned.name
+    entry.stripped = cleaned.stripped
+    entry.image = Object.values(entry.images)[0] || ''
+  }
+
+  const bySkuNew = {}
+  const bySkuExisting = {}
+  const dbBySku = new Map(dbProducts.filter((product) => product.sku).map((product) => [product.sku, product]))
   for (const [sku, variants] of Object.entries(bySku)) {
+    if (dbBySku.has(sku)) bySkuExisting[sku] = variants
+    else bySkuNew[sku] = variants
+  }
+
+  /* 只有新货号会写商品行：已有商品**不追加颜色/尺码**（表里有什么就是什么，
+   * 对不上就跳过），所以 planProducts 的 update 分支这里拿不到任何东西。 */
+  const { create, update } = planProducts(dbProducts, bySkuNew, { hideNew, meta })
+
+  const asinWrites = []
+  const unmatched = []
+  let unchangedAsins = 0
+
+  for (const [sku, variants] of Object.entries(bySku)) {
+    const current = (existingAsins && existingAsins[sku]) || {}
+    const existingProduct = dbBySku.get(sku)
+
+    /* 已有商品：严格匹配。颜色/尺码不在该商品的规格里 → 跳过并报出来，
+     * 绝不新增颜色 —— 那会让前台多出一个几乎一样的颜色胶囊。 */
+    if (existingProduct) {
+      const specs = existingProduct.specs || {}
+      const colourAxis = specs.Colour || specs.Color || specs.colour || []
+      const sizeAxis = specs.Size || specs.size || []
+      for (const key of Object.keys(variants)) {
+        const { colour, size } = splitVariantKey(key)
+        if (!colourAxis.includes(colour)) {
+          unmatched.push({ sku, variant: key, reason: `颜色「${colour}」不在该商品的规格里` })
+        } else if (!sizeAxis.includes(size)) {
+          unmatched.push({ sku, variant: key, reason: `尺码「${size}」不在该商品的规格里` })
+        }
+      }
+    }
+
     const incoming = {}
     for (const [key, asin] of Object.entries(variants)) {
-      if (asin) incoming[key] = asin
+      if (!asin) continue
+      const listed = existingProduct
+        ? !unmatched.some((entry) => entry.sku === sku && entry.variant === key)
+        : true
+      if (listed) incoming[key] = asin
     }
     if (!Object.keys(incoming).length) continue
 
-    const current = (existingAsins && existingAsins[sku]) || {}
     const merged = mergeVariants(current, incoming)
+    /* 「除非 ASIN 有更新」：一条没变的 ASIN 不写库，统计里单独算作 unchanged。 */
+    if (!merged.added && !merged.updated) {
+      unchangedAsins += Object.keys(incoming).length
+      continue
+    }
+
     asinWrites.push({ sku, variants: merged.merged, ...merged })
   }
 
-  /* Per-货号 detail for the preview: what each row will get, so the operator
-   * can catch "wait, that 货号 already existed" before clicking. */
   const createdSkus = new Set(create.map((row) => row.sku))
   const details = Object.entries(bySku).map(([sku, variants]) => {
     const keys = Object.keys(variants)
-    const matched = update.find((entry) => entry.product?.sku === sku)
-    const added = matched?.added || {}
     const pairs = keys.map(splitVariantKey)
+    const entry = meta[sku] || {}
     return {
       sku,
       kind: createdSkus.has(sku) ? 'new' : 'merge',
@@ -301,8 +337,11 @@ export function planImport({
       colours: [...new Set(pairs.map((pair) => pair.colour).filter(Boolean))],
       sizes: [...new Set(pairs.map((pair) => pair.size).filter(Boolean))],
       asins: keys.filter((key) => variants[key]).length,
-      newColours: added.Colour?.length || 0,
-      newSizes: added.Size?.length || 0,
+      images: Object.keys(entry.images || {}).length,
+      name: entry.name || '',
+      title: entry.title || '',
+      stripped: entry.stripped || [],
+      multiImage: entry.multiImage || [],
     }
   })
 
@@ -315,9 +354,12 @@ export function planImport({
 
   return {
     parse: parsed,
+    layout: parsed.layout,
     spellingFixes: aligned.fixes,
     droppedDuplicates: droppedDuplicates + preferred.dropped,
     conflicts,
+    unmatched,
+    meta,
     create,
     update,
     asinWrites,
@@ -327,12 +369,15 @@ export function planImport({
     summary: {
       totalRows: parsed.records.length + parsed.rejected.length,
       newSkus: create.length,
-      mergedSkus: update.length,
+      mergedSkus: Object.keys(bySkuExisting).length,
       errorRows: parsed.rejected.length,
       missingAsinRows,
       invalidAsinRows,
       newVariants: create.reduce((sum, row) => sum + row.variantCount, 0),
       asinsToWrite: asinWrites.reduce((sum, write) => sum + write.added + write.updated, 0),
+      asinsUnchanged: unchangedAsins,
+      images: details.reduce((sum, detail) => sum + detail.images, 0),
+      unmatched: unmatched.length,
     },
   }
 }

@@ -88,7 +88,20 @@ export function slug(value) {
 
 /** Exported so the browser-side CSV reader can recognise a header without
  *  parsing the whole sheet first (see `pickCsvText` in bulkImport.js). */
-export const HEADER_HINTS = ['货号', 'asin', '颜色', '尺寸', 'sku', 'colour', 'color', 'size']
+export const HEADER_HINTS = [
+  '货号',
+  'asin',
+  '颜色',
+  '尺寸',
+  '图片',
+  '标题',
+  'sku',
+  'colour',
+  'color',
+  'size',
+  'image',
+  'title',
+]
 
 /**
  * Turn the raw 2-D grid from the spreadsheet into records.
@@ -108,6 +121,9 @@ export const HEADER_HINTS = ['货号', 'asin', '颜色', '尺寸', 'sku', 'colou
  * combination is treated as Sold Out. The ASIN-only importers keep the default,
  * because a row with no ASIN has nothing to import there.
  */
+/** ASIN 的形状：10 位大写字母/数字。写错的值只是不写，不否决整条变体。 */
+const ASIN_SHAPE = /^[A-Z0-9]{10}$/
+
 export function readTable(rows, { allowMissingAsin = false } = {}) {
   const grid = Array.isArray(rows) ? rows : []
   const header = (grid[0] || []).map((cell) => fold(cell).toLowerCase())
@@ -520,7 +536,223 @@ export function formatId(n) {
  * an existing 货号 is literally `{ specs }`. That asymmetry is the whole
  * guarantee: "上新时先藏起来" must never become "跑一次批量就把在卖的老货藏了".
  */
-export function planProducts(dbProducts, bySku, { order = DEFAULT_SPEC_ORDER, hideNew = false } = {}) {
+/* ── 读取：三种表格形态 ────────────────────────────────────────────────
+ *
+ * 1. 4 列平铺（老表）：货号 | asin | 颜色 | 尺寸
+ * 2. 6 列平铺（DataWorks 导出）：再加 asin图片 | asin标题
+ * 3. 6 列透视/阶梯（Excel 透视表导出）：每个字段单独占一行，向下继承
+ *
+ * 透视表的形状长这样（Sheet1）：
+ *
+ *     货号 | asin | 颜色 | 尺寸 | asin图片 | asin标题      ← 表头
+ *     C8P408                                             ← A 列，只写一次
+ *            B0H2YBM1ZN                                 ← B 列，一个 ASIN 一段
+ *                    Burgundy                           ← C 列
+ *                             S                         ← D 列
+ *                                     https://…          ← E 列
+ *                                             标题…       ← F 列
+ *
+ * 所以"一行一条记录"的行式解析对它一定失败（每行只有 1 个单元格有值）。
+ * 这里先把表头找出来，再按"数据行里绝大多数只有 1 个非空单元格"判定阶梯形态。
+ */
+
+/** 透视表汇总残留：整行都是这个占位符，不是数据。 */
+const PIVOT_BLANK = '(空白)'
+
+/** 值是不是"空"：空串 / 空白符 / 透视表占位符 */
+function isBlankCell(value) {
+  const text = fold(value)
+  return text === '' || text === PIVOT_BLANK
+}
+
+/**
+ * 表头在第几行？透视表导出常带 1–3 行空行或标题行。
+ * 找不到就当第 0 行（老行为），让调用方继续按列序强读。
+ */
+export function findHeaderRow(grid, hints = HEADER_HINTS) {
+  const rows = Array.isArray(grid) ? grid : []
+  const limit = Math.min(rows.length, 10)
+  for (let i = 0; i < limit; i += 1) {
+    const cells = (rows[i] || []).map((cell) => fold(cell).toLowerCase())
+    const hits = cells.filter((cell) => hints.includes(cell)).length
+    if (hits >= 2) return i
+  }
+  return 0
+}
+
+/**
+ * 判定形态：'tabular' | 'staircase'
+ *
+ * 只看表头下面 40 行、前 6 列：一行里有 2 个以上非空单元格 → 平铺；
+ * 几乎每行只有 1 个 → 阶梯（透视表）。
+ */
+export function detectLayout(grid, headerRow = findHeaderRow(grid)) {
+  const rows = Array.isArray(grid) ? grid : []
+  let single = 0
+  let multi = 0
+  for (let i = headerRow + 1; i < rows.length && single + multi < 40; i += 1) {
+    const filled = (rows[i] || []).slice(0, 6).filter((cell) => !isBlankCell(cell)).length
+    if (filled === 0) continue
+    if (filled === 1) single += 1
+    else multi += 1
+  }
+  if (!single && !multi) return 'tabular'
+  return single > multi ? 'staircase' : 'tabular'
+}
+
+/**
+ * 阶梯（透视）形态 → 记录。
+ *
+ * 继承规则：A 列更新"当前货号"；B 列开一条新记录；C/D/E/F 绑到当前记录。
+ * 同一行同时出现多个字段也照常绑定（有些透视表把 图片+标题 放在尺寸同一行）。
+ */
+export function readStaircase(grid, { headerRow = findHeaderRow(grid) } = {}) {
+  const rows = Array.isArray(grid) ? grid : []
+  const records = []
+  const rejected = []
+  let blankRows = 0
+  let sku = ''
+  let current = null
+
+  const flush = () => {
+    if (!current) return
+    const missing = []
+    if (!current.sku) missing.push('货号')
+    if (!current.colour) missing.push('颜色')
+    if (!current.size) missing.push('尺寸')
+    if (missing.length) {
+      rejected.push({
+        row: current.row,
+        reason: `空字段：${missing.join('、')}`,
+        cells: [current.sku, current.asin],
+      })
+    } else {
+      records.push(current)
+    }
+    current = null
+  }
+
+  for (let i = headerRow + 1; i < rows.length; i += 1) {
+    const row = rows[i] || []
+    const cells = row.slice(0, 6).map((cell) => fold(cell))
+    const filled = cells
+      .map((cell, index) => ({ index, cell }))
+      .filter((entry) => !isBlankCell(entry.cell))
+
+    if (!filled.length) {
+      blankRows += 1
+      continue
+    }
+
+    for (const { index, cell } of filled) {
+      if (index === 0) {
+        flush()
+        sku = cell
+        continue
+      }
+      if (index === 1) {
+        flush()
+        const asin = cell.toUpperCase()
+        const valid = ASIN_SHAPE.test(asin)
+        current = {
+          row: i + 1,
+          sku,
+          asin: valid ? asin : '',
+          asinRaw: cell,
+          asinValid: valid,
+          colour: '',
+          size: '',
+          image: '',
+          title: '',
+        }
+        continue
+      }
+      if (!current) continue
+      if (index === 2) current.colour = cell
+      else if (index === 3) current.size = cell
+      else if (index === 4 && /^https?:\/\//i.test(cell)) current.image = cell
+      else if (index === 5) current.title = cell
+    }
+  }
+
+  flush()
+
+  return { records, rejected, blankRows }
+}
+
+/**
+ * 统一入口：自动判别形态，返回与 `readTable` 同形状的结果（多出 layout/headerRow）。
+ *
+ * 记录形状在行式解析之上多了 `image` / `title` 两个字段 —— 老表没有这两列时
+ * 就是空串，导入时按"没有图片/标题"处理。
+ */
+export function readSheet(grid, { allowMissingAsin = true, layout } = {}) {
+  const rows = Array.isArray(grid) ? grid : []
+  const headerRow = findHeaderRow(rows)
+  const header = (rows[headerRow] || []).map((cell) => fold(cell).toLowerCase())
+  const headerLooksRight = header.some((cell) => HEADER_HINTS.includes(cell))
+  const decided = layout || detectLayout(rows, headerRow)
+
+  if (decided === 'staircase') {
+    const parsed = readStaircase(rows, { headerRow })
+    return { layout: 'staircase', headerRow, header, headerLooksRight, ...parsed }
+  }
+
+  const records = []
+  const rejected = []
+  let blankRows = 0
+
+  for (let i = headerRow + 1; i < rows.length; i += 1) {
+    const row = rows[i] || []
+    const cells = [row[0], row[1], row[2], row[3]].map((cell) => fold(cell))
+    const image = /^https?:\/\//i.test(fold(row[4])) ? fold(row[4]) : ''
+    const title = fold(row[5])
+
+    if (cells.every((cell) => isBlankCell(cell)) && !image && !title) {
+      blankRows += 1
+      continue
+    }
+
+    const [sku, rawAsin, colour, rawSize] = cells
+    const size = rawSize
+    const missing = []
+    if (!sku || sku === PIVOT_BLANK) missing.push('货号')
+    if (!colour || colour === PIVOT_BLANK) missing.push('颜色')
+    if (!size || size === PIVOT_BLANK) missing.push('尺寸')
+
+    if (missing.length) {
+      rejected.push({ row: i + 1, reason: `空字段：${missing.join('、')}`, cells })
+      continue
+    }
+
+    const asin = rawAsin && rawAsin !== PIVOT_BLANK ? rawAsin.toUpperCase() : ''
+    const asinValid = !asin || ASIN_SHAPE.test(asin)
+    if (!asin && !allowMissingAsin) {
+      rejected.push({ row: i + 1, reason: '缺少 ASIN', cells })
+      continue
+    }
+
+    records.push({
+      row: i + 1,
+      sku,
+      asin: asinValid ? asin : '',
+      asinRaw: rawAsin,
+      asinValid,
+      colour,
+      size,
+      image,
+      title,
+    })
+  }
+
+  return { layout: 'tabular', headerRow, header, headerLooksRight, records, rejected, blankRows }
+}
+
+export function planProducts(
+  dbProducts,
+  bySku,
+  { order = DEFAULT_SPEC_ORDER, hideNew = false, meta = {} } = {},
+) {
   const list = Array.isArray(dbProducts) ? dbProducts : []
   const bySkuIndex = new Map()
   let maxId = 0
@@ -549,14 +781,18 @@ export function planProducts(dbProducts, bySku, { order = DEFAULT_SPEC_ORDER, hi
       continue
     }
 
+    /* 表格里带了标题/图片就用它们上新：名字已经洗过（见 utils/importTitle.js），
+     * 图片按颜色存成 `variant_images.Colour`，和编辑器里的形状完全一致。 */
+    const info = meta[sku] || {}
+    const images = info.images && Object.keys(info.images).length ? { ...info.images } : {}
     create.push({
       id: formatId(nextId++),
       sku,
-      name: sku,
+      name: info.name || sku,
       category: 'Uncategorised',
-      image: './placeholders/placeholder.svg',
+      image: info.image || './placeholders/placeholder.svg',
       specs: incoming,
-      variant_images: {},
+      variantImages: Object.keys(images).length ? { Colour: images } : {},
       hidden: Boolean(hideNew),
       tag: '',
       sort_order: maxSort + create.length + 1,

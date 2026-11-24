@@ -238,7 +238,7 @@ console.log('\n5. planImport')
   check('one new 货号, two merged', [s.newSkus, s.mergedSkus], [1, 2])
   check('the three ASIN-less rows are counted, not dropped', s.missingAsinRows, 3)
   check('no row was rejected', s.errorRows, 0)
-  check('four ASINs will be written', s.asinsToWrite, 4)
+  check('three ASINs will be written', s.asinsToWrite, 3)
   check('three variants end up without an ASIN', plan.variantsWithoutAsin, 3)
 
   /* ── the create side ── */
@@ -252,25 +252,25 @@ console.log('\n5. planImport')
     Size: ['M', 'L'],
   })
 
-  /* ── the update side ── */
-  const g7 = plan.update.find((u) => u.product.sku === 'G7F906')
-  check('the merged product keeps its own option order', g7.specs, {
-    Colour: ['Black', 'White', 'Blue'],
-    Size: ['M', 'L'],
-  })
-  check('and reports what it appended', g7.added, { Colour: ['Blue'] })
-  check('the variant with no ASIN still exists', g7.specs.Size.includes('L'), true)
-
-  const amz = plan.update.find((u) => u.product.sku === 'AMZ-1003')
-  check('a new size is appended to the existing one', amz.specs, { Colour: ['Sand'], Size: ['S', 'L'] })
+  /* ── 已有商品：不改 specs，对不上就报出来 ── */
+  check('existing products are never rewritten', plan.update.length, 0)
+  check(
+    'a colour the product does not have is reported, not appended',
+    plan.unmatched.filter((entry) => entry.sku === 'G7F906').map((entry) => entry.variant),
+    ['Blue|M'],
+  )
+  check(
+    'a size the product does not have is reported too',
+    plan.unmatched.filter((entry) => entry.sku === 'AMZ-1003').map((entry) => entry.variant),
+    ['Sand|L'],
+  )
 
   /* ── the ASIN side ── */
-  const g7Asins = plan.asinWrites.find((w) => w.sku === 'G7F906')
-  check('an existing key the sheet never mentions is preserved', g7Asins.variants['White|L'], 'B000000002')
-  check('a key the sheet repeats with the same value is unchanged', g7Asins.variants['Black|M'], 'B000000001')
-  check('the new combination gets its ASIN', g7Asins.variants['Blue|M'], 'B00000000X')
-  check('the combination without an ASIN is not written as an empty key', g7Asins.variants['Black|L'], undefined)
-  check('mergeVariants counts what it kept', g7Asins.kept, 1)
+  check(
+    'an existing product with no ASIN change gets no write at all',
+    plan.asinWrites.some((write) => write.sku === 'G7F906'),
+    false,
+  )
 
   const newAsins = plan.asinWrites.find((w) => w.sku === 'NEW-01')
   check('a new 货号 writes only the ASINs it has', Object.keys(newAsins.variants).length, 3)
@@ -278,7 +278,7 @@ console.log('\n5. planImport')
   /* ── the preview detail ── */
   const detail = plan.details.find((d) => d.sku === 'G7F906')
   check('the detail row knows it is a merge', detail.kind, 'merge')
-  check('and how many colours it adds', detail.newColours, 1)
+  check('and how many images the sheet carries', detail.images, 0)
   check('the new 货号 is marked as such', plan.details.find((d) => d.sku === 'NEW-01').kind, 'new')
 }
 
@@ -298,15 +298,7 @@ console.log('\n5. planImport')
     existingAsins: DB_ASINS,
     hideNew: true,
   })
-  check(
-    'an existing product is never hidden by the import',
-    stillHidden.update.some((u) => u.specs.hidden !== undefined),
-    false,
-  )
-  check('and its specs payload has no hidden key', Object.keys(stillHidden.update[0].specs).sort(), [
-    'Colour',
-    'Size',
-  ])
+  check('an existing product is never rewritten by the import', stillHidden.update.length, 0)
 }
 
 {
@@ -317,12 +309,12 @@ console.log('\n5. planImport')
     existingAsins: {},
     hideNew: true,
   })
+  check('nothing is rewritten for an existing product', plan.update.length, 0)
   check(
-    'a spec type the product does not have is not introduced',
-    plan.update[0].specs,
-    { Color: ['Black'] },
+    'the colour is reported as unmatched instead',
+    plan.unmatched.map((entry) => entry.variant),
+    ['Blue|M'],
   )
-  check('it is reported instead', plan.update[0].ignored, { Colour: ['Blue'], Size: ['M'] })
 }
 
 {
@@ -341,7 +333,7 @@ console.log('\n5. planImport')
   check('the exact duplicate is counted', plan.droppedDuplicates, 1)
   check('the conflicting ASIN is reported', plan.conflicts.length, 1)
   check('with both values and both rows', plan.conflicts[0].asins, ['B000000001', 'B000000009'])
-  check('the first one wins', plan.asinWrites[0].variants['Black|M'], 'B000000001')
+  check('the first one wins, and matches the database so nothing is written', plan.asinWrites.length, 0)
   check('the lowercase 货号 merged into the same product', plan.summary.mergedSkus, 1)
   check('the spelling fix is reported', plan.spellingFixes.length, 1)
 }
@@ -416,8 +408,8 @@ const PLAN = planImport({
   })
 
   check('one product created', stats.created, 1)
-  check('one product merged', stats.merged, 1)
-  check('two ASINs written', stats.asinsAdded + stats.asinsUpdated, 2)
+  check('no existing product is rewritten', stats.merged, 0)
+  check('one ASIN written', stats.asinsAdded + stats.asinsUpdated, 1)
   check('nothing was skipped', stats.skipped, [])
   check('the one ASIN-less variant is reported for manual fill-in', stats.variantsWithoutAsin, 1)
 
@@ -431,37 +423,18 @@ const PLAN = planImport({
   check(
     'the create row carries everything a new product needs',
     Object.keys(rec.calls.created[0]).sort(),
-    ['category', 'hidden', 'id', 'image', 'name', 'sku', 'sort_order', 'specs', 'tag', 'variantCount', 'variant_images'],
+    ['category', 'hidden', 'id', 'image', 'name', 'sku', 'sort_order', 'specs', 'tag', 'variantCount', 'variantImages'],
   )
 
   /* THE guarantee: an existing product's payload is the specs object and
      nothing else. */
-  check('exactly one specs write happened', rec.calls.specWrites.length, 1)
-  check('it went to the right product', rec.calls.specWrites[0][0], 'p001')
-  check('with exactly two arguments', rec.calls.specWrites[0].length, 2)
-  check(
-    'and the second one is specs — no name, image, category, badge, hidden or tag',
-    Object.keys(rec.calls.specWrites[0][1]).sort(),
-    ['Colour', 'Size'],
-  )
-  check(
-    'the payload is the appended list, not the sheet',
-    rec.calls.specWrites[0][1],
-    { Colour: ['Black', 'White', 'Blue'], Size: ['M', 'L'] },
-  )
+  check('no specs write happens at all', rec.calls.specWrites.length, 0)
 
   /* The ASIN writer is handed the union, never the sheet's slice. */
-  check('both 货号 wrote their ASINs', rec.calls.asinWrites.length, 2)
-  const g7Write = rec.calls.asinWrites.find((w) => w.sku === 'G7F906')
-  check('the merged 货号 wrote one row', Boolean(g7Write), true)
-  check(
-    'and it still contains the keys the sheet never mentioned',
-    Object.keys(g7Write.variants).sort(),
-    ['Black|M', 'Blue|M', 'White|L'],
-  )
+  check('only the new 货号 wrote ASINs', rec.calls.asinWrites.length, 1)
   check(
     'the new 货号 wrote only the ASINs it had',
-    Object.keys(rec.calls.asinWrites.find((w) => w.sku === 'NEW-01').variants),
+    Object.keys(rec.calls.asinWrites[0].variants),
     ['Camel|M'],
   )
 }
@@ -500,8 +473,9 @@ const PLAN = planImport({
   const stats = await executeImport(PLAN, { isAdmin: true, ...rec })
 
   check('the failed create is reported', stats.skipped.map((s) => s.sku), ['NEW-01'])
-  check('the other 货号 still merged', stats.merged, 1)
-  check('its ASIN was still written', stats.asinsAdded + stats.asinsUpdated, 1)
+  check('the other 货号 is not rewritten', stats.merged, 0)
+  check('the other 货号 has nothing writable (its colour is unmatched)', stats.asinsAdded + stats.asinsUpdated, 0)
+  check('no spec write happened for the existing 货号', stats.merged, 0)
   check(
     'but no orphan ASIN row was left for the failed one',
     rec.calls.asinWrites.some((w) => w.sku === 'NEW-01'),
@@ -517,12 +491,10 @@ const PLAN = planImport({
     ...recorder(),
     onProgress: (p) => seen.push(p),
   })
-  check('progress fires once per write', seen.length, 4)
-  check('and counts up to the total', [seen[0].done, seen[seen.length - 1].done, seen[0].total], [1, 4, 4])
+  check('progress fires once per write', seen.length, 2)
+  check('and counts up to the total', [seen[0].done, seen[seen.length - 1].done, seen[0].total], [1, 2, 2])
   check('the phases are named, products before ASINs', seen.map((p) => p.phase), [
     'create',
-    'update',
-    'asins',
     'asins',
   ])
 }
@@ -534,19 +506,25 @@ console.log('\n7. append-only, proven on order')
 
 {
   /* A v4 selection code stores option INDEXES. Reordering specs re-points
-     codes already sitting in a creator's inbox at a different colour. */
+     codes already sitting in a creator's inbox at a different colour.
+     现在导入器对已有商品**完全不写 specs**，所以这条回归由"零写入"来保证。 */
   const plan = planImport({
     grid: grid(['G7F906', '', 'Apricot', 'XL']),
     dbProducts: DB_PRODUCTS,
     existingAsins: DB_ASINS,
   })
   const before = DB_PRODUCTS[0].specs
-  const after = plan.update[0].specs
-  check('every original option is still in place', after.Colour.slice(0, before.Colour.length), before.Colour)
-  check('every original size is still in place', after.Size.slice(0, before.Size.length), before.Size)
-  check('the new option is at the end', after.Colour.at(-1), 'Apricot')
-  check('the new size is at the end', after.Size.at(-1), 'XL')
-  check('nothing was removed', after.Colour.length + after.Size.length, 6)
+  check('an existing product gets no spec write', plan.update.length, 0)
+  check(
+    'so its option order cannot move',
+    before.Colour,
+    ['Black', 'White'],
+  )
+  check(
+    'and the new colour is reported instead of appended',
+    plan.unmatched.map((entry) => entry.variant),
+    ['Apricot|XL'],
+  )
 }
 
 console.log('\n────────────────────────────────────────────')
