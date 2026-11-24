@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useDealRows } from '../../hooks/useDealSlots.js'
 import { useProducts } from '../../hooks/useProducts.js'
+import { useBrandCatalogue } from '../../hooks/useBrandCatalogue.js'
+import { useParams } from 'react-router-dom'
+import { brandName } from '../../store/brandStore.js'
 import {
   deleteDealSlot,
   deleteEndedDealSlots,
@@ -26,7 +29,12 @@ import { loadDealSlots } from '../../store/dealStore.js'
  */
 export default function PeriodsPage() {
   const rows = useDealRows()
-  const products = useProducts()
+  /* 品牌专属档期：品牌来自 URL（/admin/brands/:brandId/deals）。
+   * 有 brandId = 只显示该品牌货号的档期；没有 = 全品牌总览。 */
+  const { brandId = '' } = useParams()
+  const brandScope = useBrandCatalogue(brandId)
+  const allProducts = useProducts()
+  const products = brandId ? brandScope.products : allProducts
   const { showToast } = useToast()
 
   /* 从商品编辑器跳过来时带 ?sku=P9B013：直接把搜索框填好。 */
@@ -97,16 +105,30 @@ export default function PeriodsPage() {
     return 'ended'
   }
 
+  /* 档期表按 sku 存、没有 brand_id —— 先从品牌目录取 sku 集合再过滤。 */
+  const brandSkus = useMemo(() => {
+    if (!brandId) return null
+    return new Set(
+      brandScope.products.map((product) => String(product?.sku ?? '').trim()).filter(Boolean),
+    )
+  }, [brandId, brandScope.products])
+
+  const scopedRows = useMemo(() => {
+    if (!brandSkus) return rows
+    return rows.filter((row) => brandSkus.has(String(row.sku ?? '').trim()))
+  }, [rows, brandSkus])
+
   const counts = useMemo(() => {
-    const next = { all: rows.length, live: 0, upcoming: 0, ended: 0 }
-    for (const row of rows) next[statusOf(row)] += 1
+    const next = { all: scopedRows.length, live: 0, upcoming: 0, ended: 0 }
+    for (const row of scopedRows) next[statusOf(row)] += 1
     return next
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rows, now])
+  }, [scopedRows, now])
+
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    return rows
+    return scopedRows
       .filter((row) => (scope === 'all' ? true : statusOf(row) === scope))
       .filter((row) => {
         if (!needle) return true
@@ -118,7 +140,7 @@ export default function PeriodsPage() {
       .slice()
       .sort((a, b) => String(b.sale_start).localeCompare(String(a.sale_start)))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rows, query, scope, nameBySku, now])
+  }, [scopedRows, query, scope, nameBySku, now])
 
   const patch = async (row, changes) => {
     setBusyId(row.id)
@@ -186,6 +208,11 @@ export default function PeriodsPage() {
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-charcoal">秒杀档期</h1>
+          {brandId && (
+            <p className="mt-1 text-[12px] font-medium text-charcoal">
+              当前品牌：{brandName(brandId)} · 只显示该品牌的档期
+            </p>
+          )}
           <p className="mt-1.5 max-w-3xl text-[13px] leading-relaxed text-charcoal-light">
             一个货号可以有多条时间窗。前台只显示此刻生效的那一档：进行中 → 下一次 → 全部结束就是普通商品。
           </p>
