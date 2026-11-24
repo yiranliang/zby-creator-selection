@@ -1230,6 +1230,76 @@ const visible = useMemo(() => {
       </nav>
 
       {/* Bottom padding keeps the sticky bar off the last row */}
+      {/* 手机端：Filter & sort 入口 + 视图切换（PC 有常驻左栏，不显示） */}
+      <div className="mx-auto flex w-full max-w-[88rem] items-center justify-between gap-3 px-5 pt-4 lg:hidden sm:px-8">
+        <button
+          type="button"
+          onClick={() => setFiltersOpen(true)}
+          className="flex items-center gap-2 rounded-full border border-charcoal/20 px-4 py-2 text-[12px] font-medium text-charcoal"
+        >
+          <span aria-hidden="true" className="text-[13px] leading-none">⛭</span>
+          Filter &amp; sort
+        </button>
+        <div className="flex items-center gap-2">
+          <span className="text-[11.5px] text-charcoal/45">{visible.length} items</span>
+          <div className="flex overflow-hidden rounded-md border border-charcoal/20">
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              aria-pressed={viewMode === 'grid'}
+              aria-label="Two columns"
+              className={`px-2 py-1.5 text-[12px] ${viewMode === 'grid' ? 'bg-charcoal text-white' : 'text-charcoal/60'}`}
+            >
+              ▦
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              aria-pressed={viewMode === 'list'}
+              aria-label="One column"
+              className={`px-2 py-1.5 text-[12px] ${viewMode === 'list' ? 'bg-charcoal text-white' : 'text-charcoal/60'}`}
+            >
+              ▥
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* 手机筛选抽屉 */}
+      {filtersOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <button
+            type="button"
+            aria-label="Close filters"
+            onClick={() => setFiltersOpen(false)}
+            className="absolute inset-0 bg-charcoal/30"
+          />
+          <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-2xl bg-white px-5 pb-8 pt-4 shadow-2xl">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-charcoal">
+                Filter &amp; sort
+              </span>
+              <button
+                type="button"
+                onClick={() => setFiltersOpen(false)}
+                aria-label="Close"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-charcoal/60"
+              >
+                ✕
+              </button>
+            </div>
+            {sidebarFilters}
+            <button
+              type="button"
+              onClick={() => setFiltersOpen(false)}
+              className="mt-5 w-full rounded-full bg-charcoal py-2.5 text-[13px] font-medium text-white"
+            >
+              Show {visible.length} items
+            </button>
+          </div>
+        </div>
+      )}
+
       <main className="pb-32 pt-2 sm:pb-36 sm:pt-3">
         <div className="mx-auto flex w-full max-w-[88rem] gap-8 px-5 sm:px-8">
           {/* 左侧分类栏：只有 PC 显示；手机上分类在抽屉里 */}
