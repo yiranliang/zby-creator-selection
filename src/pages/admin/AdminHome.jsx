@@ -21,34 +21,54 @@ export default function AdminHome() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Link
           to="/admin/lookup"
-          className="group rounded-3xl bg-white p-7 ring-1 ring-charcoal/[0.07] transition hover:-translate-y-0.5 hover:ring-charcoal/25"
+          className="group relative flex min-h-[200px] flex-col justify-between overflow-hidden rounded-3xl bg-white p-6 ring-1 ring-charcoal/[0.07] transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-charcoal/5 hover:ring-charcoal/20"
         >
-          <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-charcoal-light/70">
-            01
-          </div>
-          <div className="mt-2 text-[19px] font-semibold text-charcoal">查询选品码</div>
-          <p className="mt-2 text-[12px] leading-relaxed text-charcoal-light">
-            粘贴红人发来的码，解出商品、颜色尺码与 ASIN。任何品牌都能查，不需要先选品牌。
-          </p>
-          <span className="mt-5 inline-flex items-center gap-1 text-[12px] font-medium text-accent">
-            去查询 →
+          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-charcoal-light/60">
+            01 · Lookup
           </span>
+          <div className="mt-6">
+            <div className="text-[24px] font-semibold leading-tight tracking-tight text-charcoal">
+              查询选品码
+            </div>
+            <p className="mt-2 text-[12px] leading-relaxed text-charcoal-light">
+              粘贴红人发来的码，解出商品、颜色尺码与 ASIN。任何品牌都能查，不需要先选品牌。
+            </p>
+          </div>
+          <div className="mt-6 flex items-center justify-between">
+            <span className="text-[11px] text-charcoal-light/75">红人发来码时用这个</span>
+            <span
+              aria-hidden="true"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-cream-dark text-[13px] text-charcoal/70 transition group-hover:translate-x-0.5 group-hover:bg-charcoal group-hover:text-white"
+            >
+              →
+            </span>
+          </div>
         </Link>
 
         <Link
           to="/admin/brands"
-          className="group rounded-3xl bg-white p-7 ring-1 ring-charcoal/[0.07] transition hover:-translate-y-0.5 hover:ring-charcoal/25"
+          className="group relative flex min-h-[200px] flex-col justify-between overflow-hidden rounded-3xl bg-white p-6 ring-1 ring-charcoal/[0.07] transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-charcoal/5 hover:ring-charcoal/20"
         >
-          <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-charcoal-light/70">
-            02
-          </div>
-          <div className="mt-2 text-[19px] font-semibold text-charcoal">品牌大厅</div>
-          <p className="mt-2 text-[12px] leading-relaxed text-charcoal-light">
-            选择品牌后进入它的商品库与秒杀档期。新增、导入都会自动锁定在该品牌。
-          </p>
-          <span className="mt-5 inline-flex items-center gap-1 text-[12px] font-medium text-accent">
-            选择品牌 →
+          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-charcoal-light/60">
+            02 · Brands
           </span>
+          <div className="mt-6">
+            <div className="text-[24px] font-semibold leading-tight tracking-tight text-charcoal">
+              品牌大厅
+            </div>
+            <p className="mt-2 text-[12px] leading-relaxed text-charcoal-light">
+              选择品牌后进入它的商品库与秒杀档期。新增、导入都会自动锁定在该品牌。
+            </p>
+          </div>
+          <div className="mt-6 flex items-center justify-between">
+            <span className="text-[11px] text-charcoal-light/75">上新 / 排期从这里进</span>
+            <span
+              aria-hidden="true"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-cream-dark text-[13px] text-charcoal/70 transition group-hover:translate-x-0.5 group-hover:bg-charcoal group-hover:text-white"
+            >
+              →
+            </span>
+          </div>
         </Link>
       </div>
     </div>

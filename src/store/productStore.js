@@ -2005,3 +2005,31 @@ export async function reorderBrandProducts(ids) {
   notify()
   return list.length
 }
+
+
+/**
+ * 品牌大厅用的小统计：每个品牌的商品数 + 最近一次更新时间。
+ *
+ * 只查两列（brand_id / updated_at），1200 行的开销约 30KB；比拉整本目录便宜
+ * 两个数量级，也不会碰到 variant_images 这种大列。
+ *
+ * @returns {Promise<Record<string, { count: number, updatedAt: number }>>}
+ */
+export async function loadBrandStats() {
+  if (!isConfigured) return {}
+  const { data, error } = await requireClient()
+    .from('products')
+    .select('brand_id, updated_at')
+  if (error) return {}
+
+  const stats = {}
+  for (const row of data || []) {
+    const id = String(row.brand_id || '').trim()
+    if (!id) continue
+    const at = Date.parse(row.updated_at) || 0
+    const entry = stats[id] || (stats[id] = { count: 0, updatedAt: 0 })
+    entry.count += 1
+    if (at > entry.updatedAt) entry.updatedAt = at
+  }
+  return stats
+}

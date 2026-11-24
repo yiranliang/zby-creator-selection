@@ -17,10 +17,11 @@ import { Search, Bag, Calendar, LogOut } from '../../components/icons.jsx'
  * instance so any child can call showToast via context-free props.
  */
 /* 后台的中文标签在这里查表（`src/i18n/admin.js`）。前台一个 `t()` 都不引。 */
+/* 登录后只有两个入口：查码 / 品牌大厅。
+ * 商品库、档期都在品牌大厅里面，不在这里当一级 Tab。 */
 const TABS = [
-  { to: '/admin', label: 'Lookup', icon: Search, end: true },
-  { to: '/admin/products', label: 'Products', icon: Bag },
-  { to: '/admin/periods', label: '秒杀档期', icon: Calendar },
+  { to: '/admin/lookup', label: '查询选品码', icon: Search },
+  { to: '/admin/brands', label: '品牌大厅', icon: Bag },
 ]
 
 export default function AdminLayout() {
