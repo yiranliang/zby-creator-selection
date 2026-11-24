@@ -135,33 +135,6 @@ const brandItemLimit = useMemo(() => {
   return limits.reduce((sum, value) => sum + value, 0)
 }, [brandIds, brandList])
 
-const unitsInBrandScope = useMemo(() => {
-  if (!brandItemLimit) return 0
-  const scope = new Set(brandIds)
-  return cartItems.reduce(
-    (sum, item) => sum + (scope.has(item.product.brandId) ? item.qty : 0),
-    0,
-  )
-}, [brandItemLimit, brandIds, cartItems])
-
-/* 加件数之前先问一句：会超就返回 true，调用方只弹提示、不写状态。 */
-const wouldExceedBrandLimit = useCallback(
-  (product, qty = 1) => {
-    if (!brandItemLimit) return false
-    if (brandIds.length && !brandIds.includes(product.brandId)) return false
-    return unitsInBrandScope + qty > brandItemLimit
-  },
-  [brandItemLimit, brandIds, unitsInBrandScope],
-)
-
-const brandLimitMessage = () => {
-  if (!brandItemLimit) return ''
-  const scopeName =
-    brandIds.length === 1
-      ? brandList.find((brand) => brand.id === brandIds[0])?.name || 'this brand'
-      : 'these brands'
-  return `Limit reached: ${brandItemLimit} items for ${scopeName}.`
-}
 
 const {
   index: products,
@@ -696,6 +669,34 @@ const visibleProducts = pageRows
         })),
     [lines, byId],
   )
+
+const unitsInBrandScope = useMemo(() => {
+  if (!brandItemLimit) return 0
+  const scope = new Set(brandIds)
+  return cartItems.reduce(
+    (sum, item) => sum + (scope.has(item.product.brandId) ? item.qty : 0),
+    0,
+  )
+}, [brandItemLimit, brandIds, cartItems])
+
+/* 加件数之前先问一句：会超就返回 true，调用方只弹提示、不写状态。 */
+const wouldExceedBrandLimit = useCallback(
+  (product, qty = 1) => {
+    if (!brandItemLimit) return false
+    if (brandIds.length && !brandIds.includes(product.brandId)) return false
+    return unitsInBrandScope + qty > brandItemLimit
+  },
+  [brandItemLimit, brandIds, unitsInBrandScope],
+)
+
+const brandLimitMessage = () => {
+  if (!brandItemLimit) return ''
+  const scopeName =
+    brandIds.length === 1
+      ? brandList.find((brand) => brand.id === brandIds[0])?.name || 'this brand'
+      : 'these brands'
+  return `Limit reached: ${brandItemLimit} items for ${scopeName}.`
+}
 
   /**
    * Counts come from the visible cart, not from the raw line list. A style
