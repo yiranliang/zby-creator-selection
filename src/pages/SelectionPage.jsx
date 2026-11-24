@@ -982,8 +982,40 @@ const visible = useMemo(() => {
         />
       </Header>
 
+      {/* 面包屑：Home > Collection > 当前视图（参考站的做法，只有层级不抢戏） */}
+      <nav
+        aria-label="Breadcrumb"
+        className="mx-auto w-full max-w-[88rem] px-5 pt-4 text-[11.5px] text-charcoal/55 sm:px-8"
+      >
+        <ol className="flex items-center gap-2">
+          <li>
+            <button
+              type="button"
+              onClick={() => handleViewChange('All')}
+              className="transition hover:text-charcoal"
+            >
+              Home
+            </button>
+          </li>
+          <li aria-hidden="true" className="text-charcoal/30">›</li>
+          <li>
+            <button
+              type="button"
+              onClick={() => handleViewChange('All')}
+              className="transition hover:text-charcoal"
+            >
+              Collection
+            </button>
+          </li>
+          <li aria-hidden="true" className="text-charcoal/30">›</li>
+          <li className="font-medium uppercase tracking-[0.04em] text-charcoal">
+            {activeCategory === 'All' ? 'Sale' : activeCategory}
+          </li>
+        </ol>
+      </nav>
+
       {/* Bottom padding keeps the sticky bar off the last row */}
-      <main className="pb-32 pt-5 sm:pb-36 sm:pt-7">
+      <main className="pb-32 pt-2 sm:pb-36 sm:pt-3">
         <div className="mx-auto flex w-full max-w-[88rem] gap-8 px-5 sm:px-8">
           {/* 左侧分类栏：只有 PC 显示；手机上分类在抽屉里 */}
           <aside className="hidden w-44 shrink-0 lg:block">
