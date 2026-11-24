@@ -42,7 +42,7 @@ import {createProduct,
   getCampaignColumnStatus,
   getPriorityColumnStatus,
   UNCATEGORISED, setProductsHoliday, setProductsExtraCategory, setProductCategoryPin,
-  setProductsBrand, getBrandColumnStatus } from '../../store/productStore.js'
+  getBrandColumnStatus } from '../../store/productStore.js'
 import { deleteDealSlotsBySku } from '../../store/dealStore.js'
 import {useCategories, useCategoryGroups, useCategoryGroupList } from '../../hooks/useCategories.js'
 import {addCategory, renameCategory, removeCategory, moveCategory, setCategoryGroup, addCategoryGroup, removeCategoryGroup, moveCategoryGroup, saveMenuLayout, renameCategoryGroup } from '../../utils/categoryStore.js'
@@ -188,7 +188,6 @@ export default function ProductsPage() {
   /* 批量秒杀 / 批量分类。三个弹窗互斥打开（同一个按钮条，一次只想改一件事）。 */
   const [batchDealOpen, setBatchDealOpen] = useState(false)
   const [batchCategoryOpen, setBatchCategoryOpen] = useState(false)
-  const [batchBrandOpen, setBatchBrandOpen] = useState(false)
   const [bulkHolidayBusy, setBulkHolidayBusy] = useState(false)
 
   /* ── 轻列表 ──
@@ -895,19 +894,6 @@ export default function ProductsPage() {
    * 有 FK 指向它，顺序反了就是一次 constraint violation。新名字走 `addCategory`，
    * 已有名字则解析回数据库里的规范拼写（大小写不同也认）。
    */
-  /* 批量改品牌：把归错品牌的商品一次改对。只写 `brand_id` 一列。 */
-  const handleBatchBrand = async (brandId) => {
-    if (!selectedCount || !brandId) return
-    try {
-      const count = await setProductsBrand(selectedProducts.map((p) => p.id), brandId)
-      setBatchBrandOpen(false)
-      clearSelection()
-      showToast?.(`${count} 件商品已改为「${brandName(brandId)}」`, 'success')
-    } catch (err) {
-      showToast?.(err.message, 'error')
-    }
-  }
-
   const handleBatchCategory = async ({ category, mode }) => {
     const { name, isNew } = resolveCategoryName(category, batchCategoryOptions)
     if (!name) {
@@ -2334,14 +2320,6 @@ export default function ProductsPage() {
       />
 
       {/* Batch category — one column, after the category row exists. */}
-      <BatchBrandDialog
-        open={batchBrandOpen}
-        brands={brands}
-        count={selectedCount}
-        onClose={() => setBatchBrandOpen(false)}
-        onApply={handleBatchBrand}
-      />
-
       <BatchCategoryDialog
         open={batchCategoryOpen}
         products={selectedProducts}
@@ -4030,82 +4008,3 @@ function BatchCategoryDialog({ open, products, categories, onClose, onApply }) {
   )
 }
 
-/* ───────────────── batch brand ───────────────── */
-
-/**
- * 批量改品牌。
- *
- * 用途很具体：库里混着测试品牌、也有归错的商品，运营要能"筛出来 → 全选 →
- * 改对"。只写 `brand_id` 一列（见 store 的 setProductsBrand），分类、图片、
- * ASIN、秒杀全都不动。
- */
-function BatchBrandDialog({ open, brands, count, onClose, onApply }) {
-  const [choice, setChoice] = useState('')
-  const [busy, setBusy] = useState(false)
-
-  useEffect(() => {
-    if (!open) return
-    setChoice('')
-    setBusy(false)
-  }, [open])
-
-  const options = brands.map((brand) => ({ value: brand.id, label: brand.name }))
-
-  return (
-    <Modal open={open} onClose={busy ? () => {} : onClose} title="批量改品牌" maxWidth="max-w-sm">
-      <div className="px-5 pb-5 pt-2">
-        <p className="text-[12px] leading-relaxed text-charcoal-light">
-          把选中的 <span className="font-medium text-charcoal">{count}</span> 件商品改成同一个品牌。
-          只改「品牌」这一列，分类 / 图片 / ASIN / 秒杀都不会被动。
-        </p>
-
-        <div className="mt-4">
-          <label className="mb-1.5 block text-[10.5px] font-medium uppercase tracking-wider text-charcoal-light">
-            目标品牌
-          </label>
-          <InlineSelect
-            value={choice}
-            options={options}
-            placeholder="选择品牌…"
-            ariaLabel="批量目标品牌"
-            width="w-full"
-            align="left"
-            onChange={setChoice}
-          />
-        </div>
-
-        {brands.length === 0 && (
-          <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-900/85">
-            读不到 brands 表 —— 先在 Supabase 跑一次 supabase/24-brands.sql。
-          </p>
-        )}
-
-        <div className="mt-5 flex gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={busy}
-            className="flex-1 rounded-full bg-cream-dark py-2.5 text-[12.5px] font-medium text-charcoal transition disabled:opacity-50"
-          >
-            取消
-          </button>
-          <button
-            type="button"
-            disabled={!choice || busy}
-            onClick={async () => {
-              setBusy(true)
-              try {
-                await onApply(choice)
-              } finally {
-                setBusy(false)
-              }
-            }}
-            className="flex-[1.4] rounded-full bg-accent py-2.5 text-[12.5px] font-medium text-white transition disabled:opacity-40"
-          >
-            {busy ? '处理中…' : '改品牌'}
-          </button>
-        </div>
-      </div>
-    </Modal>
-  )
-}
