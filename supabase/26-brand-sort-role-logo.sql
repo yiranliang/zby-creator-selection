@@ -1,10 +1,11 @@
 -- 26-brand-sort-role-logo.sql
--- 品牌独立排序 + 后台角色 + 品牌 Logo
+-- 品牌独立排序 + 品牌 Logo
 --
 -- 三件事，全部幂等：
 --   1. products.brand_sort —— 品牌内拖拽只改这一列，全集团总览仍按 sort_order
---   2. admin_users.role    —— 'owner' 可进全品牌总览；'bd' 只能进品牌控制台
---   3. brands.logo_url     —— 品牌大厅的 Logo，空字符串时前端降级成纯文字
+--   2. brands.logo_url     —— 品牌大厅的 Logo，空字符串时前端降级成纯文字
+--
+--   注：后台不再区分 owner / bd，所有账号都能进全品牌总览；品牌隔离靠 URL。
 --
 -- 不重建任何表，不动已有数据语义。
 
@@ -23,21 +24,6 @@ update public.products p
 
 create index if not exists products_brand_sort_order_idx
   on public.products (brand_id, brand_sort, id);
-
--- ── 2. 后台角色 ─────────────────────────────────────────────
-alter table public.admin_users
-  add column if not exists role text not null default 'bd';
-
-comment on column public.admin_users.role is
-  'owner = 可进全品牌总览；bd = 只能进品牌控制台。默认 bd。';
-
--- 现有账号设为 owner（按邮箱匹配，找不到就什么也不做）
-update public.admin_users
-   set role = 'owner'
- where lower(email) = 'stella@saodimallsu.com';
-
--- 校验
--- select email, role from public.admin_users order by role, email;
 
 -- ── 3. 品牌 Logo ────────────────────────────────────────────
 alter table public.brands

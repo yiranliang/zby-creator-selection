@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { useBrands } from '../../hooks/useBrands.js'
-import { useAdminRole } from '../../hooks/useAdminRole.js'
 
 /**
  * 品牌选择大厅
@@ -15,7 +14,6 @@ import { useAdminRole } from '../../hooks/useAdminRole.js'
  */
 export default function BrandHub() {
   const { brands, status } = useBrands()
-  const role = useAdminRole()
 
   return (
     <div className="mx-auto w-full max-w-5xl">
@@ -67,7 +65,7 @@ export default function BrandHub() {
         <p className="mt-6 text-[12px] text-charcoal-light">正在读取品牌…</p>
       )}
 
-      {role === 'owner' && (
+      {(
         <Link
           to="/admin/products"
           className="mt-6 inline-flex items-center gap-2 rounded-full bg-charcoal px-4 py-2 text-[12px] font-medium text-white transition hover:bg-charcoal/85"
