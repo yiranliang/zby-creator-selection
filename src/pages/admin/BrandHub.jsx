@@ -80,7 +80,7 @@ export default function BrandHub() {
 
               {/* 顶部：品牌 Logo（白底小方块） */}
               <div className="flex items-start gap-2">
-                <span className="flex h-16 w-[136px] items-center justify-center rounded-2xl bg-white/85 px-3 py-2.5 ring-1 ring-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-sm">
+                <span className="flex h-[84px] w-[176px] items-center justify-center rounded-2xl bg-white/90 px-4 py-3 ring-1 ring-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-sm">
                   <BrandLogo brand={brand} />
                 </span>
               </div>
