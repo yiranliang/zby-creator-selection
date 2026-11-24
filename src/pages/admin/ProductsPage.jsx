@@ -1564,7 +1564,8 @@ export default function ProductsPage() {
           `flex-wrap`, not a single row: three `shrink-0` controls plus a long
           category name are wider than a laptop, and without wrapping the last
           one gets pushed out of the card — off screen, not just clipped. */}
-      <div className="sticky top-0 z-30 -mx-5 mb-2 flex flex-wrap items-center gap-2 bg-cream px-5 py-2 sm:-mx-8 sm:px-8" ref={filterRowRef}>
+      <div className="sticky top-0 z-30 -mx-5 mb-2 bg-cream px-5 py-2 sm:-mx-8 sm:px-8">
+      <div className="flex flex-wrap items-center gap-2" ref={filterRowRef}>
         <div className="min-w-0 flex-1">
           {/* The icon and the clear button are positioned against THIS box, not
               the outer column: the bulk-mode line below it would otherwise drag
@@ -1797,7 +1798,7 @@ export default function ProductsPage() {
       )}
 
       {/* Select-all + bulk actions */}
-      <div className="sticky top-[48px] z-20 -mx-5 mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-charcoal/[0.05] bg-cream px-5 pb-2 pt-1 sm:-mx-8 sm:px-8">
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-2 border-b border-charcoal/[0.05] pb-2">
         <label className="flex cursor-pointer select-none items-center gap-2 text-[11px] text-charcoal-light">
           <input
             type="checkbox"
@@ -1884,6 +1885,7 @@ export default function ProductsPage() {
             </button>
           </div>
         )}
+      </div>
       </div>
 
       {filtering && (
