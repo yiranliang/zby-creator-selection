@@ -23,8 +23,6 @@ export const TARGET_PAGE = 24
 
 /** 宽 → 列数，顺序从宽到窄，和 Tailwind 的 2xl/xl/lg/md 对齐。 */
 export const GRID_BREAKPOINTS = [
-  { min: 1536, cols: 6 }, // 2xl
-  { min: 1280, cols: 5 }, // xl
   { min: 1024, cols: 4 }, // lg
   { min: 768, cols: 3 }, //  md
   { min: 0, cols: 2 }, //   手机
@@ -32,7 +30,7 @@ export const GRID_BREAKPOINTS = [
 
 /** 网格容器的 class（`useGridColumns` 的断点必须和它一致）。 */
 export const GRID_CLASS =
-  'grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6'
+  'grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4'
 
 /**
  * @param {number} width 视口宽度（px）
