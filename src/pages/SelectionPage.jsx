@@ -1228,7 +1228,7 @@ const visible = useMemo(() => {
           </li>
           <li aria-hidden="true" className="text-charcoal/30">›</li>
           <li className="font-medium uppercase tracking-[0.04em] text-charcoal">
-            {isFeaturedView ? 'Featured' : activeCategory === 'All' ? 'Sale' : activeCategory}
+            {isFeaturedView ? 'Featured' : activeCategory === 'All' ? 'Shop' : activeCategory}
           </li>
         </ol>
       </nav>

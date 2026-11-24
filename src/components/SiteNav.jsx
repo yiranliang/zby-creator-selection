@@ -349,7 +349,12 @@ export default function SiteNav({
         >
           <button
             type="button"
-            onClick={() => select('All')}
+            onClick={() => {
+              /* 点 Shop = 进入该品牌下的全部商品；悬停仍然展开二级菜单。 */
+              select('All')
+              closeAll()
+              window.scrollTo({ top: 0, behavior: 'smooth' })
+            }}
             aria-haspopup="true"
             aria-expanded={openMenu === 'shop'}
             className={menuClass(shopActive)}
