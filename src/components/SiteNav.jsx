@@ -466,10 +466,6 @@ export default function SiteNav({
         ))}
       </div>
 
-      {/* ── 桌面：搜索框在右侧 ── */}
-      <div className="hidden w-[220px] shrink-0 lg:block xl:w-[260px]">
-        <SearchBox value={query} onChange={onQueryChange} />
-      </div>
 
       {/* ── 手机：搜索 + 汉堡 ── */}
       <div className="ml-auto flex items-center gap-1 lg:hidden">

@@ -996,18 +996,6 @@ const visible = useMemo(() => {
               />
               {sidebarOpen.category && (
                 <nav className="mt-1 space-y-1">
-                  <button
-                    type="button"
-                    onClick={() => handleViewChange('All')}
-                    className={`flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[12px] transition ${
-                      activeCategory === 'All' ? 'font-semibold text-charcoal' : 'text-charcoal/65 hover:text-charcoal'
-                    }`}
-                  >
-                    <span className="truncate">All Products</span>
-                    <span className="shrink-0 text-[10.5px] tabular-nums text-charcoal/40">
-                      {catalogue.length}
-                    </span>
-                  </button>
                   {categoryList
                     .filter((name) => (categoryCounts?.[name] || 0) > 0)
                     .map((name) => (
