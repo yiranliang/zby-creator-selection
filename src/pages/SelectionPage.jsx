@@ -6,6 +6,7 @@ import { useBrands } from '../hooks/useBrands.js'
 import SiteNav from '../components/SiteNav.jsx'
 import SearchBox from '../components/SearchBox.jsx'
 import ProductGrid from '../components/ProductGrid.jsx'
+import { colourHex } from '../data/colourSwatch.js'
 import { sizedImage } from '../utils/image.js'
 import ProductDetail from '../components/ProductDetail.jsx'
 import FeaturedSection from '../components/FeaturedSection.jsx'
@@ -105,7 +106,11 @@ export default function SelectionPage() {
  */
 const { brands: brandList, nameOf: brandName } = useBrands()
 /* 左侧栏筛选：颜色 / 尺码，多选为 AND（Match all）。 */
-const [colourFilter, setColourFilter] = useState([])
+const [sidebarOpen, setSidebarOpen] = useState({ category: true, color: true, size: true })
+  const toggleSection = (key) =>
+    setSidebarOpen((current) => ({ ...current, [key]: !current[key] }))
+
+  const [colourFilter, setColourFilter] = useState([])
 const [sizeFilter, setSizeFilter] = useState([])
 
 const toggleInList = (setter) => (value) =>
@@ -979,133 +984,143 @@ const visible = useMemo(() => {
       <main className="pb-32 pt-5 sm:pb-36 sm:pt-7">
         <div className="mx-auto flex w-full max-w-[88rem] gap-8 px-5 sm:px-8">
           {/* 左侧分类栏：只有 PC 显示；手机上分类在抽屉里 */}
-          <aside className="hidden w-48 shrink-0 lg:block">
-            <div className="sticky top-[calc(var(--site-nav-h,7rem)+1.25rem)]">
-              <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-charcoal/45">
-                Category
-              </p>
-              <nav className="mt-3 space-y-0.5">
-                <button
-                  type="button"
-                  onClick={() => handleViewChange('All')}
-                  className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-[12.5px] transition ${
-                    activeCategory === 'All'
-                      ? 'bg-charcoal/[0.06] font-medium text-charcoal'
-                      : 'text-charcoal/70 hover:bg-charcoal/[0.04] hover:text-charcoal'
-                  }`}
-                >
-                  <span className="truncate">All products</span>
-                  <span className="shrink-0 pl-2 text-[10.5px] tabular-nums text-charcoal/40">
-                    {catalogue.length}
-                  </span>
-                </button>
-                {categoryList
-                  .filter((name) => (categoryCounts?.[name] || 0) > 0)
-                  .map((name) => (
-                    <button
-                      key={name}
-                      type="button"
-                      onClick={() => handleViewChange(name)}
-                      className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-[12.5px] transition ${
-                        activeCategory === name
-                          ? 'bg-charcoal/[0.06] font-medium text-charcoal'
-                          : 'text-charcoal/70 hover:bg-charcoal/[0.04] hover:text-charcoal'
-                      }`}
-                    >
-                      <span className="truncate">{name}</span>
-                      <span className="shrink-0 pl-2 text-[10.5px] tabular-nums text-charcoal/40">
-                        {categoryCounts[name]}
-                      </span>
-                    </button>
-                  ))}
-              </nav>
-            </div>
-  {/* COLOR：动态色块（用该颜色的商品图），Match all */}
-            {colourOptions.length > 1 && (
-              <div className="mt-7">
-                <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-charcoal/45">
-                  Color
-                </p>
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {colourOptions.map((option) => {
-                    const active = colourFilter.includes(option.name)
-                    return (
-                      <button
-                        key={option.name}
-                        type="button"
-                        onClick={() => toggleInList(setColourFilter)(option.name)}
-                        aria-pressed={active}
-                        title={`${option.name} (${option.count})`}
-                        className={`h-6 w-6 overflow-hidden rounded-[4px] ring-1 transition ${
-                          active ? 'ring-2 ring-charcoal/70' : 'ring-charcoal/15 hover:ring-charcoal/40'
-                        }`}
-                      >
-                        {option.image ? (
-                          <img
-                            src={sizedImage(option.image, 80)}
-                            alt={option.name}
-                            loading="lazy"
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <span className="block h-full w-full bg-charcoal/10" />
-                        )}
-                      </button>
-                    )
-                  })}
-                </div>
-                {colourFilter.length > 0 && (
+          <aside className="hidden w-44 shrink-0 lg:block">
+            <div className="sticky top-[calc(var(--site-nav-h,7rem)+1.25rem)] pb-10">
+              {/* CATEGORY */}
+              <SectionHead
+                label="Category"
+                open={sidebarOpen.category}
+                onToggle={() => toggleSection('category')}
+              />
+              {sidebarOpen.category && (
+                <nav className="mt-1 space-y-1">
                   <button
                     type="button"
-                    onClick={() => setColourFilter([])}
-                    className="mt-2 text-[11px] text-charcoal/50 hover:text-charcoal hover:underline"
+                    onClick={() => handleViewChange('All')}
+                    className={`flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[12px] transition ${
+                      activeCategory === 'All' ? 'font-semibold text-charcoal' : 'text-charcoal/65 hover:text-charcoal'
+                    }`}
                   >
-                    Clear color
+                    <span className="truncate">All Products</span>
+                    <span className="shrink-0 text-[10.5px] tabular-nums text-charcoal/40">
+                      {catalogue.length}
+                    </span>
                   </button>
-                )}
-              </div>
-            )}
-
-            {/* SIZE：固定档位 + 数量 */}
-            {sizeOptions.length > 0 && (
-              <div className="mt-7">
-                <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-charcoal/45">
-                  Size
-                </p>
-                <nav className="mt-2 space-y-0.5">
-                  {sizeOptions.map(([name, count]) => {
-                    const active = sizeFilter.includes(name)
-                    return (
+                  {categoryList
+                    .filter((name) => (categoryCounts?.[name] || 0) > 0)
+                    .map((name) => (
                       <button
                         key={name}
                         type="button"
-                        onClick={() => toggleInList(setSizeFilter)(name)}
-                        aria-pressed={active}
-                        className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-[12.5px] transition ${
-                          active
-                            ? 'bg-charcoal/[0.06] font-medium text-charcoal'
-                            : 'text-charcoal/70 hover:bg-charcoal/[0.04] hover:text-charcoal'
+                        onClick={() => handleViewChange(name)}
+                        className={`flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[12px] transition ${
+                          activeCategory === name
+                            ? 'font-semibold text-charcoal'
+                            : 'text-charcoal/65 hover:text-charcoal'
                         }`}
                       >
                         <span className="truncate">{name}</span>
-                        <span className="shrink-0 pl-2 text-[10.5px] tabular-nums text-charcoal/40">
-                          {count}
+                        <span className="shrink-0 text-[10.5px] tabular-nums text-charcoal/40">
+                          {categoryCounts[name]}
                         </span>
                       </button>
-                    )
-                  })}
+                    ))}
                 </nav>
-                {sizeFilter.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setSizeFilter([])}
-                    className="mt-2 text-[11px] text-charcoal/50 hover:text-charcoal hover:underline"
-                  >
-                    Clear size
-                  </button>
-                )}
-              </div>
-            )}
+              )}
+
+              {/* COLOR */}
+              {colourOptions.length > 1 && (
+                <div className="mt-7">
+                  <SectionHead
+                    label="Color"
+                    open={sidebarOpen.color}
+                    onToggle={() => toggleSection('color')}
+                  />
+                  {sidebarOpen.color && (
+                    <>
+                      <p className="mt-1 text-[11px] text-charcoal/45">Match all</p>
+                      <div className="mt-3 grid grid-cols-5 gap-x-2 gap-y-3">
+                        {colourOptions.map((option) => {
+                          const active = colourFilter.includes(option.name)
+                          return (
+                            <button
+                              key={option.name}
+                              type="button"
+                              onClick={() => toggleInList(setColourFilter)(option.name)}
+                              aria-pressed={active}
+                              title={`${option.name} (${option.count})`}
+                              className={`h-6 w-6 rounded-[2px] transition ${
+                                active
+                                  ? 'ring-2 ring-charcoal ring-offset-1'
+                                  : 'ring-1 ring-charcoal/10 hover:ring-charcoal/40'
+                              }`}
+                              style={{ backgroundColor: colourHex(option.name) }}
+                            />
+                          )
+                        })}
+                      </div>
+                      {colourFilter.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setColourFilter([])}
+                          className="mt-3 text-[11px] text-charcoal/50 hover:text-charcoal hover:underline"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+
+              {/* SIZE */}
+              {sizeOptions.length > 0 && (
+                <div className="mt-7">
+                  <SectionHead
+                    label="Size"
+                    open={sidebarOpen.size}
+                    onToggle={() => toggleSection('size')}
+                  />
+                  {sidebarOpen.size && (
+                    <>
+                      <p className="mt-1 text-[11px] text-charcoal/45">Match all</p>
+                      <nav className="mt-2 space-y-1">
+                        {sizeOptions.map(([name, count]) => {
+                          const active = sizeFilter.includes(name)
+                          return (
+                            <button
+                              key={name}
+                              type="button"
+                              onClick={() => toggleInList(setSizeFilter)(name)}
+                              aria-pressed={active}
+                              className={`flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[12px] transition ${
+                                active
+                                  ? 'font-semibold text-charcoal'
+                                  : 'text-charcoal/65 hover:text-charcoal'
+                              }`}
+                            >
+                              <span className="truncate">{name}</span>
+                              <span className="shrink-0 text-[10.5px] tabular-nums text-charcoal/40">
+                                {count}
+                              </span>
+                            </button>
+                          )
+                        })}
+                      </nav>
+                      {sizeFilter.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setSizeFilter([])}
+                          className="mt-3 text-[11px] text-charcoal/50 hover:text-charcoal hover:underline"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
           </aside>
 
           <div className="min-w-0 flex-1">
@@ -1284,5 +1299,28 @@ const visible = useMemo(() => {
 
       <Toast toasts={toasts} />
     </div>
+  )
+}
+
+
+/**
+ * 侧栏分节标题：左边小号大写标签，右边 +/−。参考图的做法 —— 只有这两样，
+ * 没有卡片、没有底色、没有圆角，靠字距和间距分层。
+ */
+function SectionHead({ label, open, onToggle }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={open}
+      className="flex w-full items-center justify-between gap-2 pt-1 text-left"
+    >
+      <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-charcoal">
+        {label}
+      </span>
+      <span aria-hidden="true" className="text-[13px] leading-none text-charcoal/70">
+        {open ? '－' : '＋'}
+      </span>
+    </button>
   )
 }
