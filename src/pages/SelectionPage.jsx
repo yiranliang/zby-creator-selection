@@ -434,6 +434,8 @@ const {
 
   /* 侧栏两级：先分组、后分类。分组顺序取后台设置里的 categoryGroupOrder。 */
   const [filtersOpen, setFiltersOpen] = useState(false)
+  /* 手机端视图：两列网格 / 单列大图（参考站的右侧图标）。 */
+  const [viewMode, setViewMode] = useState('grid')
 
   const [openGroups, setOpenGroups] = useState({})
   const sidebarGroups = useMemo(() => {
@@ -1266,6 +1268,7 @@ const visible = useMemo(() => {
         {/* Featured 是独立视图：只显示推荐位，下面不再接常规目录。 */}
         {!isFeaturedView && (
         <ProductGrid
+          viewMode={viewMode}
           pageSize={pageSize}
           products={visibleProducts}
           loading={loading}

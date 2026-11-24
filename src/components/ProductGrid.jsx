@@ -3,6 +3,8 @@ import { Bag } from './icons.jsx'
 import { brandConfig } from '../data/products.js'
 import { GRID_CLASS } from '../utils/grid.js'
 
+const LIST_CLASS = 'grid grid-cols-1 gap-y-10'
+
 /** 骨架屏画多少块：和一次加载的页数一致（25）。宽屏 5 列正好 5 行整，
  *  手机 2 列是 12 行半 —— 骨架比真实内容多一点也不会有"跳一下"的错觉，
  *  少才会。 */
@@ -20,6 +22,8 @@ import { GRID_CLASS } from '../utils/grid.js'
  *   ready   → the cards, faded in
  */
 export default function ProductGrid({
+  /* 手机端的视图切换：`grid` 两列、`list` 单列大图。 */
+  viewMode = 'grid',
   pageSize = 24,
   products,
   loading,
@@ -105,7 +109,7 @@ export default function ProductGrid({
     <div className="w-full px-5 sm:px-8">
       {/* `fade-up` fires once, when this element replaces the skeleton. CSS only —
           no library, no image, no extra request. */}
-      <div className={`fade-up ${GRID_CLASS}`}>
+      <div className={`fade-up ${viewMode === 'list' ? LIST_CLASS : GRID_CLASS}`}>
         {products.map((product) => (
           <ProductCard
             key={product.id}
