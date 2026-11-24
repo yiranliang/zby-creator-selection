@@ -1919,3 +1919,65 @@ export function clearCatalogueCaches() {
   indexCache.clear()
   rowCache.clear()
 }
+
+/* ── 后台：品牌专属目录（与全局缓存分离）────────────────────────────────
+ *
+ * 为什么必须分开：全局 `cache` 同时服务「解码查单」—— 码里只有商品 id，解码
+ * 需要全部商品。品牌页如果复用全局缓存并把内容换成"只有 ccb 的商品"，查单页
+ * 会立刻解不出其他品牌的码。
+ *
+ * 所以品牌目录单独存一份：`brandCaches: Map<brandId, rows>`，请求层就带
+ * `brand_id = 当前品牌`，不再拉全量再前端筛。
+ */
+
+const brandCaches = new Map()
+
+/** 读品牌目录缓存（没有就是空数组） */
+export function getBrandCatalogue(brandId) {
+  return brandCaches.get(String(brandId)) || []
+}
+
+/**
+ * 拉某个品牌的商品（SQL 过滤）。
+ *
+ * @param {string} brandId
+ * @param {{ silent?: boolean }} [options]
+ */
+export async function loadBrandCatalogue(brandId, { silent = false } = {}) {
+  const id = String(brandId || '').trim()
+  if (!id) return []
+  if (!isConfigured) return brandCaches.get(id) || []
+
+  await loadCategoryMembers()
+
+  const { data, error } = await requireClient()
+    .from('products')
+    .select(selectColumns())
+    .eq('brand_id', id)
+    .order('sort_order', { ascending: true })
+    .order('id', { ascending: true })
+
+  if (error) throw new Error(error.message)
+
+  const rows = sortRows(data || []).map((row) => withMemberships(rowToProduct(row)))
+  brandCaches.set(id, rows)
+  /* 不做全局 notify：这不是全量目录，别让查单/总览误以为目录变了。 */
+  if (!silent) notifyBrand()
+  return rows
+}
+
+const brandListeners = new Set()
+
+function notifyBrand() {
+  for (const listener of brandListeners) listener()
+}
+
+export function subscribeBrandCatalogue(listener) {
+  brandListeners.add(listener)
+  return () => brandListeners.delete(listener)
+}
+
+/** 丢弃某个品牌的缓存（品牌切换/手动刷新时用） */
+export function invalidateBrandCatalogue(brandId) {
+  brandCaches.delete(String(brandId))
+}

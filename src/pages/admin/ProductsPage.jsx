@@ -53,6 +53,8 @@ import { combinationsOf, soldOutListOf } from '../../utils/soldOut.js'
 import { readSheetGrid } from '../../utils/sheetFile.js'
 import { planImport, executeImport, planIsEmpty } from '../../utils/bulkImport.js'
 import { useBrands } from '../../hooks/useBrands.js'
+import { useBrandCatalogue } from '../../hooks/useBrandCatalogue.js'
+import { useParams } from 'react-router-dom'
 import { brandName, getBrands } from '../../store/brandStore.js'
 import { dropsCampaignTag, DEALS_TAB_DEFAULT_LABEL } from '../../utils/deal.js'
 import {
@@ -173,8 +175,13 @@ function SortableRow({ id, disabled, children }) {
  */
 export default function ProductsPage() {
   const { showToast } = useOutletContext()
+  /* 品牌专属控制台：品牌来自 URL（/admin/brands/:brandId/products）。
+   * 有 brandId = 锁定该品牌，请求层就按 brand_id 过滤；没有 = 全部品牌总览。 */
+  const { brandId = '' } = useParams()
+  const brandScope = useBrandCatalogue(brandId)
   const { brands } = useBrands()
-  const products = useProducts()
+  const allProducts = useProducts()
+  const products = brandId ? brandScope.products : allProducts
 
   const [editing, setEditing] = useState(null) // product being edited
   const [creating, setCreating] = useState(false)
@@ -263,8 +270,6 @@ export default function ProductsPage() {
   const [selectedIds, setSelectedIds] = useState(() => new Set())
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState(ALL)
-  /* 多品牌：'ALL' = 不筛。值来自 brands 表（不硬编码）。 */
-  const [brand, setBrand] = useState(ALL)
   const [soldOutOnly, setSoldOutOnly] = useState(false)
   /* 「只看已隐藏」：隐藏的商品在默认列表里和普通商品混在一起，
    * 这个视图是唯一能把它们单独拎出来的地方。 */
@@ -282,6 +287,7 @@ export default function ProductsPage() {
      already has. */
   const [importSheet, setImportSheet] = useState(null) // { grid, fileName }
   /* 本次导入的品牌（必选）。表格第 7 列写了品牌时，列优先。 */
+  /* 品牌控制台里导入品牌锁定为当前品牌；全部商品总览时才需要手选。 */
   const [importBrand, setImportBrand] = useState('')
   const [importBusy, setImportBusy] = useState(false)
   const [importResult, setImportResult] = useState(null)
@@ -428,9 +434,8 @@ export default function ProductsPage() {
       tagQuery,
       hiddenOnly,
     })
-    /* 品牌是最后一道 narrowing：'ALL' 不筛，其它值与 brand_id 严格相等。 */
-    return brand === ALL ? filtered : filtered.filter((product) => product.brandId === brand)
-  }, [products, brand, category, query, asinMap, soldOutOnly, tagView, tagQuery, hiddenOnly])
+    return filtered
+  }, [products, category, query, asinMap, soldOutOnly, tagView, tagQuery, hiddenOnly])
 
   /* The pasted 货号, parsed once per keystroke. `filterProducts` parses the same
    * string internally — that is the whole rule in one place — and this copy
@@ -569,7 +574,7 @@ export default function ProductsPage() {
 
     try {
       if (creating) {
-        const id = await createProduct(draft)
+        const id = await createProduct(brandId ? { ...draft, brandId } : draft)
         /* One toast only — `useToast` keeps the newest one, so the warning has
          * to ride along with the success message or it would replace it. */
         showToast?.(
@@ -801,24 +806,6 @@ export default function ProductsPage() {
 
   /* 批量开关「节日特选」。只写 `is_holiday`：节日是临时编组，商品原本的分类、
    * 标签、价格都不动，节日过后把同一批再关掉即可。 */
-  /* 品牌筛选：'ALL' + brands 表里的每个品牌（按 sort_order），带商品数。 */
-  const brandFilterOptions = useMemo(() => {
-    const counts = new Map()
-    for (const product of products) {
-      const key = product.brandId || ''
-      if (!key) continue
-      counts.set(key, (counts.get(key) || 0) + 1)
-    }
-    return [
-      { value: ALL, label: '全部', count: products.length },
-      ...brands.map((entry) => ({
-        value: entry.id,
-        label: entry.name,
-        count: counts.get(entry.id) || 0,
-      })),
-    ]
-  }, [products, brands])
-
   /* 分类筛选的两级列表：一级分组（可按分组筛）+ 其下的分类。
    * 分组来自 categories.group_name；没配分组的分类排在最后。 */
   const categoryFilterOptions = useMemo(() => {
@@ -1401,7 +1388,8 @@ export default function ProductsPage() {
       dbProducts: products,
       existingAsins: asinMap,
       hideNew: hideNewSkus,
-      brandId: importBrand,
+      brandId: brandId || importBrand,
+      brandLocked: Boolean(brandId),
       knownBrands: brands.map((entry) => entry.id),
     })
   }, [importSheet, products, asinMap, hideNewSkus, importBrand, brands])
@@ -1603,16 +1591,6 @@ export default function ProductsPage() {
           options={categoryFilterOptions}
         />
 
-        {/* 品牌筛选：BD 看全量商品，靠这个下拉缩小到某个品牌。 */}
-        <FilterMenu
-          open={openFilter === 'brand'}
-          onOpenChange={(next) => setOpenFilter(next ? 'brand' : null)}
-          label="品牌"
-          ariaLabel="Filter by brand"
-          value={brand}
-          onChange={setBrand}
-          options={brandFilterOptions}
-        />
 
         {/* Tag filter — 和前台 New / Bestseller / Holiday 完全同一套判定
             （`matchesTagView`），所以「前台归到 New 的商品」在这里一定筛得出来。
@@ -1661,14 +1639,13 @@ export default function ProductsPage() {
         </div>
 
 
-        {(category !== ALL || tagView !== ALL_TAGS || brand !== ALL) && (
+        {(category !== ALL || tagView !== ALL_TAGS) && (
           <button
             type="button"
             onClick={() => {
               setCategory(ALL)
               setTagView(ALL_TAGS)
               setTagQuery('')
-              setBrand(ALL)
             }}
             className="shrink-0 rounded-full px-2.5 py-2 text-[11px] text-charcoal-light underline-offset-2 transition hover:text-charcoal hover:underline"
           >
@@ -2261,6 +2238,7 @@ export default function ProductsPage() {
 
       {/* Editor */}
       <ProductEditor
+              lockedBrandId={brandId}
         open={!!editing}
         product={editing}
         isNew={creating}
@@ -2336,9 +2314,11 @@ export default function ProductsPage() {
         busy={importBusy}
         hideNewSkus={hideNewSkus}
         onHideNewSkusChange={setHideNewSkus}
-        brand={importBrand}
+        brand={brandId || importBrand}
         onBrandChange={setImportBrand}
         brands={brands}
+        brandLocked={Boolean(brandId)}
+        lockedBrandName={brandId ? brandName(brandId) : ''}
         onCancel={() => setImportSheet(null)}
         onConfirm={runImport}
       />
@@ -3064,7 +3044,9 @@ function ImportPreviewDialog({
             onChange={onBrandChange}
           />
           <p className="mt-1 text-[10px] leading-relaxed text-charcoal-light/70">
-            只作用于新货号；已有货号不会被改品牌。表格第 7 列写了品牌缩写（如 fs）时以表格为准。
+            {brandId
+              ? `已锁定为「${brandName(brandId)}」：本页新增/导入的商品都属于这个品牌。`
+              : '只作用于新货号；已有货号不会被改品牌。表格第 7 列写了品牌缩写（如 fs）时以表格为准。'}
           </p>
         </div>
 

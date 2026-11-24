@@ -232,6 +232,7 @@ export function planImport({
   brand = DEFAULT_BRAND,
   /* 新商品的品牌：表格第 7 列优先，其次弹窗里选的。已有商品不改品牌。 */
   brandId = '',
+  brandLocked = false,
   knownBrands,
 } = {}) {
   const parsed = parseSheetGrid(grid)
@@ -286,7 +287,8 @@ export function planImport({
   const unknownBrands = []
   for (const entry of Object.values(meta)) {
     const fromSheet = String(entry.brand || '').trim().toLowerCase()
-    const resolved = fromSheet || String(brandId || '').trim().toLowerCase()
+    const locked = String(brandId || '').trim().toLowerCase()
+    const resolved = brandLocked ? locked : fromSheet || locked
     if (resolved && allowBrands && !allowBrands.includes(resolved)) {
       if (!unknownBrands.includes(resolved)) unknownBrands.push(resolved)
     }

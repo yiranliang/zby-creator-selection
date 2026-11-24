@@ -35,6 +35,7 @@ const LookupPage = lazy(() => import('./pages/admin/LookupPage.jsx'))
 const ProductsPage = lazy(() => import('./pages/admin/ProductsPage.jsx'))
 const PeriodsPage = lazy(() => import('./pages/admin/PeriodsPage.jsx'))
 const AdminNotFound = lazy(() => import('./pages/admin/AdminNotFound.jsx'))
+const BrandHub = lazy(() => import('./pages/admin/BrandHub.jsx'))
 
 /** Chunk loading placeholder — same CSS ring as the storefront skeleton */
 function RouteFallback() {
@@ -73,6 +74,34 @@ export default function App() {
             </Suspense>
           }
         />
+        {/* 品牌选择大厅：登录后台的第一站 */}
+        <Route
+          path="brands"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <BrandHub />
+            </Suspense>
+          }
+        />
+
+        {/* 品牌专属控制台：品牌来自 URL，页面内不可切换 */}
+        <Route
+          path="brands/:brandId/products"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <ProductsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="brands/:brandId/deals"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <PeriodsPage />
+            </Suspense>
+          }
+        />
+
         <Route
           path="products"
           element={

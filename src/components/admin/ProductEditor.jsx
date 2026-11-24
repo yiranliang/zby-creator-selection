@@ -79,6 +79,7 @@ const NEW_CATEGORY = '__new__'
  * bytes and is cached by the browser, so that is the only input offered.
  */
 export default function ProductEditor({
+  lockedBrandId = '',
   open,
   product,
   isNew,
@@ -2154,7 +2155,7 @@ function toDraft(product) {
     name: product?.name || '',
     category: product?.category || UNCATEGORISED,
     /* 品牌：新建时默认 sdms（数据库也是这个默认值），已有商品带出自己的。 */
-    brandId: product?.brandId || 'sdms',
+    brandId: lockedBrandId || product?.brandId || 'sdms',
     /* 额外分类归属（主分类之外）。存库在 product_categories 表。 */
     extraCategories: (Array.isArray(product?.categories) ? product.categories : []).filter(
       (name) => name && name !== (product?.category || UNCATEGORISED),
