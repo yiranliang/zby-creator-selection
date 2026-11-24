@@ -80,17 +80,14 @@ export default function BrandHub() {
 
               {/* 顶部：品牌 Logo（白底小方块） */}
               <div className="flex items-start gap-2">
-                <span className="flex h-14 w-[112px] items-center justify-center rounded-2xl bg-white/80 px-2.5 py-2 ring-1 ring-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-sm">
+                <span className="flex h-16 w-[136px] items-center justify-center rounded-2xl bg-white/85 px-3 py-2.5 ring-1 ring-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-sm">
                   <BrandLogo brand={brand} />
                 </span>
               </div>
 
               {/* 中部：品牌名 + 最近更新 */}
               <div className="mt-4">
-                <div className="truncate text-[20px] font-semibold leading-tight tracking-tight text-charcoal">
-                  {brand.name}
-                </div>
-                <p className="mt-1.5 text-[12.5px] leading-relaxed text-charcoal/55">
+                <p className="text-[13px] leading-relaxed text-charcoal/60">
                   {relativeTime(stat.updatedAt)}
                 </p>
               </div>

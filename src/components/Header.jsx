@@ -129,9 +129,7 @@ function Header({ influencerName, children, onHome }) {
                 </div>
               )}
 
-              {/* 圣诞帽 —— 纯 CSS，挂在方块外侧右上角，不压 S 的任何笔画。只在字母字标时显示。 */}
-                  尺寸 16px（比原来大 4px）、`rotate-[7deg]`：仍然朝右，但比原来的
-                  12° 往左收了 5°，看起来像随便扣上去的，而不是插在角上。 */}
+              {/* 圣诞帽：纯 CSS，只在字母字标时显示（有 logo 图时不压图）。 */}
 {!logoUrl && (
               <span
                 aria-hidden="true"
@@ -148,7 +146,7 @@ function Header({ influencerName, children, onHome }) {
                 {displayName}
               </div>
               <div className="mt-0.5 hidden text-[11px] tracking-wider text-charcoal-light sm:block">
-                SELECTION
+                {linkedBrand ? 'SELECTION' : 'ALL BRANDS'}
               </div>
             </div>
           </button>
