@@ -219,17 +219,6 @@ export default function SettingsDialog({
               </div>
             </section>
 
-            <section className={card}>
-              <h3 className={cardTitle}>分类与分组顺序</h3>
-              {groupColumnStatus === 'missing' && (
-                <p className="mt-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[11px] leading-relaxed text-amber-800 ring-1 ring-amber-200">
-                  分组暂时存不进去：数据库里没有 <code className="font-mono">group_name</code> 列。
-                </p>
-              )}
-              <div className="mt-2">
-                <CategoryLayoutEditor model={categories} />
-              </div>
-            </section>
           </div>
         )}
 
@@ -318,6 +307,17 @@ export default function SettingsDialog({
                 </div>
               </section>
             )}
+            <section className={card}>
+              <h3 className={cardTitle}>分类与分组顺序</h3>
+              {groupColumnStatus === 'missing' && (
+                <p className="mt-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[11px] leading-relaxed text-amber-800 ring-1 ring-amber-200">
+                  分组暂时存不进去：数据库里没有 <code className="font-mono">group_name</code> 列。
+                </p>
+              )}
+              <div className="mt-2">
+                <CategoryLayoutEditor model={categories} />
+              </div>
+            </section>
           </div>
         )}
       </div>
