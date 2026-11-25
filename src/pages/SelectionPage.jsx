@@ -1120,7 +1120,7 @@ const visible = useMemo(() => {
                       >
                         <span>{bucket.label}</span>
                         <span className="shrink-0 text-[11px] tabular-nums text-charcoal/40">
-                          {bucketCounts?.[bucket.id] ?? ''}
+                          {dealBucketCounts?.[bucket.id] ?? ''}
                         </span>
                       </button>
                     ))}
