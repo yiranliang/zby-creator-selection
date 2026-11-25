@@ -187,17 +187,6 @@ export default function OnboardingGuide({ open, onOpen, onClose }) {
     <>
       {/* 常驻入口。底栏是 `fixed bottom-0 z-40` 且高约 72px，所以抬到 88px
           才不会压在「Generate my code」上；safe-area 让 iPhone 底部横条也躲开。 */}
-      {!open && (
-        <button
-          type="button"
-          onClick={onOpen}
-          aria-label="How it works"
-          className="fixed right-4 z-40 flex h-9 w-9 items-center justify-center rounded-full border border-charcoal/20 bg-cream/90 text-[13px] font-semibold leading-none text-charcoal/60 shadow-sm backdrop-blur-sm transition hover:border-charcoal/35 hover:text-charcoal active:scale-95"
-          style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 88px)' }}
-        >
-          ?
-        </button>
-      )}
 
       {open && (
         <div

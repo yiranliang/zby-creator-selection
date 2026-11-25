@@ -1098,6 +1098,7 @@ const visible = useMemo(() => {
                     open={sidebarOpen.discount ?? true}
                     onToggle={() => toggleSection('discount')}
                   />
+                  {sidebarOpen.discount && (
                   <nav className="mt-2 space-y-1 pl-3">
                     <button
                       type="button"
@@ -1126,6 +1127,7 @@ const visible = useMemo(() => {
                       </button>
                     ))}
                   </nav>
+                  )}
                 </div>
               )}
 
