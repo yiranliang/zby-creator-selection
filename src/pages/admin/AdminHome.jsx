@@ -17,7 +17,7 @@ export default function AdminHome() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Link
           to="/admin/lookup"
-          className="group relative flex min-h-[200px] flex-col justify-between overflow-hidden rounded-3xl bg-white p-6 ring-1 ring-charcoal/[0.07] transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-charcoal/5 hover:ring-charcoal/20"
+          className="group relative flex min-h-[200px] flex-col justify-between overflow-hidden rounded-3xl bg-white p-6 ring-1 ring-charcoal/20 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-charcoal/5 hover:ring-charcoal/20"
         >
           <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-charcoal-light/60">
             01 · Lookup
@@ -40,7 +40,7 @@ export default function AdminHome() {
 
         <Link
           to="/admin/brands"
-          className="group relative flex min-h-[200px] flex-col justify-between overflow-hidden rounded-3xl bg-white p-6 ring-1 ring-charcoal/[0.07] transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-charcoal/5 hover:ring-charcoal/20"
+          className="group relative flex min-h-[200px] flex-col justify-between overflow-hidden rounded-3xl bg-white p-6 ring-1 ring-charcoal/20 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-charcoal/5 hover:ring-charcoal/20"
         >
           <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-charcoal-light/60">
             02 · Brands

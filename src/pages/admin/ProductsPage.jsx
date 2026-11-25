@@ -1510,7 +1510,7 @@ export default function ProductsPage() {
 
       {/* Cloud status — the list is empty until the first fetch lands */}
       {catalogueStatus === 'loading' && products.length === 0 && (
-        <div className="mb-4 animate-pulse rounded-2xl bg-white px-3.5 py-6 text-center text-[11.5px] text-charcoal-light ring-1 ring-charcoal/[0.07]">{t('Loading the catalogue…')}</div>
+        <div className="mb-4 animate-pulse rounded-2xl bg-white px-3.5 py-6 text-center text-[11.5px] text-charcoal-light ring-1 ring-charcoal/20">{t('Loading the catalogue…')}</div>
       )}
 
       {catalogueStatus === 'error' && (
@@ -1582,7 +1582,7 @@ export default function ProductsPage() {
               onChange={(e) => setQuery(e.target.value)}
               onPaste={handlePasteList}
               placeholder="搜索货号 / ASIN / id —— 或直接粘贴一列"
-              className="w-full rounded-full bg-white py-2.5 pl-9 pr-8 text-[12px] text-charcoal placeholder:text-charcoal-light/60 ring-1 ring-charcoal/[0.07] focus:outline-none focus:ring-charcoal/25"
+              className="w-full rounded-full bg-white py-2.5 pl-9 pr-8 text-[12px] text-charcoal placeholder:text-charcoal-light/60 ring-1 ring-charcoal/20 focus:outline-none focus:ring-charcoal/25"
             />
             {query && (
               <button
@@ -1642,7 +1642,7 @@ export default function ProductsPage() {
             onClick={() => setOpenFilter((open) => (open === 'tag' ? null : 'tag'))}
             aria-haspopup="true"
             aria-expanded={openFilter === 'tag'}
-            className="flex items-center gap-1.5 rounded-full bg-white py-2.5 pl-3 pr-2 text-[12px] ring-1 ring-charcoal/[0.07] transition hover:ring-charcoal/25"
+            className="flex items-center gap-1.5 rounded-full bg-white py-2.5 pl-3 pr-2 text-[12px] ring-1 ring-charcoal/20 transition hover:ring-charcoal/25"
           >
             <span className="text-[11px] text-charcoal-light">标签</span>
             <span className="max-w-[8rem] truncate text-charcoal">
@@ -1652,7 +1652,7 @@ export default function ProductsPage() {
           </button>
 
           {openFilter === 'tag' && (
-            <div className="absolute left-0 top-full z-30 mt-1 max-h-[22rem] w-56 overflow-y-auto rounded-xl bg-white p-1.5 shadow-xl shadow-charcoal/10 ring-1 ring-charcoal/10">
+            <div className="absolute left-0 top-full z-30 mt-1 max-h-[22rem] w-56 overflow-y-auto rounded-xl bg-white p-1.5 shadow-xl shadow-charcoal/10 ring-1 ring-charcoal/20">
               {tagMenuOptions.map((option) => (
                 <button
                   key={option.value}
@@ -1699,7 +1699,7 @@ export default function ProductsPage() {
             onClick={() => setOpenFilter((open) => (open === "status" ? null : "status"))}
             aria-haspopup="true"
             aria-expanded={openFilter === 'status'}
-            className="flex items-center gap-1.5 rounded-full bg-white py-2.5 pl-3 pr-2 text-[12px] ring-1 ring-charcoal/[0.07] transition hover:ring-charcoal/25"
+            className="flex items-center gap-1.5 rounded-full bg-white py-2.5 pl-3 pr-2 text-[12px] ring-1 ring-charcoal/20 transition hover:ring-charcoal/25"
           >
             <span className="text-[11px] text-charcoal-light">状态</span>
             <span className="text-charcoal">
@@ -1715,7 +1715,7 @@ export default function ProductsPage() {
           </button>
 
           {openFilter === 'status' && (
-            <div className="absolute right-0 top-full z-30 mt-1 w-48 rounded-xl bg-white p-1.5 shadow-xl shadow-charcoal/10 ring-1 ring-charcoal/10">
+            <div className="absolute right-0 top-full z-30 mt-1 w-48 rounded-xl bg-white p-1.5 shadow-xl shadow-charcoal/10 ring-1 ring-charcoal/20">
               {[
                 { key: 'soldOut', label: '只看断货', value: soldOutOnly, set: setSoldOutOnly },
                 { key: 'hidden', label: '只看已隐藏', value: hiddenOnly, set: setHiddenOnly },
@@ -1755,7 +1755,7 @@ export default function ProductsPage() {
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 py-2.5 text-[12px] font-medium text-charcoal/75 ring-1 ring-charcoal/10 transition hover:text-charcoal hover:ring-charcoal/20 active:scale-95"
+          className="flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 py-2.5 text-[12px] font-medium text-charcoal/75 ring-1 ring-charcoal/20 transition hover:text-charcoal hover:ring-charcoal/20 active:scale-95"
         >
           <Upload className="h-3.5 w-3.5" />批量导入
         </button>
@@ -1763,14 +1763,14 @@ export default function ProductsPage() {
         <button
           type="button"
           onClick={() => setSettingsOpen(true)}
-          className="flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 py-2.5 text-[12px] font-medium text-charcoal/75 ring-1 ring-charcoal/10 transition hover:text-charcoal hover:ring-charcoal/20 active:scale-95"
+          className="flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 py-2.5 text-[12px] font-medium text-charcoal/75 ring-1 ring-charcoal/20 transition hover:text-charcoal hover:ring-charcoal/20 active:scale-95"
         >
           设置
         </button>
       </div>
 
       {hiddenOnly && (
-        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl bg-charcoal/[0.04] px-3 py-2.5 ring-1 ring-charcoal/[0.07]">
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl bg-charcoal/[0.04] px-3 py-2.5 ring-1 ring-charcoal/20">
           <p className="min-w-0 flex-1 text-[11px] leading-snug text-charcoal/80">
             这里只显示<strong>已隐藏</strong>的商品（前台看不到）。勾选后点上方「显示」即可重新上架。
           </p>
@@ -1802,7 +1802,7 @@ export default function ProductsPage() {
       )}
 
       {/* Select-all + bulk actions */}
-      <div className="mt-1 flex flex-wrap items-center justify-between gap-2 border-b border-charcoal/[0.05] pb-2">
+      <div className="mt-1 flex h-8 items-center justify-between gap-2 overflow-x-auto whitespace-nowrap border-b border-charcoal/15">
         <label className="flex cursor-pointer select-none items-center gap-2 text-[11px] text-charcoal-light">
           <input
             type="checkbox"
@@ -1860,7 +1860,7 @@ export default function ProductsPage() {
             type="button"
             onClick={() => handleBulkHoliday(false)}
             disabled={bulkHolidayBusy}
-            className="rounded-full bg-white px-2.5 py-1 text-[10.5px] font-medium text-charcoal ring-1 ring-charcoal/10 transition hover:ring-charcoal/25 active:scale-95 disabled:opacity-40"
+            className="rounded-full bg-white px-2.5 py-1 text-[10.5px] font-medium text-charcoal ring-1 ring-charcoal/20 transition hover:ring-charcoal/25 active:scale-95 disabled:opacity-40"
           >
             取消节日特选
           </button>
@@ -2003,7 +2003,7 @@ export default function ProductsPage() {
                 className="h-4 w-4 shrink-0 cursor-pointer accent-charcoal md:absolute md:left-3 md:top-3 md:z-10 md:h-[18px] md:w-[18px] md:rounded md:bg-white/90 md:shadow-sm"
               />
 
-              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-charcoal/[0.07] bg-white md:h-auto md:w-full md:aspect-square">
+              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-charcoal/20 bg-white md:h-auto md:w-full md:aspect-square">
                 <img
                   src={product.image}
                   alt={product.name}
@@ -2134,7 +2134,7 @@ export default function ProductsPage() {
               </div>
 
               <div
-                className="flex shrink-0 items-center md:mt-auto md:w-full md:justify-end md:gap-0.5 md:border-t md:border-charcoal/[0.06] md:pt-1.5"
+                className="flex shrink-0 items-center md:mt-auto md:w-full md:justify-end md:gap-0.5 md:border-t md:border-charcoal/20 md:pt-1.5"
                   /* Every button in the row lives here — none of them should be
                    * a drag handle. */
                   onPointerDown={(e) => e.stopPropagation()}
@@ -2260,7 +2260,7 @@ export default function ProductsPage() {
         <button
           type="button"
           onClick={handleCopyJS}
-          className="flex items-center justify-center gap-2 rounded-full bg-white py-3 text-[12px] font-medium text-charcoal ring-1 ring-charcoal/10 transition hover:ring-charcoal/25 active:scale-[0.97]"
+          className="flex items-center justify-center gap-2 rounded-full bg-white py-3 text-[12px] font-medium text-charcoal ring-1 ring-charcoal/20 transition hover:ring-charcoal/25 active:scale-[0.97]"
         >
           <Copy className="h-4 w-4" />{t('Copy as products.js')}</button>
       </div>
@@ -2268,7 +2268,7 @@ export default function ProductsPage() {
       <button
         type="button"
         onClick={handleCopyAsinsJS}
-        className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-full bg-white py-2.5 text-[11.5px] font-medium text-charcoal/75 ring-1 ring-charcoal/10 transition hover:text-charcoal hover:ring-charcoal/25 active:scale-[0.98]"
+        className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-full bg-white py-2.5 text-[11.5px] font-medium text-charcoal/75 ring-1 ring-charcoal/20 transition hover:text-charcoal hover:ring-charcoal/25 active:scale-[0.98]"
       >
         <Copy className="h-3.5 w-3.5" />{t('Copy as asins.js')}</button>
 
@@ -3271,7 +3271,7 @@ function ImportPreviewDialog({
           </div>
         )}
 
-        <label className="mt-4 flex cursor-pointer items-start gap-2 rounded-xl bg-white px-3.5 py-3 ring-1 ring-charcoal/[0.07]">
+        <label className="mt-4 flex cursor-pointer items-start gap-2 rounded-xl bg-white px-3.5 py-3 ring-1 ring-charcoal/20">
           <input
             type="checkbox"
             checked={hideNewSkus}
@@ -3319,7 +3319,7 @@ function PreviewRow({ tone, label, value, unit = '个', hint }) {
   return (
     <div
       data-import-stat={tone}
-      className="flex items-center gap-2.5 rounded-xl bg-white px-3.5 py-2.5 ring-1 ring-charcoal/[0.07]"
+      className="flex items-center gap-2.5 rounded-xl bg-white px-3.5 py-2.5 ring-1 ring-charcoal/20"
     >
       <span
         data-import-value={tone}
@@ -3513,7 +3513,7 @@ export function DealImportPreviewDialog({
             <div className="text-[20px] font-semibold tabular-nums text-amber-700">{missingCount}</div>
             <div className="text-[10px] text-amber-800/70">未找到货号</div>
           </div>
-          <div className="rounded-xl bg-cream-dark/60 px-3 py-3 ring-1 ring-charcoal/10">
+          <div className="rounded-xl bg-cream-dark/60 px-3 py-3 ring-1 ring-charcoal/20">
             <div className="text-[20px] font-semibold tabular-nums text-charcoal-light">{problemCount}</div>
             <div className="text-[10px] text-charcoal-light/70">格式问题行</div>
           </div>

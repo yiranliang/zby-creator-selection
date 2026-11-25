@@ -138,7 +138,7 @@ export default function AdminLayout() {
         {brandId && (
           /* 品牌条吸顶：编辑靠下的商品时不用滚回顶部切档期。 */
           <div className="mt-5 -mx-5 mb-1 px-5 sm:-mx-7 sm:px-7">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-4 py-2 ring-1 ring-charcoal/[0.06]">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-4 py-2 ring-1 ring-charcoal/20">
               <div className="min-w-0">
                 <span className="text-[10px] uppercase tracking-[0.16em] text-charcoal-light/70">当前品牌</span>
                 <div className="truncate text-[15px] font-semibold text-charcoal">
@@ -174,24 +174,6 @@ export default function AdminLayout() {
                     )
                   })}
                 </div>
-                <label className="flex items-center gap-1 text-[11px] text-charcoal/60">
-                  选款上限
-                  <input
-                    key={`${brandId}-${brandEntry?.maxItems ?? ''}`}
-                    type="number"
-                    min="0"
-                    step="1"
-                    inputMode="numeric"
-                    defaultValue={brandEntry?.maxItems ?? ''}
-                    placeholder="不限"
-                    onBlur={(event) => saveBrandLimit(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter') event.currentTarget.blur()
-                    }}
-                    className="w-14 rounded-full border border-charcoal/15 bg-white px-2 py-1 text-right text-[11px] tabular-nums text-charcoal outline-none placeholder:text-charcoal/35 focus:border-charcoal/40"
-                  />
-                  件
-                </label>
                 <Link
                   to="/admin/brands"
                   className="rounded-full bg-white px-3 py-1.5 text-[11.5px] font-medium text-charcoal ring-1 ring-charcoal/15 transition hover:ring-charcoal/35"

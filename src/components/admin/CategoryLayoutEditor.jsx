@@ -150,7 +150,7 @@ export default function CategoryLayoutEditor({ model }) {
   )
 
   return (
-    <div className="border-t border-charcoal/[0.06] pt-5">
+    <div className="border-t border-charcoal/20 pt-5">
       <p className="text-[10.5px] leading-relaxed text-charcoal-light/80">
         这里的顺序就是前台 SHOP 菜单的顺序；点箭头展开分组。
       </p>

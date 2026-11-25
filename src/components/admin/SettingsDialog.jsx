@@ -79,7 +79,7 @@ export default function SettingsDialog({
       type="button"
       onClick={() => setOpenSection((current) => (current === key ? null : key))}
       aria-expanded={openSection === key}
-      className="flex w-full items-start justify-between gap-3 border-t border-charcoal/[0.06] pt-4 text-left first:border-t-0 first:pt-0"
+      className="flex w-full items-start justify-between gap-3 border-t border-charcoal/20 pt-4 text-left first:border-t-0 first:pt-0"
     >
       <span>
         <span className="block text-[13px] font-medium tracking-wider text-charcoal-light">

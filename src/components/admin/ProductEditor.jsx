@@ -966,7 +966,7 @@ export default function ProductEditor({
           role="status"
           aria-live="polite"
         >
-          <div className="flex items-center gap-2.5 rounded-full bg-white px-4 py-2.5 shadow-lg shadow-charcoal/10 ring-1 ring-charcoal/10">
+          <div className="flex items-center gap-2.5 rounded-full bg-white px-4 py-2.5 shadow-lg shadow-charcoal/10 ring-1 ring-charcoal/20">
             <span
               aria-hidden="true"
               className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-accent/25 border-t-accent"
@@ -1314,7 +1314,7 @@ export default function ProductEditor({
                   {(draft.extraCategories || []).map((name) => (
                     <span
                       key={name}
-                      className="inline-flex items-center gap-1 rounded-full bg-cream-dark px-2.5 py-1 text-[11.5px] text-charcoal ring-1 ring-charcoal/[0.06]"
+                      className="inline-flex items-center gap-1 rounded-full bg-cream-dark px-2.5 py-1 text-[11.5px] text-charcoal ring-1 ring-charcoal/20"
                     >
                       {name}
                       <button
@@ -1398,7 +1398,7 @@ export default function ProductEditor({
                         className="input-field min-w-0 flex-1 text-[13px]"
                       />
                       <span
-                        className="relative flex h-[38px] w-[38px] shrink-0 items-center justify-center overflow-hidden rounded-lg ring-1 ring-charcoal/10"
+                        className="relative flex h-[38px] w-[38px] shrink-0 items-center justify-center overflow-hidden rounded-lg ring-1 ring-charcoal/20"
                         style={{ backgroundColor: normaliseBadgeColor(draft.badgeColor) || '#2B2B2B' }}
                         title="Pick any color"
                       >
@@ -1436,7 +1436,7 @@ export default function ProductEditor({
                                 ? 'ring-2 ring-charcoal/70 ring-offset-1'
                                 : colourOnly
                                   ? 'ring-1 ring-charcoal/25 ring-offset-1'
-                                  : 'ring-1 ring-charcoal/10 hover:ring-charcoal/40'
+                                  : 'ring-1 ring-charcoal/20 hover:ring-charcoal/40'
                             }`}
                           >
                             {tpl.text}
@@ -1769,7 +1769,7 @@ export default function ProductEditor({
                                     aria-label={`删除 ${option || '这个颜色'}`}
                                     title="删除这个颜色（有 ASIN 时会先确认）"
                                     data-remove-option
-                                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-charcoal/55 ring-1 ring-charcoal/10 transition hover:bg-red-500 hover:text-white hover:ring-red-500 active:scale-95"
+                                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-charcoal/55 ring-1 ring-charcoal/20 transition hover:bg-red-500 hover:text-white hover:ring-red-500 active:scale-95"
                                   >
                                     <Close className="h-3.5 w-3.5" />
                                   </button>
@@ -1805,7 +1805,7 @@ export default function ProductEditor({
                                  是一个**看得见**的按钮：以前那个 10px、50% 透明度的
                                  图标在手机和笔记本上几乎等于不存在，运营反馈"根本没有
                                  删除按钮"。现在它有底色、有描边、有 24px 的点击区。 */
-                              className="flex items-center gap-0.5 rounded-full bg-white py-0.5 pl-2.5 pr-0.5 ring-1 ring-charcoal/10 transition focus-within:ring-charcoal/30 hover:ring-charcoal/25"
+                              className="flex items-center gap-0.5 rounded-full bg-white py-0.5 pl-2.5 pr-0.5 ring-1 ring-charcoal/20 transition focus-within:ring-charcoal/30 hover:ring-charcoal/25"
                             >
                               <input
                                 type="text"
@@ -1964,7 +1964,7 @@ export default function ProductEditor({
         </div>
 
         {/* Footer */}
-        <div className="shrink-0 border-t border-charcoal/[0.07] bg-cream px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:px-7 sm:pb-5">
+        <div className="shrink-0 border-t border-charcoal/20 bg-cream px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:px-7 sm:pb-5">
           <div className="flex gap-2">
             <button
               type="button"
@@ -2435,7 +2435,7 @@ function DealSection({
       )}
 
       {open && (
-        <div className="space-y-2.5 border-t border-charcoal/[0.06] px-3 py-3">
+        <div className="space-y-2.5 border-t border-charcoal/20 px-3 py-3">
           <div className="grid grid-cols-2 gap-2">
             <label className="block">
               <span className="text-[10px] font-medium text-charcoal-light">{t('Starts')}</span>
@@ -2588,7 +2588,7 @@ function AccSection({ hasAcc, accId, onChange, columnMissing }) {
       )}
 
       {open && (
-        <div className="space-y-2.5 border-t border-charcoal/[0.06] px-3 py-3">
+        <div className="space-y-2.5 border-t border-charcoal/20 px-3 py-3">
           <label className="block">
             <span className="text-[10px] font-medium text-charcoal-light">{t('Campaign ID')}</span>
             <input
@@ -2979,7 +2979,7 @@ function AsinSection({ savedSku, draftSku, ready, rows, extras, missing, renames
               )}
 
               {extras.length > 0 && (
-                <div className="mt-3 border-t border-charcoal/[0.06] pt-2">
+                <div className="mt-3 border-t border-charcoal/20 pt-2">
                   <p className="text-[10px] leading-relaxed text-charcoal-light">这些已经不在上面的规格里了 —— 删掉颜色之后，它的旧 ASIN 会留在这里。保存时会保留，所以在你补好替代行之前不会丢；点清除才会真的删掉。</p>
                   <div className="mt-1.5 space-y-1">
                     {extras.map((row) => (
