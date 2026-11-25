@@ -696,7 +696,7 @@ export default function SiteNav({
                     </button>
                   )}
                   {brands
-                    .filter((brand) => brandIds.length !== 1 || brand.id === brandIds[0])
+                    .filter((brand) => brandIds.length === 0)
                     .map((brand) => {
                       const active = brandIds.includes(brand.id)
                       return (

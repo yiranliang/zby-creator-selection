@@ -101,17 +101,6 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
       >
         <div className="relative flex h-14 w-full items-center gap-4 px-5 sm:h-16 sm:px-8">
           {/* Brand —— 点它回到 All products（和"点 logo 回首页"的通行习惯一致）。 */}
-          {brandIds.length === 1 && (
-            <button
-              type="button"
-              onClick={() => onBrandChange?.([])}
-              aria-label="All brands"
-              title="All brands"
-              className="-ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[16px] text-charcoal/70 transition hover:bg-charcoal/[0.06] hover:text-charcoal"
-            >
-              ←
-            </button>
-          )}
           <button
             type="button"
             onClick={() => onHome?.()}
@@ -165,7 +154,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
 
           {/* 品牌 logo：ZBY Group 右侧，只放图，点图即过滤（PC） */}
 
-          {brands.length > 1 && brandIds.length !== 1 && (
+          {brands.length > 1 && brandIds.length === 0 && (
             <div className="ml-1 hidden min-w-0 flex-1 items-center gap-5 overflow-x-auto lg:flex">
               {brandIds.length === 1 && (
                 <button

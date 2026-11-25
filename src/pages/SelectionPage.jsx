@@ -146,7 +146,8 @@ useEffect(() => {
   return () => window.removeEventListener('popstate', sync)
 }, [])
 
-const showBrandBadges = brandIds.length !== 1
+/* 单品牌 / 多品牌合并链接都是"这批货"，不做品牌区分；只有全品牌页才标品牌。 */
+const showBrandBadges = brandIds.length === 0
 
 /* 每品牌件数上限（brands.max_items）：
  *   全品牌视图 → 不限；单品牌 → 该品牌的值；多品牌 → 各品牌之和（跳过空值）。
