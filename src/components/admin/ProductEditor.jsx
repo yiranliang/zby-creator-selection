@@ -1413,7 +1413,7 @@ export default function ProductEditor({
                     </div>
 
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                      <span className="shrink-0 text-[10px] font-medium uppercase tracking-wider text-charcoal-light/60">{t('Quick fill')}</span>
+                      <span className="shrink-0 text-[12px] font-medium text-charcoal/70/60">{t('Quick fill')}</span>
                       {visibleTemplates.map((tpl) => {
                         const hex = normaliseBadgeColor(draft.badgeColor)
                         const exact =
@@ -1460,7 +1460,7 @@ export default function ProductEditor({
                       <button
                         type="button"
                         onClick={() => setComposerOpen((open) => !open)}
-                        className="rounded-full border border-dashed border-charcoal/25 px-2.5 py-1 text-[11px] text-charcoal-light transition hover:border-charcoal/45 hover:text-charcoal"
+                        className="rounded-full border border-dashed border-charcoal/25 px-2.5 py-1 text-[12px] text-charcoal/60 transition hover:border-charcoal/45 hover:text-charcoal"
                       >
                         {composerOpen ? '收起' : '新建标签'}
                       </button>
@@ -1592,13 +1592,13 @@ export default function ProductEditor({
             </div>
 
             {/* 颜色图可以直接拖成主图 —— 不说的话没人会去试。 */}
-            <p className="mt-2 text-[10px] leading-relaxed text-charcoal-light">
+            <p className="mt-2 text-[11px] leading-relaxed text-charcoal/45">
               把颜色卡片里的图拖到左边主图框，就会设为主图。
             </p>
 
             <div className="mt-3 space-y-3">
               {draft.specs.length === 0 && (
-                <p className="rounded-xl bg-cream-dark/60 px-3 py-3 text-[11px] text-charcoal-light">{t('No options — this product is one-size / single variant.')}</p>
+                <p className="rounded-xl bg-cream-dark/60 px-3 py-3 text-[12px] text-charcoal/60">{t('No options — this product is one-size / single variant.')}</p>
               )}
 
               {draft.specs.map((group, gi) => {
@@ -1680,7 +1680,7 @@ export default function ProductEditor({
                     </div>
 
                     {colourGroup && (
-                      <p className="mt-2 text-[10px] leading-relaxed text-charcoal-light">{t('Optional image URL per colour. Leave blank to use the main image.')}</p>
+                      <p className="mt-2 text-[11px] leading-relaxed text-charcoal/45">{t('Optional image URL per colour. Leave blank to use the main image.')}</p>
                     )}
 
                     {/* Colour options get a URL field + live thumbnail; every
@@ -1790,7 +1790,7 @@ export default function ProductEditor({
                         <button
                           type="button"
                           onClick={() => addOption(gi)}
-                          className="flex items-center justify-center gap-0.5 rounded-lg border border-dashed border-charcoal/20 px-2.5 py-2 text-[11px] text-charcoal-light transition hover:border-charcoal/40 hover:text-charcoal"
+                          className="flex items-center justify-center gap-0.5 rounded-lg border border-dashed border-charcoal/20 px-2.5 py-2 text-[12px] text-charcoal/60 transition hover:border-charcoal/40 hover:text-charcoal"
                         >
                           <Plus className="h-2.5 w-2.5" />{t('Add colour')}</button>
                       </div>
@@ -1833,7 +1833,7 @@ export default function ProductEditor({
                         <button
                           type="button"
                           onClick={() => addOption(gi)}
-                          className="flex items-center gap-0.5 rounded-full border border-dashed border-charcoal/20 px-2.5 py-1 text-[11px] text-charcoal-light transition hover:border-charcoal/40 hover:text-charcoal"
+                          className="flex items-center gap-0.5 rounded-full border border-dashed border-charcoal/20 px-2.5 py-1 text-[12px] text-charcoal/60 transition hover:border-charcoal/40 hover:text-charcoal"
                         >
                           <Plus className="h-2.5 w-2.5" />{t('Add')}</button>
                       </div>
@@ -1845,7 +1845,7 @@ export default function ProductEditor({
             </div>
 
             {variantCount > 0 && (
-              <p className="mt-2 text-[10px] text-charcoal-light">
+              <p className="mt-2 text-[11px] text-charcoal/55">
                 {variantCount} colour {variantCount === 1 ? 'photo' : 'photos'} set · these
                 swap on the storefront when a creator picks that colour.
               </p>
@@ -2021,7 +2021,7 @@ export default function ProductEditor({
                   <span className="font-medium tabular-nums">{optionPrompt.keys.length}</span>{' '}
                   条 ASIN 关联，确认吗？
                 </p>
-                <p className="mt-1 text-[11px] leading-relaxed text-charcoal-light">
+                <p className="mt-1 text-[12px] leading-relaxed text-charcoal/60">
                   保存后生效；取消不会改动任何数据。
                 </p>
                 <ul className="mt-3 max-h-32 space-y-0.5 overflow-y-auto rounded-lg bg-cream-dark/60 px-2.5 py-2 text-[10.5px] leading-relaxed text-charcoal-light">
@@ -2038,7 +2038,7 @@ export default function ProductEditor({
                   「<span className="font-medium">{optionPrompt.to}</span>」已经存在。把「
                   <span className="font-medium">{optionPrompt.from}</span>」合并进去吗？
                 </p>
-                <p className="mt-1 text-[11px] leading-relaxed text-charcoal-light">
+                <p className="mt-1 text-[12px] leading-relaxed text-charcoal/60">
                   {optionPrompt.moves.length} 条 ASIN 会搬到「{optionPrompt.to}」。
                   {optionPrompt.conflicts.length > 0
                     ? `其中 ${optionPrompt.conflicts.length} 条两边都有且不是同一个 ASIN，需要你决定保留哪个 —— 选错会把订单指向另一个 listing。`
@@ -2248,7 +2248,7 @@ function TeaserSection({ isTeaser, onChange, columnMissing }) {
               <span className="rounded-full bg-charcoal px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-cream">开启中</span>
             )}
           </div>
-          <p className="mt-0.5 text-[10px] leading-relaxed text-charcoal-light">前台能看到，但尺码锁住、不能加入选品单。</p>
+          <p className="mt-0.5 text-[11px] leading-relaxed text-charcoal/45">前台能看到，但尺码锁住、不能加入选品单。</p>
         </div>
         <button
           type="button"
@@ -2417,12 +2417,12 @@ function DealSection({
       </div>
 
       {!open && !armed && (
-        <p className="px-3 pb-2.5 text-[10px] leading-relaxed text-charcoal-light">到了你设的时间窗就自动生效。关掉等于不存这两列 —— 下面的日期会被清空。</p>
+        <p className="px-3 pb-2.5 text-[11px] leading-relaxed text-charcoal/45">到了你设的时间窗就自动生效。关掉等于不存这两列 —— 下面的日期会被清空。</p>
       )}
 
       {/* 多档期提示：编辑器只显示"最早开始的那一档"，其余在档期页。 */}
       {slotCount > 1 && (
-        <p className="px-3 pb-2.5 text-[10px] leading-relaxed text-charcoal-light">
+        <p className="px-3 pb-2.5 text-[11px] leading-relaxed text-charcoal/45">
           这件商品共有 <strong className="text-charcoal">{slotCount}</strong> 个档期，
           这里显示的是最早开始的那一档 ·
           <a
@@ -2584,7 +2584,7 @@ function AccSection({ hasAcc, accId, onChange, columnMissing }) {
       </div>
 
       {!open && !hasAcc && (
-        <p className="px-3 pb-2.5 text-[10px] leading-relaxed text-charcoal-light">开启后详情页会出现一张 ACC 卡片（带复制按钮）。商品卡片上不显示 ACC 标签。</p>
+        <p className="px-3 pb-2.5 text-[11px] leading-relaxed text-charcoal/45">开启后详情页会出现一张 ACC 卡片（带复制按钮）。商品卡片上不显示 ACC 标签。</p>
       )}
 
       {open && (
@@ -2601,7 +2601,7 @@ function AccSection({ hasAcc, accId, onChange, columnMissing }) {
             />
           </label>
 
-          <p className="text-[10px] leading-relaxed text-charcoal-light">
+          <p className="text-[11px] leading-relaxed text-charcoal/45">
             详情页会显示这个 ID，旁边有一个
             <span className="font-medium text-charcoal/70">{t('Copy ID')}</span> 按钮。
             关掉开关会把卡片一起隐藏，但 ID 会留着 —— 别处没有存它的地方。
@@ -2663,10 +2663,10 @@ function StockSection({ product, soldOut, onChange }) {
       {open && (
         <div className="mt-2 rounded-xl bg-white p-3 ring-1 ring-charcoal/5">
           {!combos.length ? (
-            <p className="text-[11px] text-charcoal-light">{t('Add a colour or a size above first — there is nothing to mark yet.')}</p>
+            <p className="text-[12px] text-charcoal/60">{t('Add a colour or a size above first — there is nothing to mark yet.')}</p>
           ) : (
             <>
-              <p className="text-[10px] leading-relaxed text-charcoal-light">勾掉断货的组合。这些组合仍留在前台，只是变灰、不可选 —— 其余组合照常可买。点颜色名或尺码名可以整行切换。</p>
+              <p className="text-[11px] leading-relaxed text-charcoal/45">勾掉断货的组合。这些组合仍留在前台，只是变灰、不可选 —— 其余组合照常可买。点颜色名或尺码名可以整行切换。</p>
 
               {/* One axis only — a single row of chips, not a 1 × N table */}
               {!colours.length || !sizes.length ? (
@@ -2758,7 +2758,7 @@ function StockSection({ product, soldOut, onChange }) {
               )}
 
               <div className="mt-2.5 flex items-center justify-between">
-                <span className="text-[10px] text-charcoal-light/70">
+                <span className="text-[11px] text-charcoal/55/70">
                   {combos.length} {combos.length === 1 ? 'combination' : 'combinations'}
                 </span>
                 <button
@@ -2851,7 +2851,7 @@ function AsinSection({ savedSku, draftSku, ready, rows, extras, missing, renames
               {missing ? `缺 ${missing} 个` : `已填 ${filled} / ${rows.length}`}
             </span>
           ) : (
-            <span className="truncate text-[10px] text-charcoal-light">
+            <span className="truncate text-[11px] text-charcoal/55">
               {state === 'unavailable'
                 ? 'could not be loaded'
                 : state === 'nosku'
@@ -2869,7 +2869,7 @@ function AsinSection({ savedSku, draftSku, ready, rows, extras, missing, renames
 
       <div className="mt-2">
           {state !== 'ready' ? (
-            <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-charcoal-light">
+            <p className="flex items-start gap-1.5 text-[12px] leading-relaxed text-charcoal/60">
               <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" />
               {state === 'unavailable'
                 ? 'The ASIN table could not be read. Saving will leave the stored ASINs untouched — reload the console and try again.'
@@ -2879,7 +2879,7 @@ function AsinSection({ savedSku, draftSku, ready, rows, extras, missing, renames
             </p>
           ) : (
             <>
-              <p className="text-[10px] leading-relaxed text-charcoal-light">每个"颜色 + 尺码"对应一个 ASIN。左边新加的颜色或尺码会实时出现在这里。还没有 listing 的先留空 —— 会一直标成缺失。</p>
+              <p className="text-[11px] leading-relaxed text-charcoal/45">每个"颜色 + 尺码"对应一个 ASIN。左边新加的颜色或尺码会实时出现在这里。还没有 listing 的先留空 —— 会一直标成缺失。</p>
 
               {/* "缺 ASIN = 前台视为断货"——运营得先知道留空的下场，否则会以为
                   只是"待补"，红人却已经选不到了。 */}
@@ -2980,12 +2980,12 @@ function AsinSection({ savedSku, draftSku, ready, rows, extras, missing, renames
 
               {extras.length > 0 && (
                 <div className="mt-3 border-t border-charcoal/20 pt-2">
-                  <p className="text-[10px] leading-relaxed text-charcoal-light">这些已经不在上面的规格里了 —— 删掉颜色之后，它的旧 ASIN 会留在这里。保存时会保留，所以在你补好替代行之前不会丢；点清除才会真的删掉。</p>
+                  <p className="text-[11px] leading-relaxed text-charcoal/45">这些已经不在上面的规格里了 —— 删掉颜色之后，它的旧 ASIN 会留在这里。保存时会保留，所以在你补好替代行之前不会丢；点清除才会真的删掉。</p>
                   <div className="mt-1.5 space-y-1">
                     {extras.map((row) => (
                       <div key={row.key} className="flex items-center gap-2">
                         <span
-                          className="w-[38%] shrink-0 truncate text-[11px] text-charcoal-light"
+                          className="w-[38%] shrink-0 truncate text-[12px] text-charcoal/60"
                           title={row.label}
                         >
                           {row.label}
@@ -3013,7 +3013,7 @@ function AsinSection({ savedSku, draftSku, ready, rows, extras, missing, renames
                     Saving moves these ASINs to {draftSku}
                   </span>
                 ) : (
-                  <span className="text-[10px] text-charcoal-light/70">{t('Saved with the product — one save writes both tables.')}</span>
+                  <span className="text-[11px] text-charcoal/55/70">{t('Saved with the product — one save writes both tables.')}</span>
                 )}
               </div>
             </>
