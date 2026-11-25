@@ -30,10 +30,10 @@ function BottomBar({ styles, variants, units, onOpenCart, onGenerate }) {
         .join(' · ')
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40">
+    <div className="fixed bottom-4 right-4 z-40 sm:bottom-6 sm:right-6">
 
-      <div className="border-t border-charcoal/[0.06] bg-cream">
-        <div className="flex w-full items-center justify-between gap-3 px-5 pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-3 sm:px-8">
+      <div className="overflow-hidden rounded-full border border-charcoal/20 bg-white shadow-lg shadow-charcoal/10">
+        <div className="flex w-full items-center justify-between gap-3 gap-2 px-2 py-1.5 sm:px-3">
           {/* Count → opens the cart */}
           <button
             type="button"
