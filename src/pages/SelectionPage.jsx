@@ -449,6 +449,26 @@ const {
     [hiddenCategories],
   )
 
+  /* 自定义标签入口：只保留当前品牌下真的有商品的。 */
+  const navTagEntries = useMemo(() => {
+    const list = Array.isArray(navTags) ? navTags.filter((item) => item.show !== false) : []
+    if (!list.length) return []
+    const tokensOf = (product) =>
+      String(product?.tag || '')
+        .split(/[,，、|]/)
+        .map((word) => word.trim().toLowerCase())
+        .filter(Boolean)
+    return list
+      .map((item) => {
+        const want = item.name.toLowerCase()
+        return {
+          name: item.name,
+          count: catalogue.filter((product) => tokensOf(product).includes(want)).length,
+        }
+      })
+      .filter((item) => item.count > 0)
+  }, [navTags, catalogue])
+
   const categoryList = useMemo(() => {
     // Follow the managed category order so the rail never reshuffles when
     // products are added, and picks up renames immediately. Categories the
@@ -649,6 +669,21 @@ const {
       )
     }
 
+
+    /* 自定义标签视图（后台 nav_tags）：按 product.tag 分词匹配。 */
+    if (typeof activeCategory === 'string' && activeCategory.startsWith('tag:')) {
+      const want = activeCategory.slice('tag:'.length).trim().toLowerCase()
+      const hasTag = (product) =>
+        String(product?.tag || '')
+          .split(/[,，、|]/)
+          .map((word) => word.trim().toLowerCase())
+          .includes(want)
+      return filterCatalogue(catalogue, {
+        category: 'All',
+        query: deferredQuery,
+        uncategorised: UNCATEGORISED,
+      }).filter(hasTag)
+    }
 
     /* 分组视图（点导航上的 TOPS / BOTTOMS / …）：该分组下所有分类的商品。 */
     if (typeof activeCategory === 'string' && activeCategory.startsWith('group:')) {

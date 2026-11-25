@@ -618,6 +618,24 @@ export default function SiteNav({
           SURPRISE ME
         </button>
 
+        {navTags.map((item) => {
+          const value = `tag:${item.name}`
+          const on = active === value
+          return (
+            <button
+              key={item.name}
+              type="button"
+              onClick={() => select(value)}
+              aria-pressed={on}
+              className={`inline-flex items-center py-2 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors ${
+                on ? 'text-charcoal' : 'text-charcoal-light hover:text-charcoal'
+              }`}
+            >
+              {item.name}
+            </button>
+          )
+        })}
+
         {[...visibleTags]
           .sort(
             (a, b) =>
