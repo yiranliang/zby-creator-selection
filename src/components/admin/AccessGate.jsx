@@ -146,7 +146,7 @@ export function AccessGate({ error: initialError = '' }) {
               Admin access
             </h1>
             <p className="mt-2 max-w-[300px] text-[12.5px] leading-relaxed text-charcoal-light">
-              This area is for the Saodimallsu team. Sign in with your admin account to open the
+              This area is for the ZBY PR Team. Sign in with your admin account to open the
               console.
             </p>
           </div>

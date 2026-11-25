@@ -12,7 +12,6 @@ export default function AdminHome() {
   return (
     <div className="mx-auto w-full max-w-4xl">
       <header className="mb-7">
-        <h1 className="text-[24px] font-semibold tracking-tight text-charcoal">管理后台</h1>
       </header>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

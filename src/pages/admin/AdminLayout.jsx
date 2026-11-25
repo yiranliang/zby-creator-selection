@@ -84,7 +84,7 @@ export default function AdminLayout() {
               {/* 编辑商品时要能随手解码：右上角常驻入口 */}
             <NavLink
               to="/admin/lookup"
-              className="mr-1 flex items-center gap-1 rounded-full bg-cream-dark px-3 py-1.5 text-[11.5px] font-medium text-charcoal transition hover:bg-charcoal/10"
+              className="mr-1 flex items-center gap-1 rounded-full bg-charcoal/[0.06] px-3 py-1.5 text-[12px] font-medium text-charcoal transition hover:bg-charcoal/10"
             >
               <Search className="h-3 w-3" />
               查询商品码
@@ -92,7 +92,7 @@ export default function AdminLayout() {
             <button
               type="button"
               onClick={signOut}
-              className="flex items-center gap-1 rounded-full bg-cream-dark/80 px-2.5 py-1 text-[10.5px] font-medium text-charcoal-light transition hover:bg-cream-dark hover:text-charcoal active:scale-95"
+              className="flex items-center gap-1 rounded-full bg-charcoal/[0.06] px-3 py-1.5 text-[12px] font-medium text-charcoal-light transition hover:bg-cream-dark hover:text-charcoal active:scale-95"
             >
               <LogOut className="h-3 w-3" />
               {t('Log out')}
@@ -169,7 +169,7 @@ export default function AdminLayout() {
         )}
 
         {/* Tabs：只在大厅/首页显示；进了品牌控制台就收起，避免误跳。 */}
-        {!brandId && pathname !== '/admin' && (
+        {!brandId && pathname !== '/admin' && pathname !== '/admin/brands' && (
         <nav className="mt-5 flex gap-1 rounded-full bg-cream-dark/80 p-1">
           {TABS.map(({ to, label, icon: Icon, end }) => (
             <NavLink
@@ -177,10 +177,10 @@ export default function AdminLayout() {
               to={to}
               end={end}
               className={({ isActive }) =>
-                `flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[12px] font-medium transition ${
+                `flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[13.5px] font-medium transition ${
                   isActive
                     ? 'bg-white text-charcoal shadow-sm'
-                    : 'text-charcoal-light hover:text-charcoal'
+                    : 'text-charcoal/70 hover:text-charcoal'
                 }`
               }
             >

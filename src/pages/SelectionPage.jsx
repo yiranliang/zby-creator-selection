@@ -780,21 +780,35 @@ const colourOptions = useMemo(() => {
   return [...seen.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
 }, [filtered])
 
-const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', 'One Size']
+/* 2XL/3XL 是同一档的另一种写法：先归一，再排序，避免 XXL 排在 3XL 后面。 */
+const normaliseSize = (value) => {
+  const raw = String(value || '').trim()
+  const key = raw.toUpperCase()
+  if (key === '2XL' || key === 'XXL') return 'XXL'
+  if (key === '3XL' || key === 'XXXL') return 'XXXL'
+  if (key === 'ONE SIZE' || key === 'FREE-SIZE' || key === 'FREE SIZE') return 'Free-size'
+  return raw
+}
+const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', 'Free-size']
 const sizeOptions = useMemo(() => {
   const counts = new Map()
   for (const product of filtered) {
     const values = product.specs?.Size
     if (!Array.isArray(values)) continue
     for (const value of values) {
-      const key = String(value)
+      const key = normaliseSize(value)
       counts.set(key, (counts.get(key) || 0) + 1)
     }
   }
   return [...counts.entries()].sort((a, b) => {
     const ia = SIZE_ORDER.indexOf(a[0])
     const ib = SIZE_ORDER.indexOf(b[0])
-    return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib)
+    if (ia !== -1 || ib !== -1) return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib)
+    /* 数字码（2/4/6/8…）按数值排，不要按字符串排。 */
+    const na = Number(a[0])
+    const nb = Number(b[0])
+    if (Number.isFinite(na) && Number.isFinite(nb)) return na - nb
+    return a[0].localeCompare(b[0])
   })
 }, [filtered])
 
