@@ -984,7 +984,7 @@ const visible = useMemo(() => {
                 onToggle={() => toggleSection('category')}
               />
               {sidebarOpen.category && (
-                <nav className="mt-2 space-y-1">
+                <nav className="mt-2 space-y-1 pl-3">
                   {sidebarGroups.map((group) => {
                     const holdsActive = group.items.some((item) => item.name === activeCategory)
                     const open = openGroups[group.title] ?? holdsActive
@@ -996,7 +996,7 @@ const visible = useMemo(() => {
                             setOpenGroups((current) => ({ ...current, [group.title]: !open }))
                           }
                           aria-expanded={open}
-                          className="flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[13px] font-semibold text-charcoal"
+                          className="flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[13px] font-normal text-charcoal"
                         >
                           <span className="truncate capitalize">{group.title}</span>
                           <span className="shrink-0 text-[11px] tabular-nums text-charcoal/45">
