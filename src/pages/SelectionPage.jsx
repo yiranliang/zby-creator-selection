@@ -1287,15 +1287,21 @@ const visible = useMemo(() => {
               Collection
             </button>
           </li>
-          <li aria-hidden="true" className="text-charcoal/30">›</li>
-          <li className="font-medium uppercase tracking-[0.04em] text-charcoal">
-            {isFeaturedView ? 'Featured' : activeCategory === 'All' ? 'Shop' : activeCategory}
-          </li>
+          {/* 在 Shop（All）视图下，Collection 就是终点，不再多一个重复的末级。 */}
+          {!(activeCategory === 'All' && !isFeaturedView) && (
+            <>
+              <li aria-hidden="true" className="text-charcoal/30">›</li>
+              <li className="font-medium uppercase tracking-[0.04em] text-charcoal">
+                {isFeaturedView ? 'Featured' : activeCategory}
+              </li>
+            </>
+          )}
         </ol>
       </nav>
 
       {/* Bottom padding keeps the sticky bar off the last row */}
-      {/* 手机端：Filter & sort 入口 + 视图切换（PC 有常驻左栏，不显示） */}
+      {/* 手机端：Filter & sort 入口 + 视图切换（PC 有常驻左栏，不显示；Featured 不需要） */}
+      {!isFeaturedView && (
       <div className="mx-auto flex w-full max-w-[88rem] items-center justify-between gap-3 px-5 pt-4 lg:hidden sm:px-8">
         <button
           type="button"
@@ -1329,6 +1335,7 @@ const visible = useMemo(() => {
           </div>
         </div>
       </div>
+      )}
 
       {/* 手机筛选抽屉 */}
       {filtersOpen && (

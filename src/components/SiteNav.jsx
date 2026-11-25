@@ -100,6 +100,16 @@ export default function SiteNav({
     }, 200)
   }
 
+  /* 抽屉打开时锁住页面滚动，避免背景跟着滚。 */
+  useEffect(() => {
+    if (!drawer) return undefined
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previous
+    }
+  }, [drawer])
+
   useEffect(() => {
     if (!drawer && !openMenu) return undefined
     const onKey = (event) => {
