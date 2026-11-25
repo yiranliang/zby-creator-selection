@@ -484,6 +484,13 @@ const {
   /** 所有入口都是单选：换视图 = 换 activeCategory。 */
   const handleViewChange = (value) => {
     setActiveCategory(value)
+    /* 换分类/分组 = 换货盘：旧的筛选条件不再有意义，一并清掉。 */
+    setColourFilter([])
+    setSizeFilter([])
+    setPriceMin('')
+    setPriceMax('')
+    setColourShown(12)
+    setSizeShown(12)
     /* 进 SALE 时把专区收敛到点击的那一个，否则"两个专区都给"会让
      * Limited Deals 和大促混在同一屏里。 */
     if (value === DEALS_TAB) setSaleZone('deals')
