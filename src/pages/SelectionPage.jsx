@@ -629,6 +629,25 @@ const {
     }
 
 
+    /* 分组视图（点导航上的 TOPS / BOTTOMS / …）：该分组下所有分类的商品。 */
+    if (typeof activeCategory === 'string' && activeCategory.startsWith('group:')) {
+      const title = activeCategory.slice('group:'.length)
+      const members = new Set(
+        Object.entries(categoryGroups || {})
+          .filter(([, group]) => String(group) === title)
+          .map(([name]) => name),
+      )
+      return filterCatalogue(catalogue, {
+        category: 'All',
+        query: deferredQuery,
+        uncategorised: UNCATEGORISED,
+      }).filter((product) =>
+        (Array.isArray(product.categories) ? product.categories : [product.category]).some((name) =>
+          members.has(String(name)),
+        ),
+      )
+    }
+
     /* New / Bestseller / Holiday Picks：纯前端标签过滤，不发请求。 */
     if (isTagView(activeCategory)) {
       return filterCatalogue(tagViewProducts(catalogue, activeCategory, tagIndex), {

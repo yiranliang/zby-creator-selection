@@ -515,7 +515,10 @@ export default function SiteNav({
             >
               <button
                 type="button"
-                onClick={() => setOpenGroupMenu(open ? null : entry.id)}
+                onClick={() => {
+                  select(`group:${entry.group.title}`)
+                  setOpenGroupMenu(null)
+                }}
                 aria-haspopup="true"
                 aria-expanded={open}
                 className={`inline-flex items-center gap-1 py-2 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors ${
