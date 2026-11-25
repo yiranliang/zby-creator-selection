@@ -37,9 +37,10 @@ export default function SettingsDialog({
   const [tab, setTab] = useState('storefront')
   const [draftLimit, setDraftLimit] = useState('')
   const [limitDraft, setLimitDraft] = useState(String(settings?.bestsellerLimit ?? 20))
-  const [navTagDraft, setNavTagDraft] = useState(
-    (settings?.navTags || []).map((item) => item.name).join('\n'),
+  const [navTagList, setNavTagList] = useState(() =>
+    (settings?.navTags || []).map((item) => item.name),
   )
+  const [navTagInput, setNavTagInput] = useState('')
   const [navSaving, setNavSaving] = useState(false)
   const [hiddenDraft, setHiddenDraft] = useState(() => new Set(settings?.hiddenCategories || []))
   const [hiddenTagDraft, setHiddenTagDraft] = useState(() => new Set(settings?.hiddenTags || []))
@@ -309,28 +310,70 @@ export default function SettingsDialog({
 
             <section className={card}>
               <h3 className={cardTitle}>自定义标签导航</h3>
-              <textarea
-                rows={4}
-                value={navTagDraft}
-                onChange={(event) => setNavTagDraft(event.target.value)}
-                className="mt-2 w-full rounded-md border border-charcoal/20 px-2 py-1.5 text-[12px] text-charcoal"
-                placeholder="New\nBestseller"
-              />
-              <div className="mt-2 flex justify-end">
+              <div className="mt-3 space-y-1">
+                {["NEW", "BEST SELLER", "AMAZON'S CHOICE"].map((name) => (
+                  <div
+                    key={name}
+                    className="flex items-center justify-between rounded-lg px-2 py-1.5 text-[12px] text-charcoal/50"
+                  >
+                    <span>{name}</span>
+                  </div>
+                ))}
+                {navTagList.map((name) => (
+                  <div
+                    key={name}
+                    className="flex items-center justify-between rounded-lg bg-charcoal/[0.03] px-2 py-1.5 text-[12px] text-charcoal"
+                  >
+                    <span className="truncate">{name}</span>
+                    <button
+                      type="button"
+                      aria-label={`删除 ${name}`}
+                      onClick={() => setNavTagList((current) => current.filter((item) => item !== name))}
+                      className="shrink-0 text-[12px] text-charcoal/40 hover:text-charcoal"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-3 flex items-center gap-2">
+                <input
+                  type="text"
+                  value={navTagInput}
+                  onChange={(event) => setNavTagInput(event.target.value)}
+                  placeholder="新增标签"
+                  maxLength={32}
+                  className="min-w-0 flex-1 rounded-md border border-charcoal/20 px-2 py-1.5 text-[12px] text-charcoal"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const raw = navTagInput.trim()
+                    const words = raw.split(/\s+/).filter(Boolean)
+                    if (!/^[A-Za-z0-9 ]+$/.test(raw) || words.length === 0 || words.length > 3) return
+                    if (navTagList.some((item) => item.toLowerCase() === raw.toLowerCase())) return
+                    setNavTagList((current) => [...current, raw])
+                    setNavTagInput('')
+                  }}
+                  className="shrink-0 rounded-full border border-charcoal/20 px-3 py-1.5 text-[12px] font-medium text-charcoal"
+                >
+                  添加
+                </button>
                 <button
                   type="button"
                   disabled={navSaving}
                   onClick={async () => {
                     setNavSaving(true)
                     try {
-                      await setNavTags(navTagDraft.split('\n'))
+                      await setNavTags(navTagList)
                     } finally {
                       setNavSaving(false)
                     }
                   }}
-                  className="rounded-full bg-charcoal px-3 py-1.5 text-[12px] font-medium text-white disabled:opacity-50"
+                  className="shrink-0 rounded-full bg-charcoal px-3 py-1.5 text-[12px] font-medium text-white disabled:opacity-50"
                 >
-                  保存标签导航
+                  保存
                 </button>
               </div>
             </section>
