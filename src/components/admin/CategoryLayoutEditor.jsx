@@ -59,7 +59,11 @@ export default function CategoryLayoutEditor({ model }) {
         value={draftName}
         autoFocus
         onChange={(event) => setDraftName(event.target.value)}
-        onBlur={commitEdit}
+        onBlur={(event) => {
+        /* 点到"保存/取消"时不靠失焦提交，交给按钮决定。 */
+        if (event.relatedTarget?.dataset?.editAction) return
+        commitEdit()
+      }}
         onKeyDown={(event) => {
           if (event.key === 'Enter') commitEdit()
           if (event.key === 'Escape') setEditing(null)
@@ -70,8 +74,25 @@ export default function CategoryLayoutEditor({ model }) {
       <span className="min-w-0 flex-1 truncate text-[12px] text-charcoal">{name}</span>
     )
 
+  const groupTitles = [...new Set(Object.values(model.groupsOf || {}).filter(Boolean))]
+
   const renderActions = (kind, index, length, name, handlers) => (
     <span className="flex shrink-0 items-center gap-0.5">
+      {kind === 'category' && model.setCategoryGroup && groupTitles.length > 0 && (
+        <select
+          value={model.groupsOf?.[name] || ''}
+          onChange={(event) => model.setCategoryGroup(name, event.target.value)}
+          aria-label={`把 ${name} 移到分组`}
+          className="max-w-[86px] rounded border border-charcoal/15 bg-white px-1 py-0.5 text-[11px] text-charcoal/70"
+        >
+          <option value="">未分组</option>
+          {groupTitles.map((title) => (
+            <option key={title} value={title}>
+              {title}
+            </option>
+          ))}
+        </select>
+      )}
       <button
         type="button"
         onClick={() => handlers.move?.(name, -1)}
