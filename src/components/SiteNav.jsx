@@ -512,7 +512,6 @@ export default function SiteNav({
               key={entry.id}
               className={`relative ${NAV_ORDER_CLASS[entry.id] || ''}`}
               onMouseEnter={() => setOpenGroupMenu(entry.id)}
-              onMouseLeave={() => setOpenGroupMenu(null)}
             >
               <button
                 type="button"
@@ -525,31 +524,48 @@ export default function SiteNav({
                 <span aria-hidden="true" className="text-[9px]">▾</span>
               </button>
 
-              {open && (
-                <div className="absolute left-0 top-full z-40 w-56 pt-1">
-                  <div className="rounded-xl border border-charcoal/15 bg-white p-1.5 shadow-xl">
-                    {entry.group.items.map((item) => (
-                      <button
-                        key={item.value}
-                        type="button"
-                        onClick={() => {
-                          select(item.value)
-                          setOpenGroupMenu(null)
-                        }}
-                        className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] text-charcoal/75 transition hover:bg-charcoal/[0.05] hover:text-charcoal"
-                      >
-                        <span className="truncate">{item.label}</span>
-                        <span className="shrink-0 text-[11px] tabular-nums text-charcoal/40">
-                          {item.count}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
           )
         })}
+
+        {/* 整行下拉：参考独立站的做法 —— 面板铺满宽度、下方压一层半透明遮罩 */}
+        {openGroupMenu &&
+          (() => {
+            const active = NAV_CATEGORY_MENUS.find((entry) => entry.id === openGroupMenu)
+            if (!active) return null
+            return (
+              <>
+                <div
+                  aria-hidden="true"
+                  onClick={() => setOpenGroupMenu(null)}
+                  className="fixed inset-0 top-[var(--site-nav-h,4rem)] z-30 bg-charcoal/25"
+                />
+                <div
+                  className="fixed inset-x-0 top-[var(--site-nav-h,4rem)] z-40 border-b border-charcoal/15 bg-white shadow-xl shadow-charcoal/10"
+                  onMouseLeave={() => setOpenGroupMenu(null)}
+                >
+                  <div className="mx-auto w-full max-w-[88rem] px-5 py-7 sm:px-8">
+                    <ul className="grid grid-cols-2 gap-x-10 gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
+                      {active.group.items.map((item) => (
+                        <li key={item.value}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              select(item.value)
+                              setOpenGroupMenu(null)
+                            }}
+                            className="text-[13px] uppercase tracking-[0.08em] text-charcoal/80 transition hover:text-charcoal"
+                          >
+                            {item.label}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </>
+            )
+          })()}
 
         {[...visibleTags]
           .sort(
