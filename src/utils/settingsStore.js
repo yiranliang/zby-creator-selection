@@ -25,6 +25,7 @@ export const SETTING_KEYS = {
   holidayLabel: 'holiday_label',
   bestsellerLimit: 'bestseller_limit',
   navTags: 'nav_tags',
+  hiddenCategories: 'hidden_categories',
 }
 
 /** 一份完整的默认值。`cache` 始终是它的超集，组件可以直接读字段。 */
@@ -35,6 +36,8 @@ const DEFAULTS = {
   bestsellerLimit: 20,
   /* 自定义标签导航：JSON 数组 [{name, show}]，缺省空。 */
   navTags: [],
+  /* 前台隐藏的分类名（后台可在设置里勾掉）。 */
+  hiddenCategories: [],
 }
 
 let cache = { ...DEFAULTS }
@@ -101,6 +104,16 @@ export async function loadSettings({ silent = false } = {}) {
       if (row?.key === SETTING_KEYS.bestsellerLimit) {
         const limit = Math.trunc(Number(row.value))
         next.bestsellerLimit = Number.isFinite(limit) && limit > 0 ? Math.min(limit, 200) : 20
+      }
+      if (row?.key === SETTING_KEYS.hiddenCategories) {
+        try {
+          const parsed = JSON.parse(row.value || '[]')
+          next.hiddenCategories = Array.isArray(parsed)
+            ? parsed.map((name) => String(name ?? '').trim()).filter(Boolean)
+            : []
+        } catch {
+          next.hiddenCategories = []
+        }
       }
       if (row?.key === SETTING_KEYS.navTags) {
         try {
@@ -266,6 +279,24 @@ export async function setNavTags(names) {
     .upsert({ key: SETTING_KEYS.navTags, value: JSON.stringify(list) }, { onConflict: 'key' })
   if (error) throw new Error(error.message)
   cache = { ...cache, navTags: list }
+  notify()
+  return list
+}
+
+/**
+ * 前台隐藏的分类。传入的是"要隐藏"的分类名数组（大小写敏感，用后台原名）。
+ */
+export async function setHiddenCategories(names) {
+  const list = [...new Set((Array.isArray(names) ? names : [])
+    .map((name) => String(name ?? '').trim())
+    .filter(Boolean))]
+
+  const client = requireClient()
+  const { error } = await client
+    .from('settings')
+    .upsert({ key: SETTING_KEYS.hiddenCategories, value: JSON.stringify(list) }, { onConflict: 'key' })
+  if (error) throw new Error(error.message)
+  cache = { ...cache, hiddenCategories: list }
   notify()
   return list
 }
