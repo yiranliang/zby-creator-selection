@@ -123,7 +123,8 @@ export default function SettingsDialog({
 
         <div className="space-y-6">
           <div>
-            {header('names', '专区名称', '前台 Sale 菜单和节日入口显示的名字。')}
+            <h2 className="mt-5 mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-charcoal/40">前台展示</h2>
+        {header('names', '专区名称', '前台 Sale 菜单和节日入口显示的名字。')}
 
             {openSection === 'names' && (
               <div className="mt-3 space-y-6">
@@ -235,6 +236,7 @@ export default function SettingsDialog({
           </div>
         </section>
 
+        <h2 className="mt-5 mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-charcoal/40">品牌</h2>
         {brandLimit && (
           <section className="border-b border-charcoal/20 py-4">
             <h3 className="text-[13px] font-medium text-charcoal">
@@ -263,7 +265,8 @@ export default function SettingsDialog({
         )}
 
           <div>
-            {header('layout', '分类 & 分组布局', '顺序、增删改都在这里，改动立即生效。')}
+            <h2 className="mt-5 mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-charcoal/40">分类与分组</h2>
+        {header('layout', '分类 & 分组布局', '顺序、增删改都在这里，改动立即生效。')}
 
             {openSection === 'layout' && (
               <div className="mt-3">
