@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ChevronDown, Close } from '../icons.jsx'
 import { getCategoryGroupStatus } from '../../utils/categoryStore.js'
+import { setBestsellerLimit, setNavTags } from '../../utils/settingsStore.js'
 import CategoryLayoutEditor from './CategoryLayoutEditor.jsx'
 
 /**
@@ -30,6 +31,11 @@ export default function SettingsDialog({
 }) {
   const [openSection, setOpenSection] = useState('names')
   const [draftLimit, setDraftLimit] = useState('')
+  const [limitDraft, setLimitDraft] = useState(String(settings?.bestsellerLimit ?? 20))
+  const [navTagDraft, setNavTagDraft] = useState(
+    (settings?.navTags || []).map((item) => item.name).join('\n'),
+  )
+  const [navSaving, setNavSaving] = useState(false)
   const groupColumnStatus = getCategoryGroupStatus()
 
   /* 打开时锁住页面滚动：滚轮只作用在弹窗里。 */
@@ -171,6 +177,63 @@ export default function SettingsDialog({
               </div>
             )}
           </div>
+
+        {/* 前台导航相关的两项：BEST SELLER 上限 + 自定义标签导航 */}
+        <section className="border-b border-charcoal/20 py-4">
+          <h3 className="text-[13px] font-medium text-charcoal">BEST SELLER 数量上限</h3>
+          <div className="mt-2 flex items-center gap-2">
+            <input
+              type="number"
+              min="1"
+              max="200"
+              value={limitDraft}
+              onChange={(event) => setLimitDraft(event.target.value)}
+              className="w-24 rounded-md border border-charcoal/20 px-2 py-1 text-[13px] tabular-nums text-charcoal"
+            />
+            <span className="text-[12px] text-charcoal/60">件</span>
+            <button
+              type="button"
+              onClick={async () => {
+                setNavSaving(true)
+                try {
+                  await setBestsellerLimit(limitDraft)
+                } finally {
+                  setNavSaving(false)
+                }
+              }}
+              className="ml-auto rounded-full bg-charcoal px-3 py-1 text-[12px] font-medium text-white"
+            >
+              保存
+            </button>
+          </div>
+
+          <h3 className="mt-4 text-[13px] font-medium text-charcoal">自定义标签导航</h3>
+          <p className="mt-1 text-[11px] text-charcoal/50">一行一个标签名，顺序即导航顺序。</p>
+          <textarea
+            rows={4}
+            value={navTagDraft}
+            onChange={(event) => setNavTagDraft(event.target.value)}
+            className="mt-2 w-full rounded-md border border-charcoal/20 px-2 py-1.5 text-[12px] text-charcoal"
+            placeholder="New\nBestseller"
+          />
+          <div className="mt-2 flex justify-end">
+            <button
+              type="button"
+              disabled={navSaving}
+              onClick={async () => {
+                setNavSaving(true)
+                try {
+                  await setNavTags(navTagDraft.split('\n'))
+                } finally {
+                  setNavSaving(false)
+                }
+              }}
+              className="rounded-full bg-charcoal px-3 py-1 text-[12px] font-medium text-white disabled:opacity-50"
+            >
+              保存标签导航
+            </button>
+          </div>
+        </section>
 
         {brandLimit && (
           <section className="border-b border-charcoal/20 py-4">

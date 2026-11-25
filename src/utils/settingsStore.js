@@ -229,3 +229,43 @@ export function __resetSettingsForTests() {
   status = 'ready'
   notify()
 }
+
+/**
+ * BEST SELLER 视图的数量上限（1–200）。写进 settings 的 `bestseller_limit`。
+ */
+export async function setBestsellerLimit(value) {
+  const limit = Math.min(200, Math.max(1, Math.trunc(Number(value)) || 20))
+  const client = requireClient()
+  const { error } = await client
+    .from('settings')
+    .upsert({ key: SETTING_KEYS.bestsellerLimit, value: String(limit) }, { onConflict: 'key' })
+  if (error) throw new Error(error.message)
+  cache = { ...cache, bestsellerLimit: limit }
+  notify()
+  return limit
+}
+
+/**
+ * 自定义标签导航。`names` 是标签名数组（顺序即导航顺序），全部标记为显示。
+ * 存成 JSON 字符串：`[{"name":"Coquette","show":true}]`。
+ */
+export async function setNavTags(names) {
+  const list = []
+  const seen = new Set()
+  for (const raw of Array.isArray(names) ? names : []) {
+    const name = String(raw ?? '').trim()
+    const key = name.toLowerCase()
+    if (!name || seen.has(key)) continue
+    seen.add(key)
+    list.push({ name, show: true })
+  }
+
+  const client = requireClient()
+  const { error } = await client
+    .from('settings')
+    .upsert({ key: SETTING_KEYS.navTags, value: JSON.stringify(list) }, { onConflict: 'key' })
+  if (error) throw new Error(error.message)
+  cache = { ...cache, navTags: list }
+  notify()
+  return list
+}
