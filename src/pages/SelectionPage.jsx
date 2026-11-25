@@ -194,10 +194,10 @@ const {
    * 这个名字和常规 Tab 的固定名（`Limited Deals`）撞车时退回 `Campaign Deals`
    * —— 见 `campaignTabLabelOf`：设置里那个 key 是拆分前留下的，历史值可能
    * 就是旧的默认名。 */
-  const { dealsTabLabel, holidayLabel: holidayTabLabel } = useSettings()
+  const { dealsTabLabel, holidayLabel: holidayTabLabel, bestsellerLimit } = useSettings()
   const campaignTabLabel = campaignTabLabelOf(dealsTabLabel)
   /* 节日专区在导航上的名字来自 settings（`holiday_label`），换季时运营自己改。 */
-  const holidayLabel = holidayTabLabel || 'Holiday Picks'
+  const holidayLabel = holidayTabLabel || 'CHRISTMAS'
   // Subscribed so the cards re-render when the ASIN map lands
   useAmazonLinks()
 
@@ -700,14 +700,20 @@ const ordered = useMemo(() => {
         })
       : bySpec
 
+  /* BEST SELLER：只要前 N 件（后台可配，默认 20），按现有排序取头部。 */
+  const capBestseller = (list) =>
+    activeCategory === TAG_VIEW.BESTSELLER
+      ? list.slice(0, Math.max(1, Number(bestsellerLimit) || 20))
+      : list
+
   return isCampaign
     ? /* 🔥 大促：折扣从高到低，时间在这里没有意义。 */
-      campaignOrder(byPrice)
+      capBestseller(campaignOrder(byPrice))
     : isDeals
       ? /* ⚡ 常规：紧迫度（进行中 → 排期中），和拆分之前一致。 */
-        dealsOrder(byPrice)
+        capBestseller(dealsOrder(byPrice))
       : /* 分类视图：先应用"分类内置顶"，其余保持原顺序。 */
-        applyCategoryPins(storefrontOrder(byPrice), activeCategory)
+        capBestseller(applyCategoryPins(storefrontOrder(byPrice), activeCategory))
 }, [filtered, isCampaign, isDeals, activeCategory, colourFilter, sizeFilter, priceMin, priceMax])
 
 /* 这一屏要显示的 id（筛选 + 排序 + 切片都在索引上算好）。 */
