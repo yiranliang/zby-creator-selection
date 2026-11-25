@@ -214,7 +214,7 @@ export default function PeriodsPage() {
             </p>
           )}
           <p className="mt-1.5 max-w-3xl text-[13px] leading-relaxed text-charcoal-light">
-            一个货号可以有多条时间窗。前台只显示此刻生效的那一档：进行中 → 下一次 → 全部结束就是普通商品。
+            
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">

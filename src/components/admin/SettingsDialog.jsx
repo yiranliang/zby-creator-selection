@@ -62,7 +62,7 @@ export default function SettingsDialog({
     {
       key: 'deals',
       title: '秒杀专区名称',
-      hint: '前台顶部 Sale 菜单里那场活动的名字。',
+      hint: '',
       draft: drafts.deals,
       setDraft: drafts.setDeals,
       placeholder: defaults.deals,
@@ -77,7 +77,7 @@ export default function SettingsDialog({
     {
       key: 'holiday',
       title: '节日专区名称',
-      hint: '前台导航里的节日入口；换季就改这里。',
+      hint: '',
       draft: drafts.holiday,
       setDraft: drafts.setHoliday,
       placeholder: defaults.holiday,

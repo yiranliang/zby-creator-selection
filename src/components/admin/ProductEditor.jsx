@@ -1233,7 +1233,7 @@ export default function ProductEditor({
 
                   </div>
 
-              <Field label="分类" hint="来自分类表；分组自动跟随">
+              <Field label="分类" hint="">
                 {newCategory ? (
                   <div className="flex items-center gap-1.5">
                     <input
@@ -1296,7 +1296,7 @@ export default function ProductEditor({
             {/* 多分类：主分类在上面（Category），这里只放"另外还属于哪些"。 */}
             <Field
               label="同时归入"
-              hint="可选：因为款式元素同时出现在这些分类里；元素没了就删掉它"
+              hint=""
             >
               {(draft.extraCategories || []).length === 0 && !extraPickerOpen ? (
                 <p className="text-[11.5px] leading-relaxed text-charcoal-light/60">
@@ -1359,7 +1359,7 @@ export default function ProductEditor({
                   <div className="min-w-0">
                     <div className="text-[11px] font-medium tracking-wider text-charcoal-light">标签</div>
                     <p className="mt-0.5 text-[10.5px] leading-relaxed text-charcoal-light">
-                      开启后最多 3 枚，逗号分隔。
+                      
                     </p>
                   </div>
                   <button
@@ -1555,7 +1555,7 @@ export default function ProductEditor({
                 <p className="mt-0.5 text-[10.5px] leading-relaxed text-charcoal-light">
                   {draft.hidden
                     ? '红人看不到它；已经引用了它的选品码照样能解出来。'
-                    : '关掉只是暂停展示，不会删掉这个款。'}
+                    : ''}
                 </p>
               </div>
               <button
@@ -1593,7 +1593,7 @@ export default function ProductEditor({
 
             {/* 颜色图可以直接拖成主图 —— 不说的话没人会去试。 */}
             <p className="mt-2 text-[11px] leading-relaxed text-charcoal/45">
-              把颜色卡片里的图拖到左边主图框，就会设为主图。
+              
             </p>
 
             <div className="mt-3 space-y-3">
@@ -2584,7 +2584,7 @@ function AccSection({ hasAcc, accId, onChange, columnMissing }) {
       </div>
 
       {!open && !hasAcc && (
-        <p className="px-3 pb-2.5 text-[11px] leading-relaxed text-charcoal/45">开启后详情页会出现一张 ACC 卡片（带复制按钮）。商品卡片上不显示 ACC 标签。</p>
+        <p className="px-3 pb-2.5 text-[11px] leading-relaxed text-charcoal/45"></p>
       )}
 
       {open && (
