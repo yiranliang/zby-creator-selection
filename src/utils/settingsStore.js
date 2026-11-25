@@ -23,12 +23,18 @@ import { HOLIDAY_TAB_DEFAULT_LABEL, normaliseHolidayLabel } from './navViews.js'
 export const SETTING_KEYS = {
   dealsTabLabel: 'deals_tab_label',
   holidayLabel: 'holiday_label',
+  bestsellerLimit: 'bestseller_limit',
+  navTags: 'nav_tags',
 }
 
 /** 一份完整的默认值。`cache` 始终是它的超集，组件可以直接读字段。 */
 const DEFAULTS = {
   dealsTabLabel: DEALS_TAB_DEFAULT_LABEL,
   holidayLabel: HOLIDAY_TAB_DEFAULT_LABEL,
+  /* BEST SELLER 视图最多展示多少件；后台可改，缺省 20。 */
+  bestsellerLimit: 20,
+  /* 自定义标签导航：JSON 数组 [{name, show}]，缺省空。 */
+  navTags: [],
 }
 
 let cache = { ...DEFAULTS }
@@ -91,6 +97,25 @@ export async function loadSettings({ silent = false } = {}) {
       if (row?.key === SETTING_KEYS.dealsTabLabel) {
         /* 库里存空字符串 = 默认名（`normaliseDealsTabLabel` 负责这件事）。 */
         next.dealsTabLabel = normaliseDealsTabLabel(row.value)
+      }
+      if (row?.key === SETTING_KEYS.bestsellerLimit) {
+        const limit = Math.trunc(Number(row.value))
+        next.bestsellerLimit = Number.isFinite(limit) && limit > 0 ? Math.min(limit, 200) : 20
+      }
+      if (row?.key === SETTING_KEYS.navTags) {
+        try {
+          const parsed = JSON.parse(row.value || '[]')
+          next.navTags = Array.isArray(parsed)
+            ? parsed
+                .map((item) => ({
+                  name: String(item?.name ?? '').trim(),
+                  show: item?.show !== false,
+                }))
+                .filter((item) => item.name)
+            : []
+        } catch {
+          next.navTags = []
+        }
       }
       if (row?.key === SETTING_KEYS.holidayLabel) {
         next.holidayLabel = normaliseHolidayLabel(row.value)
