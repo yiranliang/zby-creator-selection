@@ -531,7 +531,7 @@ export default function SiteNav({
 
           <DrawerGroup
             title="Sale"
-            open={Boolean(drawerOpen.sale)}
+            open
             onToggle={() => toggleDrawer('sale')}
           >
             {dealsCount > 0 && (
@@ -603,7 +603,7 @@ export default function SiteNav({
 
           <DrawerGroup
             title="Shop"
-            open={Boolean(drawerOpen.shop)}
+            open
             onToggle={() => toggleDrawer('shop')}
           >
             <DrawerItem
@@ -659,7 +659,7 @@ export default function SiteNav({
 
           <DrawerGroup
             title="Curated"
-            open={Boolean(drawerOpen.curated)}
+            open
             onToggle={() => toggleDrawer('curated')}
           >
             <DrawerItem
@@ -735,7 +735,7 @@ function DrawerGroup({ title, open, onToggle, children }) {
         aria-expanded={open}
         className="flex w-full items-center justify-between gap-3 py-3 text-left"
       >
-        <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-charcoal-light/70">
+        <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-charcoal/50">
           {title}
         </span>
         <span aria-hidden="true" className="text-[15px] leading-none text-charcoal/60">
@@ -753,7 +753,7 @@ function DrawerItem({ label, count, active, onClick }) {
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`flex items-center justify-between gap-2 border-b border-charcoal/[0.05] py-2.5 text-left text-[13px] transition last:border-b-0 ${
+      className={`flex items-center justify-between gap-2 border-b border-charcoal/[0.05] py-2.5 text-left text-[15px] transition last:border-b-0 ${
         active ? 'font-medium text-charcoal' : 'text-charcoal/75'
       }`}
     >

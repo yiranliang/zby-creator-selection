@@ -34,6 +34,20 @@ export default function AdminLayout() {
   const { brands, nameOf } = useBrands()
   const brandMatch = useMatch('/admin/brands/:brandId/*')
   const brandId = brandMatch?.params?.brandId || ''
+  /* 面包屑末级：跟着路由走，一眼知道自己在哪一层。 */
+  const adminCrumb = pathname.startsWith('/admin/lookup')
+    ? '查询商品码'
+    : pathname.startsWith('/admin/brands')
+      ? brandId
+        ? pathname.includes('/deals')
+          ? '秒杀档期'
+          : '商品库'
+        : '品牌大厅'
+      : pathname.startsWith('/admin/products')
+        ? '全部商品'
+        : pathname.startsWith('/admin/periods')
+          ? '全部档期'
+          : ''
   const brandEntry = brandId ? brands.find((brand) => brand.id === brandId) || null : null
   const saveBrandLimit = async (raw) => {
     if (!brandId) return
@@ -72,9 +86,17 @@ export default function AdminLayout() {
         {/* Brand row */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <h1 className="text-[19px] font-semibold tracking-tight text-charcoal">
-              {t('ADMIN CONSOLE')}
-            </h1>
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[15px]">
+              <NavLink
+                to="/admin"
+                end
+                className="font-semibold tracking-tight text-charcoal transition hover:text-charcoal/70"
+              >
+                {t('ADMIN CONSOLE')}
+              </NavLink>
+              <span aria-hidden="true" className="text-charcoal/30">›</span>
+              <span className="text-charcoal/70">{adminCrumb}</span>
+            </nav>
           </div>
 
           <div className="flex items-center gap-3">
@@ -94,11 +116,11 @@ export default function AdminLayout() {
             {/* Ends the Supabase session; the gate re-appears immediately */}
               {/* 编辑商品时要能随手解码：右上角常驻入口 */}
             <NavLink
-              to="/admin/lookup"
-              className="mr-1 flex items-center gap-1 rounded-full bg-charcoal/[0.06] px-3 py-1.5 text-[12px] font-medium text-charcoal transition hover:bg-charcoal/10"
+              to={pathname.startsWith('/admin/lookup') ? '/admin/brands' : '/admin/lookup'}
+              className="mr-1 flex items-center gap-1 rounded-full border border-charcoal/15 bg-white px-3 py-1.5 text-[12px] font-medium text-charcoal transition hover:border-charcoal/35"
             >
               <Search className="h-3 w-3" />
-              查询商品码
+              {pathname.startsWith('/admin/lookup') ? '品牌大厅' : '查询商品码'}
             </NavLink>
             <button
               type="button"
@@ -180,8 +202,8 @@ export default function AdminLayout() {
         )}
 
         {/* Tabs：只在大厅/首页显示；进了品牌控制台就收起，避免误跳。 */}
-        {!brandId && pathname !== '/admin' && pathname !== '/admin/brands' && (
-        <nav className="mt-5 flex gap-1 rounded-full bg-cream-dark/80 p-1">
+        {!brandId && pathname !== '/admin' && pathname !== '/admin/brands' && pathname !== '/admin/lookup' && (
+        <nav className="mt-5 flex gap-1 rounded-full border border-charcoal/15 bg-white p-1">
           {TABS.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
@@ -190,7 +212,7 @@ export default function AdminLayout() {
               className={({ isActive }) =>
                 `flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[13.5px] font-medium transition ${
                   isActive
-                    ? 'bg-white text-charcoal shadow-sm'
+                    ? 'bg-charcoal text-white'
                     : 'text-charcoal/70 hover:text-charcoal'
                 }`
               }
