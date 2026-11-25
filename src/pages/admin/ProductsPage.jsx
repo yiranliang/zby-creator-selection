@@ -53,6 +53,7 @@ import { combinationsOf, soldOutListOf } from '../../utils/soldOut.js'
 import { readSheetGrid } from '../../utils/sheetFile.js'
 import { planImport, executeImport, planIsEmpty } from '../../utils/bulkImport.js'
 import { useBrands } from '../../hooks/useBrands.js'
+import { setBrandMaxItems } from '../../store/brandStore.js'
 import { useBrandCatalogue } from '../../hooks/useBrandCatalogue.js'
 import { useParams } from 'react-router-dom'
 import { brandName, getBrands } from '../../store/brandStore.js'
@@ -180,6 +181,16 @@ export default function ProductsPage() {
   const { brandId = '' } = useParams()
   const brandScope = useBrandCatalogue(brandId)
   const { brands } = useBrands()
+  /* 品牌选款上限（brands.max_items）：留空 = 不限。 */
+  const handleSaveBrandLimit = async (raw) => {
+    if (!brandId) return
+    try {
+      await setBrandMaxItems(brandId, raw)
+      showToast?.(raw === '' ? '已设为不限' : `上限已设为 ${raw} 件`, 'success')
+    } catch (error) {
+      showToast?.(error?.message || '保存失败', 'error')
+    }
+  }
   const allProducts = useProducts()
   const products = brandId ? brandScope.products : allProducts
 
