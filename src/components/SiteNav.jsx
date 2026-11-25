@@ -374,7 +374,7 @@ export default function SiteNav({
         </div>
 
         <div
-          className="relative"
+          className="relative hidden"
           onMouseEnter={() => {
             cancelShopClose()
             setOpenMenu('shop')
