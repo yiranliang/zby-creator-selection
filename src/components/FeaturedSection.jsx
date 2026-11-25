@@ -98,7 +98,7 @@ export default function FeaturedSection({
             type="button"
             onClick={onShuffle}
             data-shuffle
-            aria-label="Shuffle featured picks"
+            Surprise Me
             /* `shrink-0` + `items-start`（在外层轨道上）是关键：轨道是 `h-0` 的，
              * 默认 `items-stretch` 会把按钮压成 0 高、看起来像一条扁片。 */
             className={`pointer-events-auto inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full transition-all duration-200 hover:bg-charcoal hover:text-cream active:scale-95 ${
@@ -107,19 +107,6 @@ export default function FeaturedSection({
                 : 'px-4 py-2 text-[11.5px] font-semibold text-charcoal bg-charcoal/[0.06] ring-1 ring-charcoal/10'
             }`}
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="h-3.5 w-3.5 shrink-0"
-            >
-              <path d="M4.5 12a7.5 7.5 0 0 1 12.9-5.2" />
-              <path d="M17.4 3.6v3.2h-3.2" />
-            </svg>
             {/* 吸顶时只留图标：按钮收成一枚 36px 的小圆点，几乎不挡商品。 */}
             {!compact && <span>Shuffle</span>}
           </button>
