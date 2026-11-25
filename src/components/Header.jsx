@@ -67,7 +67,7 @@ const GARLAND = Array.from({ length: 12 }, (_, index) => {
  * 圣诞装饰（雪、灯带、积雪边缘）全在这里：纯 CSS + 内联样式，零图片、零请求；
  * 所有装饰层 `aria-hidden` + `pointer-events-none`，不挡点击、不进无障碍树。
  */
-function Header({ influencerName, children, onHome, brands = [], brandIds = [], onBrandChange, search }) {
+function Header({ influencerName, children, onHome, brands = [], brandIds = [], onBrandChange, search, canGoBack = false }) {
 
   /* 单品牌链接（?brand=fs）时，左上角显示这个品牌的名字与字标；
    * 不带参数 / all / 混合视图时退回站点默认品牌。 */
@@ -100,6 +100,17 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
         className="sticky top-0 z-40 border-b border-charcoal/[0.07] bg-cream"
       >
         <div className="relative flex h-14 w-full items-center gap-4 px-5 sm:h-16 sm:px-8">
+          {canGoBack && (
+            <button
+              type="button"
+              onClick={() => onHome?.()}
+              aria-label="All brands"
+              className="-ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[16px] text-charcoal/70 transition hover:bg-charcoal/[0.06] hover:text-charcoal"
+            >
+              ←
+            </button>
+          )}
+
           {/* Brand —— 点它回到 All products（和"点 logo 回首页"的通行习惯一致）。 */}
           <button
             type="button"

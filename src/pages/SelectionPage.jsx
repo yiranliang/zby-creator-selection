@@ -136,7 +136,12 @@ const selectBrand = useCallback((next) => {
   const ids = Array.isArray(next) ? next.filter(Boolean) : []
   setBrandIds(ids)
   if (typeof window !== 'undefined') {
-    window.history.replaceState(null, '', withBrandParam(window.location.href, ids))
+    /* 从全品牌页点进某个品牌 → 带 from=all：这一趟可以返回品牌分区；
+     * BD 直接发来的 ?brand=ccb 没有这个参数，就是品牌专场，不提供返回。 */
+    const enterFromAll = brandIds.length === 0 && ids.length > 0
+    let next = withBrandParam(window.location.href, ids)
+    if (enterFromAll) next += (next.includes('?') ? '&' : '?') + 'from=all'
+    window.history.replaceState(null, '', next)
   }
 }, [])
 
@@ -147,6 +152,12 @@ useEffect(() => {
 }, [])
 
 /* 单品牌 / 多品牌合并链接都是"这批货"，不做品牌区分；只有全品牌页才标品牌。 */
+/* 只有"从全品牌页点进来"（URL 带 from=all）才显示返回箭头；
+ * BD 直接发的 ?brand=ccb 没有这个参数，就是品牌专场。 */
+const cameFromAll =
+  typeof window !== 'undefined' &&
+  new URLSearchParams(window.location.search).get('from') === 'all'
+
 const showBrandBadges = brandIds.length === 0
 
 /* 每品牌件数上限（brands.max_items）：
@@ -1196,6 +1207,7 @@ const visible = useMemo(() => {
         brands={brandList}
         brandIds={brandIds}
         onBrandChange={selectBrand}
+        canGoBack={cameFromAll}
         search={<SearchBox value={query} onChange={setQuery} />}
         onHome={() => {
           /* 字标 = 回到全品牌。单品牌链接下品牌行只显示当前品牌，
