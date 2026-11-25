@@ -302,25 +302,7 @@ function ProductCard({
         {/* 运营徽章：图片上已清空，改到这里用**极细线框**显示 —— 无底色、
             10px、深灰字、2px 小圆角。`flex-wrap` + `gap-1`：一个 tag 里写
             `Bestseller, New` 会并排成两枚，写不下的自然换行。 */}
-        {trustBadges.length > 0 && (
-          <div className="mt-1 flex flex-wrap items-center gap-1">
-            {trustBadges.map((badge) => {
-              const custom = badgeStyle(badge.value)
-              return (
-                <span
-                  key={badge.text}
-                  style={
-                    custom
-                      ? { borderColor: custom.backgroundColor, color: custom.backgroundColor }
-                      : undefined
-                  }
-                  className="max-w-full truncate rounded-[2px] border border-charcoal/50 px-1.5 py-px text-[10px] font-semibold leading-4"
-                >
-                  {badge.text}
-                </span>
-              )
-            })}
-          </div>
+        {/* 普通标签不再作为卡片角标展示（标签只用于导航集合 / 后台管理）。 */}
         )}
 
         {/* 转化按钮：**没有按钮**。
