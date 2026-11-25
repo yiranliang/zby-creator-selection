@@ -815,12 +815,6 @@ export default function SiteNav({
             })}
 
           <div className="mt-1 border-t border-charcoal/15 pt-1">
-        <DrawerItem
-          label="INSPO"
-          count={total}
-          active={active === FEATURED_VIEW}
-          onClick={() => select(FEATURED_VIEW)}
-        />
         {visibleTags.map((item) => (
           <DrawerItem
             key={item.value}
@@ -830,6 +824,14 @@ export default function SiteNav({
             onClick={() => select(item.value)}
           />
         ))}
+          {(tagCounts?.[TAG_VIEW.AMAZON] || 0) > 0 && (
+            <DrawerItem
+              label="AMAZON'S CHOICE"
+              count={tagCounts[TAG_VIEW.AMAZON]}
+              active={isActive(TAG_VIEW.AMAZON)}
+              onClick={() => select(TAG_VIEW.AMAZON)}
+            />
+          )}
           </div>
 
             {/* 品牌区放在抽屉最底部：滑到最底才出现，像页脚 */}
