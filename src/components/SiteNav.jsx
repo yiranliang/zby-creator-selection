@@ -579,38 +579,33 @@ export default function SiteNav({
               </div>
             )}
 
-            {hasCampaign && (
-              <DrawerItem
-                label={campaignName}
-                count={campaignCount}
-                active={active === CAMPAIGN_TAB}
-                onClick={() => select(CAMPAIGN_TAB)}
-              />
-            )}
-            {hasCampaign && (
-              <div className="mb-1 ml-3 border-l border-charcoal/10 pl-3">
-                {BUCKET_OPTIONS.map((option) => {
-                  const on = (dealBucket || 'all') === option.id
-                  const count = option.id === 'all' ? campaignCount : bucketCounts?.[option.id]
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      onClick={() => selectDealBucket(option.id)}
-                      aria-pressed={on}
-                      className={`flex w-full items-center justify-between gap-2 py-1.5 text-left text-[12px] transition ${
-                        on ? 'font-medium text-charcoal' : 'text-charcoal/60'
-                      }`}
-                    >
-                      <span className="min-w-0 truncate">{option.label}</span>
-                      <span className="text-[10px] tabular-nums text-charcoal-light/50">
-                        {Number.isFinite(count) ? count : '–'}
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-            )}
+        {hasCampaign && (
+          <DrawerGroup
+            title={campaignName}
+            open={Boolean(drawerOpen.deals)}
+            onToggle={() => toggleDrawer('deals')}
+          >
+            <DrawerItem
+              label="All deals"
+              count={campaignCount}
+              active={active === CAMPAIGN_TAB && (dealBucket || 'all') === 'all'}
+              onClick={() => selectDealBucket('all')}
+            />
+            {BUCKET_OPTIONS.filter((option) => option.id !== 'all').map((option) => {
+              const on = (dealBucket || 'all') === option.id
+              const count = bucketCounts?.[option.id]
+              return (
+                <DrawerItem
+                  key={option.id}
+                  label={option.label}
+                  count={Number.isFinite(count) ? count : '–'}
+                  active={on}
+                  onClick={() => selectDealBucket(option.id)}
+                />
+              )
+            })}
+          </DrawerGroup>
+        )}
 
             <DrawerItem
               label="All products"
