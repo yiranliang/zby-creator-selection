@@ -2415,7 +2415,7 @@ function DealSection({
       </div>
 
       {!open && !armed && (
-        <p className="px-3 pb-2.5 text-[11px] leading-relaxed text-charcoal/45">到了你设的时间窗就自动生效。关掉等于不存这两列 —— 下面的日期会被清空。</p>
+        <p className="px-3 pb-2.5 text-[11px] leading-relaxed text-charcoal/45"></p>
       )}
 
       {/* 多档期提示：编辑器只显示"最早开始的那一档"，其余在档期页。 */}

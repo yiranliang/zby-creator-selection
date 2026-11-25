@@ -258,16 +258,16 @@ export default function SettingsDialog({
                   </button>
                 </div>
 
-              <div className="mt-3 flex justify-end gap-2">
+              <div className="mt-3 flex justify-end">
                 <button
                   type="button"
                   onClick={() => {
                     setHiddenCategories([...hiddenDraft])
                     setHiddenTags([...hiddenTagDraft])
                   }}
-                  className="rounded-full bg-charcoal px-3 py-1.5 text-[12px] font-medium text-white"
+                  className="rounded-full bg-charcoal px-4 py-1.5 text-[12px] font-medium text-white"
                 >
-                  保存导航设置
+                  保存
                 </button>
               </div>
             </section>

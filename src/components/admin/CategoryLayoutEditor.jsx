@@ -117,7 +117,7 @@ export default function CategoryLayoutEditor({ model }) {
         onClick={() => handlers.move?.(name, -1)}
         disabled={index === 0 || busy}
         aria-label={`上移 ${name}`}
-        className="rounded p-1 text-charcoal-light transition hover:bg-white hover:text-charcoal disabled:opacity-30"
+        className="flex h-7 w-7 items-center justify-center rounded text-charcoal-light transition hover:bg-white hover:text-charcoal disabled:opacity-30"
       >
         ↑
       </button>
@@ -126,7 +126,7 @@ export default function CategoryLayoutEditor({ model }) {
         onClick={() => handlers.move?.(name, 1)}
         disabled={index === length - 1 || busy}
         aria-label={`下移 ${name}`}
-        className="rounded p-1 text-charcoal-light transition hover:bg-white hover:text-charcoal disabled:opacity-30"
+        className="flex h-7 w-7 items-center justify-center rounded text-charcoal-light transition hover:bg-white hover:text-charcoal disabled:opacity-30"
       >
         ↓
       </button>
@@ -142,7 +142,7 @@ export default function CategoryLayoutEditor({ model }) {
         type="button"
         onClick={() => handlers.remove?.(name)}
         aria-label={`删除 ${name}`}
-        className="rounded p-1 text-charcoal-light transition hover:bg-red-50 hover:text-red-500"
+        className="flex h-7 w-7 items-center justify-center rounded text-charcoal-light transition hover:bg-red-50 hover:text-red-500"
       >
         <Trash className="h-3 w-3" />
       </button>
@@ -167,7 +167,7 @@ export default function CategoryLayoutEditor({ model }) {
                   onClick={() => toggleGroup(title)}
                   aria-expanded={expanded}
                   aria-label={`展开 ${title}`}
-                  className="rounded p-1 text-charcoal-light transition hover:bg-white hover:text-charcoal"
+                  className="flex h-7 w-7 items-center justify-center rounded text-charcoal-light transition hover:bg-white hover:text-charcoal"
                 >
                   <ChevronDown
                     className={`h-3.5 w-3.5 transition-transform ${expanded ? '' : '-rotate-90'}`}
@@ -244,7 +244,7 @@ export default function CategoryLayoutEditor({ model }) {
                 onClick={() => toggleGroup('__loose')}
                 aria-expanded={openGroups.has('__loose')}
                 aria-label="展开未分组"
-                className="rounded p-1 text-charcoal-light transition hover:bg-white hover:text-charcoal"
+                className="flex h-7 w-7 items-center justify-center rounded text-charcoal-light transition hover:bg-white hover:text-charcoal"
               >
                 <ChevronDown
                   className={`h-3.5 w-3.5 transition-transform ${
