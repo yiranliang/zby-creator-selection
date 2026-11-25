@@ -1098,7 +1098,6 @@ const visible = useMemo(() => {
                   />
                   {sidebarOpen.size && (
                     <>
-                      <p className="mt-1 text-[12px] text-charcoal/55">Match all</p>
                       <nav className="mt-2 space-y-1">
                         {sizeOptions.map(([name, count]) => {
                           const active = sizeFilter.includes(name)
