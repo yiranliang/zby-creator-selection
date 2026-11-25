@@ -466,15 +466,6 @@ export default function SiteNav({
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => select(FEATURED_VIEW)}
-          aria-pressed={active === FEATURED_VIEW}
-          className={menuClass(active === FEATURED_VIEW)}
-        >
-          INSPO
-        </button>
-
         {visibleTags.map((item) => (
           <button
             key={item.value}
