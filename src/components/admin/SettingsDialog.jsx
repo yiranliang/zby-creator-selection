@@ -82,7 +82,7 @@ export default function SettingsDialog({
       className="flex w-full items-start justify-between gap-3 border-t border-charcoal/[0.06] pt-4 text-left first:border-t-0 first:pt-0"
     >
       <span>
-        <span className="block text-[11px] font-medium tracking-wider text-charcoal-light">
+        <span className="block text-[13px] font-medium tracking-wider text-charcoal-light">
           {title}
         </span>
         <span className="mt-0.5 block text-[10.5px] leading-relaxed text-charcoal-light/80">
@@ -138,7 +138,7 @@ export default function SettingsDialog({
                         maxLength={field.maxLength}
                         placeholder={field.placeholder}
                         aria-label={field.title}
-                        className="min-w-0 flex-1 rounded-lg bg-cream px-3 py-2 text-[13px] text-charcoal placeholder:text-charcoal-light/50 focus:outline-none focus:ring-1 focus:ring-charcoal/25"
+                        className="min-w-0 flex-1 rounded-lg bg-cream px-3 py-2 text-[14px] text-charcoal placeholder:text-charcoal-light/50 focus:outline-none focus:ring-1 focus:ring-charcoal/25"
                       />
                       <button
                         type="button"

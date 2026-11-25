@@ -115,6 +115,7 @@ export default function AdminLayout() {
 
             {/* Ends the Supabase session; the gate re-appears immediately */}
               {/* 编辑商品时要能随手解码：右上角常驻入口 */}
+            {pathname !== '/admin' && (
             <NavLink
               to={pathname.startsWith('/admin/lookup') ? '/admin/brands' : '/admin/lookup'}
               className="mr-1 flex items-center gap-1 rounded-full border border-charcoal/15 bg-white px-3 py-1.5 text-[12px] font-medium text-charcoal transition hover:border-charcoal/35"
@@ -122,6 +123,7 @@ export default function AdminLayout() {
               <Search className="h-3 w-3" />
               {pathname.startsWith('/admin/lookup') ? '品牌大厅' : '查询商品码'}
             </NavLink>
+            )}
             <button
               type="button"
               onClick={signOut}

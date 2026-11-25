@@ -118,10 +118,14 @@ const [sidebarOpen, setSidebarOpen] = useState({ category: true, color: true, si
   const [hoverColour, setHoverColour] = useState('')
 const [sizeFilter, setSizeFilter] = useState([])
 
-const toggleInList = (setter) => (value) =>
+/* 颜色/尺码是全库维度：改动时回到 All products，
+ * 否则困在某个分类里点尺码会像"没反应"。 */
+const toggleInList = (setter) => (value) => {
   setter((current) =>
     current.includes(value) ? current.filter((item) => item !== value) : [...current, value],
   )
+  if (activeCategory !== 'All') handleViewChange('All')
+}
 
 const [brandIds, setBrandIds] = useState(
   () => parseBrandParam(typeof window === 'undefined' ? '' : window.location.search).ids,
@@ -651,18 +655,31 @@ const {
  * reads as "this shop has no stock", and the creator leaves before scrolling.
  * The first batch is now all shoppable, and a teaser is still published — it
  * shows up as you scroll, which is what a preview is for. */
-const ordered = useMemo(
-  () =>
-    isCampaign
-      ? /* 🔥 大促：折扣从高到低，时间在这里没有意义。 */
-        campaignOrder(filtered)
-      : isDeals
-        ? /* ⚡ 常规：紧迫度（进行中 → 排期中），和拆分之前一致。 */
-          dealsOrder(filtered)
-        : /* 分类视图：先应用"分类内置顶"，其余保持原顺序。 */
-          applyCategoryPins(storefrontOrder(filtered), activeCategory),
-  [filtered, isCampaign, isDeals, activeCategory],
-)
+const ordered = useMemo(() => {
+  /* 颜色 / 尺码：和分类、搜索是叠加关系。放在这里而不是新开 memo，
+   * 是为了避免引用顺序问题（这两个状态在本组件顶部就已定义）。 */
+  const bySpec =
+    colourFilter.length || sizeFilter.length
+      ? filtered.filter((product) => {
+          const hasAll = (key, wanted) => {
+            if (!wanted.length) return true
+            const values = product.specs?.[key]
+            const list = Array.isArray(values) ? values.map((value) => String(value)) : []
+            return wanted.every((value) => list.includes(value))
+          }
+          return hasAll('Colour', colourFilter) && hasAll('Size', sizeFilter)
+        })
+      : filtered
+
+  return isCampaign
+    ? /* 🔥 大促：折扣从高到低，时间在这里没有意义。 */
+      campaignOrder(bySpec)
+    : isDeals
+      ? /* ⚡ 常规：紧迫度（进行中 → 排期中），和拆分之前一致。 */
+        dealsOrder(bySpec)
+      : /* 分类视图：先应用"分类内置顶"，其余保持原顺序。 */
+        applyCategoryPins(storefrontOrder(bySpec), activeCategory)
+}, [filtered, isCampaign, isDeals, activeCategory, colourFilter, sizeFilter])
 
 /* 这一屏要显示的 id（筛选 + 排序 + 切片都在索引上算好）。 */
 const pageIds = useMemo(
@@ -674,7 +691,7 @@ const pageIds = useMemo(
 const { rows: pageRows, loading: rowsLoading } = useProductRows(pageIds)
 const visibleProducts = pageRows
 
-  const more = hasMore(limit, filtered.length, pageSize)
+  const more = hasMore(limit, ordered.length, pageSize)
 
   /* 常规秒杀卡片的倒计时：一个 timer 服务整屏，间隔由"最快结束/开始的那件"
    * 决定（一小时内每秒跳、之外半分钟一次）。只有这一屏才转 —— 别的面不传
@@ -985,6 +1002,20 @@ const visible = useMemo(() => {
               />
               {sidebarOpen.category && (
                 <nav className="mt-2 space-y-1 pl-3">
+                  <button
+                    type="button"
+                    onClick={() => handleViewChange('All')}
+                    className={`flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[13px] transition ${
+                      activeCategory === 'All'
+                        ? 'font-medium text-charcoal'
+                        : 'text-charcoal/70 hover:text-charcoal'
+                    }`}
+                  >
+                    <span className="truncate">All products</span>
+                    <span className="shrink-0 text-[11px] tabular-nums text-charcoal/40">
+                      {catalogue.length}
+                    </span>
+                  </button>
                   {sidebarGroups.map((group) => {
                     const holdsActive = group.items.some((item) => item.name === activeCategory)
                     const open = openGroups[group.title] ?? holdsActive
@@ -1090,7 +1121,10 @@ const visible = useMemo(() => {
                       {colourFilter.length > 0 && (
                         <button
                           type="button"
-                          onClick={() => setColourFilter([])}
+                          onClick={() => {
+                      setColourFilter([])
+                      handleViewChange('All')
+                    }}
                           className="mt-3 text-[11px] text-charcoal/50 hover:text-charcoal hover:underline"
                         >
                           Clear
@@ -1137,7 +1171,10 @@ const visible = useMemo(() => {
                       {sizeFilter.length > 0 && (
                         <button
                           type="button"
-                          onClick={() => setSizeFilter([])}
+                          onClick={() => {
+                      setSizeFilter([])
+                      handleViewChange('All')
+                    }}
                           className="mt-3 text-[11px] text-charcoal/50 hover:text-charcoal hover:underline"
                         >
                           Clear
