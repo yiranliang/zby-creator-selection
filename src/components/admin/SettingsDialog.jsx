@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Close } from '../icons.jsx'
 import { getCategoryGroupStatus } from '../../utils/categoryStore.js'
-import { setBestsellerLimit, setNavTags, setHiddenCategories } from '../../utils/settingsStore.js'
+import {
+  setBestsellerLimit,
+  setNavTags,
+  setHiddenCategories,
+  setHiddenTags,
+} from '../../utils/settingsStore.js'
 import CategoryLayoutEditor from './CategoryLayoutEditor.jsx'
 
 /**
@@ -37,6 +42,8 @@ export default function SettingsDialog({
   )
   const [navSaving, setNavSaving] = useState(false)
   const [hiddenDraft, setHiddenDraft] = useState(() => new Set(settings?.hiddenCategories || []))
+  const [hiddenTagDraft, setHiddenTagDraft] = useState(() => new Set(settings?.hiddenTags || []))
+  const FIXED_TAG_ENTRIES = ['NEW', 'BEST SELLER', "AMAZON'S CHOICE", 'CHRISTMAS']
   const groupColumnStatus = getCategoryGroupStatus()
 
   /* 打开时锁住页面滚动：滚轮只作用在弹窗里。 */
@@ -178,9 +185,50 @@ export default function SettingsDialog({
             </section>
 
             <section className={card}>
+              <h3 className={cardTitle}>导航入口</h3>
+              <div className="mt-3 space-y-1">
+                {[
+                  ...FIXED_TAG_ENTRIES,
+                  ...((settings?.navTags || []).map((item) => item.name)),
+                ].map((name) => {
+                  const visible = !hiddenTagDraft.has(name)
+                  return (
+                    <label
+                      key={name}
+                      className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[12px] text-charcoal/75 hover:bg-charcoal/[0.04]"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={visible}
+                        onChange={(event) => {
+                          setHiddenTagDraft((current) => {
+                            const next = new Set(current)
+                            if (event.target.checked) next.delete(name)
+                            else next.add(name)
+                            return next
+                          })
+                        }}
+                        className="h-3.5 w-3.5 accent-charcoal"
+                      />
+                      <span className="truncate uppercase tracking-[0.08em]">{name}</span>
+                    </label>
+                  )
+                })}
+              </div>
+              <div className="mt-3 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setHiddenTags([...hiddenTagDraft])}
+                  className="rounded-full bg-charcoal px-3 py-1.5 text-[12px] font-medium text-white"
+                >
+                  保存入口设置
+                </button>
+              </div>
+            </section>
+
+            <section className={card}>
               <h3 className={cardTitle}>分类前台显示</h3>
-              <p className="mt-1 text-[11px] text-charcoal/50">取消勾选 = 前台隐藏（商品与后台数据不变）。</p>
-              <div className="mt-3 max-h-56 space-y-1 overflow-y-auto">
+              <div className="mt-3 grid max-h-56 grid-cols-2 gap-x-4 gap-y-1 overflow-y-auto">
                 {Object.keys(categories?.groupsOf || {})
                   .sort((a, b) => a.localeCompare(b))
                   .map((name) => {
@@ -256,7 +304,6 @@ export default function SettingsDialog({
 
             <section className={card}>
               <h3 className={cardTitle}>自定义标签导航</h3>
-              <p className="mt-1 text-[11px] text-charcoal/50">一行一个标签名，顺序即导航顺序。</p>
               <textarea
                 rows={4}
                 value={navTagDraft}
