@@ -238,7 +238,7 @@ export default function SiteNav({
     <>
       {/* ── 桌面：横排菜单 ── */}
       <div ref={menuRootRef} className="hidden w-full min-w-0 items-center justify-center gap-5 lg:flex xl:gap-7">
-        <div className="relative" onMouseEnter={() => setOpenMenu('sale')}>
+        <div className="relative order-10" onMouseEnter={() => setOpenMenu('sale')}>
           <button
             type="button"
             onClick={() => (firstSaleWithItems ? select(firstSaleWithItems.value) : setOpenMenu('sale'))}
