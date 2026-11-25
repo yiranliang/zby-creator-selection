@@ -518,7 +518,9 @@ export default function SiteNav({
                 onClick={() => setOpenGroupMenu(open ? null : entry.id)}
                 aria-haspopup="true"
                 aria-expanded={open}
-                className={menuClass(open)}
+                className={`inline-flex items-center gap-1 py-2 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors ${
+                  open ? 'text-charcoal' : 'text-charcoal-light hover:text-charcoal'
+                }`}
               >
                 {entry.label}
                 <span aria-hidden="true" className="text-[9px]">▾</span>
@@ -554,7 +556,7 @@ export default function SiteNav({
                               select(item.value)
                               setOpenGroupMenu(null)
                             }}
-                            className="text-[13px] uppercase tracking-[0.08em] text-charcoal/80 transition hover:text-charcoal"
+                            className="text-[13px] uppercase tracking-[0.08em] text-charcoal transition hover:opacity-70"
                           >
                             {item.label}
                           </button>
