@@ -194,7 +194,7 @@ const {
    * 这个名字和常规 Tab 的固定名（`Limited Deals`）撞车时退回 `Campaign Deals`
    * —— 见 `campaignTabLabelOf`：设置里那个 key 是拆分前留下的，历史值可能
    * 就是旧的默认名。 */
-  const { dealsTabLabel, holidayLabel: holidayTabLabel, bestsellerLimit } = useSettings()
+  const { dealsTabLabel, holidayLabel: holidayTabLabel, bestsellerLimit, navTags, hiddenCategories } = useSettings()
   const campaignTabLabel = campaignTabLabelOf(dealsTabLabel)
   /* 节日专区在导航上的名字来自 settings（`holiday_label`），换季时运营自己改。 */
   const holidayLabel = holidayTabLabel || 'CHRISTMAS'
