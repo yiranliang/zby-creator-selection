@@ -46,9 +46,6 @@ export default function BrandHub() {
     <div className="mx-auto w-full max-w-6xl">
       <header className="mb-7">
         <h1 className="text-[24px] font-semibold tracking-tight text-charcoal">品牌大厅</h1>
-        <p className="mt-1.5 text-[12.5px] leading-relaxed text-charcoal-light">
-          选择品牌后进入它的商品库与秒杀档期。新增、导入都会自动锁定在该品牌。
-        </p>
       </header>
 
       {status === 'missing' && (
@@ -101,9 +98,6 @@ export default function BrandHub() {
             <div className="mt-2 text-[22px] font-semibold leading-tight tracking-tight text-charcoal">
               全部品牌
             </div>
-            <p className="mt-1.5 text-[12.5px] leading-relaxed text-charcoal/60">
-              跨品牌总览：核对、导出、改品牌。所有商品的全局排序都在这里。
-            </p>
           </div>
           <div className="flex shrink-0 items-center gap-3">
             <span className="text-[12.5px] text-charcoal/55">全部商品与档期</span>

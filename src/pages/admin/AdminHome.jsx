@@ -13,9 +13,6 @@ export default function AdminHome() {
     <div className="mx-auto w-full max-w-4xl">
       <header className="mb-7">
         <h1 className="text-[24px] font-semibold tracking-tight text-charcoal">管理后台</h1>
-        <p className="mt-1.5 text-[12.5px] leading-relaxed text-charcoal-light">
-          先选一件事：解码查单，还是进入某个品牌管理商品与档期。
-        </p>
       </header>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -30,9 +27,6 @@ export default function AdminHome() {
             <div className="text-[24px] font-semibold leading-tight tracking-tight text-charcoal">
               查询选品码
             </div>
-            <p className="mt-2 text-[12px] leading-relaxed text-charcoal-light">
-              粘贴红人发来的码，解出商品、颜色尺码与 ASIN。任何品牌都能查，不需要先选品牌。
-            </p>
           </div>
           <div className="mt-6 flex items-center justify-between">
             <span className="text-[11px] text-charcoal-light/75">红人发来码时用这个</span>
@@ -56,9 +50,6 @@ export default function AdminHome() {
             <div className="text-[24px] font-semibold leading-tight tracking-tight text-charcoal">
               品牌大厅
             </div>
-            <p className="mt-2 text-[12px] leading-relaxed text-charcoal-light">
-              选择品牌后进入它的商品库与秒杀档期。新增、导入都会自动锁定在该品牌。
-            </p>
           </div>
           <div className="mt-6 flex items-center justify-between">
             <span className="text-[11px] text-charcoal-light/75">上新 / 排期从这里进</span>
