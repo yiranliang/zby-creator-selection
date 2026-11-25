@@ -1525,6 +1525,16 @@ export default function ProductsPage() {
 
       <SettingsDialog
         open={settingsOpen}
+        brandLimit={
+          brandId
+            ? {
+                id: brandId,
+                name: brands.find((brand) => brand.id === brandId)?.name || brandId,
+                maxItems: brands.find((brand) => brand.id === brandId)?.maxItems ?? null,
+              }
+            : null
+        }
+        onSaveBrandLimit={handleSaveBrandLimit}
         onClose={() => setSettingsOpen(false)}
         settings={settings}
         status={getSettingsStatus()}
@@ -1548,6 +1558,10 @@ export default function ProductsPage() {
         categories={{
           groupList: categoryGroupList,
           groupsOf: categoryGroupMap,
+        setCategoryGroup: async (name, group) => {
+          await setCategoryGroup(name, group)
+          showToast?.('分组已更新', 'success')
+        },
         setCategoryGroup: async (name, group) => {
           await setCategoryGroup(name, group)
           showToast?.('分组已更新', 'success')

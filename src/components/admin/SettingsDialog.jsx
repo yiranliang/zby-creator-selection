@@ -16,6 +16,8 @@ import CategoryLayoutEditor from './CategoryLayoutEditor.jsx'
 export default function SettingsDialog({
   open,
   onClose,
+  brandLimit = null,
+  onSaveBrandLimit,
   settings,
   status,
   defaults,
@@ -27,6 +29,7 @@ export default function SettingsDialog({
   categories,
 }) {
   const [openSection, setOpenSection] = useState('names')
+  const [draftLimit, setDraftLimit] = useState('')
   const groupColumnStatus = getCategoryGroupStatus()
 
   /* 打开时锁住页面滚动：滚轮只作用在弹窗里。 */
@@ -168,6 +171,33 @@ export default function SettingsDialog({
               </div>
             )}
           </div>
+
+        {brandLimit && (
+          <section className="border-b border-charcoal/20 py-4">
+            <h3 className="text-[13px] font-medium text-charcoal">
+              选款上限 · {brandLimit.name}
+            </h3>
+            <div className="mt-2 flex items-center gap-2">
+              <input
+                type="number"
+                min="0"
+                step="1"
+                defaultValue={brandLimit.maxItems ?? ''}
+                placeholder="不限"
+                onChange={(event) => setDraftLimit(event.target.value)}
+                className="w-24 rounded-md border border-charcoal/20 px-2 py-1 text-[13px] tabular-nums text-charcoal"
+              />
+              <span className="text-[12px] text-charcoal/60">件（留空 = 不限）</span>
+              <button
+                type="button"
+                onClick={() => onSaveBrandLimit?.(draftLimit)}
+                className="ml-auto rounded-full bg-charcoal px-3 py-1 text-[12px] font-medium text-white"
+              >
+                保存
+              </button>
+            </div>
+          </section>
+        )}
 
           <div>
             {header('layout', '分类 & 分组布局', '顺序、增删改都在这里，改动立即生效。')}
