@@ -68,7 +68,7 @@ export default function CategoryLayoutEditor({ model }) {
           if (event.key === 'Enter') commitEdit()
           if (event.key === 'Escape') setEditing(null)
         }}
-        className="min-w-0 flex-1 rounded-md bg-white px-2 py-1 text-[12px] text-charcoal ring-1 ring-charcoal/20 focus:outline-none"
+        className="min-w-0 flex-1 rounded-md bg-white px-2 py-1 text-[13px] text-charcoal ring-1 ring-charcoal/20 focus:outline-none"
       />
     ) : (
       <span className="min-w-0 flex-1 truncate text-[12px] text-charcoal">{name}</span>
