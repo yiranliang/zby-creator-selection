@@ -197,8 +197,9 @@ export default function SiteNav({
 
   const hasCampaign = campaignCount > 0
   /* 数量为 0 的标签入口不显示 —— 点进去是空页的入口看起来像筛选坏了。 */
-  const visibleTags = tagItemsOf(holidayLabel).filter(
-    (item) => (tagCounts[item.value] || 0) > 0,
+  const hiddenTagSet = new Set((hiddenTags || []).map((name) => String(name).toLowerCase()))
+    const visibleTags = tagItemsOf(holidayLabel).filter(
+    (item) => (tagCounts[item.value] || 0) > 0 && !hiddenTagSet.has(item.label.toLowerCase()),
   )
   const campaignName = campaignLabel || 'Campaign'
   const shopItems = [
