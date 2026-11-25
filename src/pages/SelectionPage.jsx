@@ -117,6 +117,9 @@ const [sidebarOpen, setSidebarOpen] = useState({ category: true, color: true, si
   /* 悬停时即时显示颜色名（原生 title 要等 1 秒，参考站是立刻显示）。 */
   const [hoverColour, setHoverColour] = useState('')
 const [sizeFilter, setSizeFilter] = useState([])
+  /* 秒杀视图专用：按折后价区间筛选（留空 = 不限）。 */
+  const [priceMin, setPriceMin] = useState('')
+  const [priceMax, setPriceMax] = useState('')
 
 /* 颜色/尺码是全库维度：改动时回到 All products，
  * 否则困在某个分类里点尺码会像"没反应"。 */
@@ -683,15 +686,27 @@ const ordered = useMemo(() => {
         })
       : filtered
 
+  /* 折后价区间：只在有价格的秒杀视图下生效。 */
+  const byPrice =
+    priceMin || priceMax
+      ? bySpec.filter((product) => {
+          const value = Number(product.salePrice)
+          if (!Number.isFinite(value)) return false
+          const min = priceMin ? Number(priceMin) : -Infinity
+          const max = priceMax ? Number(priceMax) : Infinity
+          return value >= min && value <= max
+        })
+      : bySpec
+
   return isCampaign
     ? /* 🔥 大促：折扣从高到低，时间在这里没有意义。 */
-      campaignOrder(bySpec)
+      campaignOrder(byPrice)
     : isDeals
       ? /* ⚡ 常规：紧迫度（进行中 → 排期中），和拆分之前一致。 */
-        dealsOrder(bySpec)
+        dealsOrder(byPrice)
       : /* 分类视图：先应用"分类内置顶"，其余保持原顺序。 */
-        applyCategoryPins(storefrontOrder(bySpec), activeCategory)
-}, [filtered, isCampaign, isDeals, activeCategory, colourFilter, sizeFilter])
+        applyCategoryPins(storefrontOrder(byPrice), activeCategory)
+}, [filtered, isCampaign, isDeals, activeCategory, colourFilter, sizeFilter, priceMin, priceMax])
 
 /* 这一屏要显示的 id（筛选 + 排序 + 切片都在索引上算好）。 */
 const pageIds = useMemo(
@@ -1071,6 +1086,75 @@ const visible = useMemo(() => {
                     )
                   })}
                 </nav>
+              )}
+
+              {/* 秒杀视图：按折扣力度筛选 */}
+              {(isDeals || isCampaign) && (
+                <div className="mt-7">
+                  <SectionHead
+                    label="Discount"
+                    open={sidebarOpen.discount ?? true}
+                    onToggle={() => toggleSection('discount')}
+                  />
+                  <nav className="mt-2 space-y-1 pl-3">
+                    <button
+                      type="button"
+                      onClick={() => onPickDealBucket?.('all')}
+                      className={`flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[13px] ${
+                        !dealBucket ? 'font-medium text-charcoal' : 'text-charcoal/65 hover:text-charcoal'
+                      }`}
+                    >
+                      <span>All deals</span>
+                    </button>
+                    {DEAL_BUCKETS.map((bucket) => (
+                      <button
+                        key={bucket.id}
+                        type="button"
+                        onClick={() => onPickDealBucket?.(bucket.id)}
+                        className={`flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[13px] ${
+                          dealBucket === bucket.id
+                            ? 'font-medium text-charcoal'
+                            : 'text-charcoal/65 hover:text-charcoal'
+                        }`}
+                      >
+                        <span>{bucket.label}</span>
+                        <span className="shrink-0 text-[11px] tabular-nums text-charcoal/40">
+                          {bucketCounts?.[bucket.id] ?? ''}
+                        </span>
+                      </button>
+                    ))}
+                  </nav>
+                </div>
+              )}
+
+              {/* 秒杀视图：按折后价区间筛选 */}
+              {(isDeals || isCampaign) && (
+                <div className="mt-7">
+                  <SectionHead
+                    label="Price"
+                    open={sidebarOpen.price ?? true}
+                    onToggle={() => toggleSection('price')}
+                  />
+                  <div className="mt-2 flex items-center gap-1 pl-3 text-[12px] text-charcoal/60">
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="min"
+                      value={priceMin}
+                      onChange={(event) => setPriceMin(event.target.value)}
+                      className="w-16 rounded border border-charcoal/20 px-1.5 py-1 text-[12px] tabular-nums"
+                    />
+                    <span>–</span>
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="max"
+                      value={priceMax}
+                      onChange={(event) => setPriceMax(event.target.value)}
+                      className="w-16 rounded border border-charcoal/20 px-1.5 py-1 text-[12px] tabular-nums"
+                    />
+                  </div>
+                </div>
               )}
 
               {/* COLOR */}
