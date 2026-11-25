@@ -1404,7 +1404,9 @@ const visible = useMemo(() => {
             <>
               <li aria-hidden="true" className="text-charcoal/30">›</li>
               <li className="font-medium uppercase tracking-[0.04em] text-charcoal">
-                {isFeaturedView
+                {activeCategory.startsWith('group:')
+                  ? activeCategory.slice('group:'.length)
+                  : isFeaturedView
                   ? 'Featured'
                   : activeCategory === CAMPAIGN_TAB
                     ? 'Campaign'
