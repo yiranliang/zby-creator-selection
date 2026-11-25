@@ -97,7 +97,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
       {/* ── 顶栏：吸顶 ── */}
       <header
         ref={barRef}
-        className="sticky top-0 z-40 border-b border-charcoal/[0.07] bg-cream/95 backdrop-blur-md"
+        className="sticky top-0 z-40 border-b border-charcoal/[0.07] bg-cream"
       >
         <div className="relative flex h-14 w-full items-center gap-4 px-5 sm:h-16 sm:px-8">
           {/* Brand —— 点它回到 All products（和"点 logo 回首页"的通行习惯一致）。 */}
