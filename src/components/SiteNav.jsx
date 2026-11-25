@@ -69,6 +69,8 @@ export default function SiteNav({
   homeTick = 0,
 }) {
   const [openMenu, setOpenMenu] = useState(null) // 'sale' | 'shop' | null
+  /* 一级分类入口（TOPS / BOTTOMS / SETS & DRESSES / TRENDING）的下拉 */
+  const [openGroupMenu, setOpenGroupMenu] = useState(null)
   const [openSub, setOpenSub] = useState(null) // 'deals' | 'campaign' | null
   const [drawer, setDrawer] = useState(false)
   const [mobileSearch, setMobileSearch] = useState(false)
@@ -171,6 +173,21 @@ export default function SiteNav({
     onChange?.(CAMPAIGN_TAB)
     closeAll()
   }
+
+  /* 固定四组入口：直接复用后台的分组名，数据仍是现有分类树。 */
+  const navCategoryEntry = (titles) =>
+    shopGroups.find((group) => titles.some((title) => group.title.toLowerCase() === title))
+
+  const NAV_CATEGORY_MENUS = [
+    { id: 'tops', label: 'TOPS', group: navCategoryEntry(['tops']) },
+    { id: 'bottoms', label: 'BOTTOMS', group: navCategoryEntry(['bottoms']) },
+    {
+      id: 'sets-dresses',
+      label: 'SETS & DRESSES',
+      group: navCategoryEntry(['sets & dresses', 'sets and dresses', 'sets, dresses & more', 'sets, dresses and more']),
+    },
+    { id: 'trending', label: 'TRENDING', group: navCategoryEntry(['trending']) },
+  ].filter((entry) => entry.group && entry.group.items?.length)
 
   const hasCampaign = campaignCount > 0
   /* 数量为 0 的标签入口不显示 —— 点进去是空页的入口看起来像筛选坏了。 */
@@ -465,6 +482,52 @@ export default function SiteNav({
             </div>
           )}
         </div>
+
+        {NAV_CATEGORY_MENUS.map((entry) => {
+          const open = openGroupMenu === entry.id
+          return (
+            <div
+              key={entry.id}
+              className="relative"
+              onMouseEnter={() => setOpenGroupMenu(entry.id)}
+              onMouseLeave={() => setOpenGroupMenu(null)}
+            >
+              <button
+                type="button"
+                onClick={() => setOpenGroupMenu(open ? null : entry.id)}
+                aria-haspopup="true"
+                aria-expanded={open}
+                className={menuClass(open)}
+              >
+                {entry.label}
+                <span aria-hidden="true" className="text-[9px]">▾</span>
+              </button>
+
+              {open && (
+                <div className="absolute left-0 top-full z-40 w-56 pt-1">
+                  <div className="rounded-xl border border-charcoal/15 bg-white p-1.5 shadow-xl">
+                    {entry.group.items.map((item) => (
+                      <button
+                        key={item.value}
+                        type="button"
+                        onClick={() => {
+                          select(item.value)
+                          setOpenGroupMenu(null)
+                        }}
+                        className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] text-charcoal/75 transition hover:bg-charcoal/[0.05] hover:text-charcoal"
+                      >
+                        <span className="truncate">{item.label}</span>
+                        <span className="shrink-0 text-[11px] tabular-nums text-charcoal/40">
+                          {item.count}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )
+        })}
 
         {[...visibleTags]
           .sort(
