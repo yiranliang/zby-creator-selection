@@ -174,21 +174,6 @@ export default function SiteNav({
     closeAll()
   }
 
-  /* 固定四组入口：直接复用后台的分组名，数据仍是现有分类树。 */
-  const navCategoryEntry = (titles) =>
-    shopGroups.find((group) => titles.some((title) => group.title.toLowerCase() === title))
-
-  const NAV_CATEGORY_MENUS = [
-    { id: 'tops', label: 'TOPS', group: navCategoryEntry(['tops']) },
-    { id: 'bottoms', label: 'BOTTOMS', group: navCategoryEntry(['bottoms']) },
-    {
-      id: 'sets-dresses',
-      label: 'SETS & DRESSES',
-      group: navCategoryEntry(['sets & dresses', 'sets and dresses', 'sets, dresses & more', 'sets, dresses and more']),
-    },
-    { id: 'trending', label: 'TRENDING', group: navCategoryEntry(['trending']) },
-  ].filter((entry) => entry.group && entry.group.items?.length)
-
   /* 固定导航顺序：类名必须是字面量，Tailwind 才会生成对应 CSS。 */
   const NAV_ORDER_CLASS = {
     new: 'order-1',
@@ -232,6 +217,22 @@ export default function SiteNav({
     categoryGroups,
     categoryGroupOrder,
   )
+
+
+  /* 固定四组入口：直接复用后台的分组名，数据仍是现有分类树。 */
+  const navCategoryEntry = (titles) =>
+    shopGroups.find((group) => titles.some((title) => group.title.toLowerCase() === title))
+
+  const NAV_CATEGORY_MENUS = [
+    { id: 'tops', label: 'TOPS', group: navCategoryEntry(['tops']) },
+    { id: 'bottoms', label: 'BOTTOMS', group: navCategoryEntry(['bottoms']) },
+    {
+      id: 'sets-dresses',
+      label: 'SETS & DRESSES',
+      group: navCategoryEntry(['sets & dresses', 'sets and dresses', 'sets, dresses & more', 'sets, dresses and more']),
+    },
+    { id: 'trending', label: 'TRENDING', group: navCategoryEntry(['trending']) },
+  ].filter((entry) => entry.group && entry.group.items?.length)
 
   /* 点 SALE 本身 = 进第一个**有商品**的专区。 */
   const firstSaleWithItems = [
