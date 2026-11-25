@@ -108,13 +108,14 @@ export default function SelectionPage() {
 const { brands: brandList, nameOf: brandName } = useBrands()
 /* 左侧栏筛选：颜色 / 尺码，多选为 AND（Match all）。 */
 
-const [sidebarOpen, setSidebarOpen] = useState({ category: true, color: true, size: true })
+const [sidebarOpen, setSidebarOpen] = useState({})
   const toggleSection = (key) =>
     setSidebarOpen((current) => ({ ...current, [key]: !current[key] }))
 
   const [colourFilter, setColourFilter] = useState([])
   /* 颜色一次只放 12 个，Show more 每次再放 12 个（跟参考站一致）。 */
   const [colourShown, setColourShown] = useState(12)
+  const [sizeShown, setSizeShown] = useState(12)
   /* 悬停时即时显示颜色名（原生 title 要等 1 秒，参考站是立刻显示）。 */
   const [hoverColour, setHoverColour] = useState('')
 const [sizeFilter, setSizeFilter] = useState([])
@@ -1131,11 +1132,9 @@ const visible = useMemo(() => {
               {/* 秒杀视图：按折后价区间筛选 */}
               {(isDeals || isCampaign) && (
                 <div className="mt-7">
-                  <SectionHead
-                    label="Price"
-                    open={sidebarOpen.price ?? true}
-                    onToggle={() => toggleSection('price')}
-                  />
+                  <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-charcoal">
+                    Price
+                  </p>
                   <div className="mt-2 flex items-center gap-1 pl-3 text-[12px] text-charcoal/60">
                     <input
                       type="number"
@@ -1188,7 +1187,7 @@ const visible = useMemo(() => {
                               {/* 悬停气泡：深色圆角 + 小三角，参考独立站的做法 */}
                               <span
                                 aria-hidden="true"
-                                className="pointer-events-none absolute -top-8 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-md bg-charcoal px-2 py-1 text-[10.5px] font-medium text-white opacity-0 shadow-md transition-opacity duration-150 group-hover/sw:opacity-100"
+                                className="pointer-events-none absolute -top-9 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-lg bg-charcoal px-2.5 py-1.5 text-[12px] font-medium text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover/sw:opacity-100"
                               >
                                 {option.name}
                                 <span className="absolute left-1/2 top-full h-0 w-0 -translate-x-1/2 border-x-4 border-t-4 border-x-transparent border-t-charcoal" />
@@ -1243,7 +1242,7 @@ const visible = useMemo(() => {
                   {sidebarOpen.size && (
                     <>
                       <nav className="mt-2 space-y-1">
-                        {sizeOptions.map(([name, count]) => {
+                        {sizeOptions.slice(0, sizeShown).map(([name, count]) => {
                           const active = sizeFilter.includes(name)
                           return (
                             <button
@@ -1495,7 +1494,7 @@ const visible = useMemo(() => {
           {/* 左侧分类栏：只有 PC 显示；手机上分类在抽屉里 */}
           {!isFeaturedView && (
           <aside className="hidden w-44 shrink-0 lg:block">
-            <div className="sticky top-[calc(var(--site-nav-h,7rem)+1.25rem)] pb-10">
+            <div className="sticky top-[calc(var(--site-nav-h,7rem)+1.25rem)] max-h-[calc(100vh-var(--site-nav-h,7rem)-3rem)] overflow-y-auto pb-10 pr-1">
               {sidebarFilters}
             </div>
           </aside>
