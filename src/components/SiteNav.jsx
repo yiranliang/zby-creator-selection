@@ -477,6 +477,17 @@ export default function SiteNav({
             {item.label}
           </button>
         ))}
+
+        {(tagCounts?.[TAG_VIEW.AMAZON] || 0) > 0 && (
+          <button
+            type="button"
+            onClick={() => select(TAG_VIEW.AMAZON)}
+            aria-pressed={isActive(TAG_VIEW.AMAZON)}
+            className={menuClass(isActive(TAG_VIEW.AMAZON))}
+          >
+            AMAZON'S CHOICE
+          </button>
+        )}
       </div>
 
 
