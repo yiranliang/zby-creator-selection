@@ -41,6 +41,8 @@ const STATE_OPTIONS = [
 ]
 
 export default function SiteNav({
+  hiddenTags = [],
+  navTags = [],
   hideDesktopSearch = false,
   brands = [],
   brandIds = [],
