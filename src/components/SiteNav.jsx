@@ -574,14 +574,11 @@ export default function SiteNav({
                             className="flex items-baseline justify-between gap-3 py-2 text-left text-[13px] uppercase tracking-[0.06em] text-charcoal transition hover:opacity-70"
                           >
                             <span>{item.label}</span>
-                            <span className="text-[11px] tabular-nums text-charcoal/40">
-                              {Number.isFinite(item.count) ? item.count : '–'}
-                            </span>
                           </button>
                         ))}
                       </div>
                     ) : (
-                    <ul className="grid grid-cols-2 gap-x-10 gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
+                    <ul className="flex flex-col gap-y-3">
                       {active.group.items.map((item) => (
                         <li key={item.value}>
                           <button
