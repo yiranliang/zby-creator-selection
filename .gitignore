@@ -36,3 +36,6 @@ pnpm-debug.log*
 .cache/
 .vite/
 shots/
+
+session-export.md
+scripts/__session.jsonl

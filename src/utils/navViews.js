@@ -18,10 +18,11 @@
 export const TAG_VIEW = {
   NEW: '__new',
   BESTSELLER: '__bestseller',
+  AMAZON: '__amazon',
   HOLIDAY: '__holiday',
 }
 
-export const TAG_VIEW_LIST = [TAG_VIEW.NEW, TAG_VIEW.BESTSELLER, TAG_VIEW.HOLIDAY]
+export const TAG_VIEW_LIST = [TAG_VIEW.NEW, TAG_VIEW.BESTSELLER, TAG_VIEW.AMAZON, TAG_VIEW.HOLIDAY]
 
 /** 节日专区的默认名。运营可以在后台改成 `Christmas Shop` / `Spring Picks`。 */
 export const HOLIDAY_TAB_DEFAULT_LABEL = 'Holiday Picks'
@@ -145,6 +146,13 @@ function isNewToken(token) {
   return token === 'new' || token.startsWith('new ')
 }
 
+function isAmazonToken(token) {
+  /* 只认这两种写法：'amazon's choice'、'amazon choice'。
+   * 不兼容裸 'amazon' —— 那会把 "Amazon Basics" 之类的词也吸进来。 */
+  const key = String(token || '').toLowerCase().replace(/\s+/g, ' ').trim()
+  return key === "amazon's choice" || key === 'amazon choice' || key === 'amazons choice'
+}
+
 function isHolidayToken(token) {
   return HOLIDAY_KEYWORDS.some((word) => token.includes(word))
 }
@@ -162,6 +170,7 @@ export function buildTagIndex(products) {
   const index = {
     [TAG_VIEW.NEW]: new Set(),
     [TAG_VIEW.BESTSELLER]: new Set(),
+    [TAG_VIEW.AMAZON]: new Set(),
     [TAG_VIEW.HOLIDAY]: new Set(),
   }
 
@@ -175,6 +184,7 @@ export function buildTagIndex(products) {
     for (const token of tagTokens(product)) {
       if (isNewToken(token)) index[TAG_VIEW.NEW].add(id)
       if (isBestsellerToken(token)) index[TAG_VIEW.BESTSELLER].add(id)
+      if (isAmazonToken(token)) index[TAG_VIEW.AMAZON].add(id)
       if (isHolidayToken(token)) index[TAG_VIEW.HOLIDAY].add(id)
     }
   }
