@@ -308,6 +308,31 @@ export default function SettingsDialog({
               </div>
             </section>
 
+            {brandLimit && (
+              <section className={card}>
+                <h3 className={cardTitle}>品牌选款上限 · {brandLimit.name}</h3>
+                <div className="mt-2 flex items-center gap-2">
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    defaultValue={brandLimit.maxItems ?? ''}
+                    placeholder="不限"
+                    onChange={(event) => setDraftLimit(event.target.value)}
+                    className="w-24 rounded-md border border-charcoal/20 px-2 py-1.5 text-[13px] tabular-nums text-charcoal"
+                  />
+                  <span className="text-[12px] text-charcoal/60">件（留空 = 不限）</span>
+                  <button
+                    type="button"
+                    onClick={() => onSaveBrandLimit?.(draftLimit)}
+                    className="ml-auto rounded-full bg-charcoal px-3 py-1.5 text-[12px] font-medium text-white"
+                  >
+                    保存
+                  </button>
+                </div>
+              </section>
+            )}
+
             <section className={card}>
               <h3 className={cardTitle}>自定义标签导航</h3>
               <div className="mt-3 space-y-1">
@@ -378,30 +403,6 @@ export default function SettingsDialog({
               </div>
             </section>
 
-            {brandLimit && (
-              <section className={card}>
-                <h3 className={cardTitle}>品牌选款上限 · {brandLimit.name}</h3>
-                <div className="mt-2 flex items-center gap-2">
-                  <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    defaultValue={brandLimit.maxItems ?? ''}
-                    placeholder="不限"
-                    onChange={(event) => setDraftLimit(event.target.value)}
-                    className="w-24 rounded-md border border-charcoal/20 px-2 py-1.5 text-[13px] tabular-nums text-charcoal"
-                  />
-                  <span className="text-[12px] text-charcoal/60">件（留空 = 不限）</span>
-                  <button
-                    type="button"
-                    onClick={() => onSaveBrandLimit?.(draftLimit)}
-                    className="ml-auto rounded-full bg-charcoal px-3 py-1.5 text-[12px] font-medium text-white"
-                  >
-                    保存
-                  </button>
-                </div>
-              </section>
-            )}
             <section className={card}>
               <h3 className={cardTitle}>分类与分组顺序</h3>
               {groupColumnStatus === 'missing' && (
