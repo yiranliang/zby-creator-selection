@@ -436,6 +436,12 @@ const {
     return counts
   }, [catalogue])
 
+  /* 后台勾掉「前台显示」的分类：从侧栏与导航里一并剔除。 */
+  const hiddenCategorySet = useMemo(
+    () => new Set((hiddenCategories || []).map((name) => String(name))),
+    [hiddenCategories],
+  )
+
   const categoryList = useMemo(() => {
     // Follow the managed category order so the rail never reshuffles when
     // products are added, and picks up renames immediately. Categories the
@@ -450,6 +456,7 @@ const {
      * 这里再挡一道 0，防御将来有人改了上面那段）。 */
     return Object.keys(categoryCounts)
       .filter((name) => (categoryCounts[name] || 0) > 0)
+      .filter((name) => !hiddenCategorySet.has(name))
       .sort((a, b) => rank(a) - rank(b))
   }, [categoryCounts, categoryOrder])
 
