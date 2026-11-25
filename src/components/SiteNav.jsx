@@ -524,9 +524,8 @@ export default function SiteNav({
       {/* ── 手机抽屉：常驻挂载，向右滑出 ── */}
       <div
         aria-hidden={!drawer}
-        className={`absolute inset-x-0 top-full z-50 overflow-y-auto border-t border-charcoal/[0.08] h-[calc(100dvh-var(--site-nav-h,6.5rem))] bg-cream shadow-xl shadow-charcoal/10 transition-[transform,opacity] duration-200 ease-out lg:hidden ${
-          drawer ? 'translate-x-0 opacity-100' : 'pointer-events-none translate-x-full opacity-0'
-        }`}
+        className={`fixed inset-x-0 z-50 overflow-y-auto border-t border-charcoal/[0.08] bg-white ${drawer ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+          style={{ top: 'var(--site-nav-h, 3.5rem)', bottom: 0 }}
       >
         <div className="px-5 pb-6 pt-3">
 
