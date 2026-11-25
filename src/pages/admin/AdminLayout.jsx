@@ -34,6 +34,17 @@ export default function AdminLayout() {
   const { brands, nameOf } = useBrands()
   const brandMatch = useMatch('/admin/brands/:brandId/*')
   const brandId = brandMatch?.params?.brandId || ''
+  const brandEntry = brandId ? brands.find((brand) => brand.id === brandId) || null : null
+  const saveBrandLimit = async (raw) => {
+    if (!brandId) return
+    try {
+      await setBrandMaxItems(brandId, raw)
+      showToast?.(raw === '' ? '已设为不限' : `上限已设为 ${raw} 件`, 'success')
+    } catch (error) {
+      showToast?.(error?.message || '保存失败', 'error')
+    }
+  }
+  /* 当前品牌对象：品牌条的「选款上限」输入框要读它的 maxItems。 */
 
   /* Shield 3 — idle auto-logout. A public-machine guard: after 120 minutes of
      no real activity (click / key / scroll / touch — not hover) the session is
