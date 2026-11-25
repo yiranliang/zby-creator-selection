@@ -1027,7 +1027,6 @@ const visible = useMemo(() => {
                   />
                   {sidebarOpen.color && (
                     <>
-                      <p className="mt-1 text-[12px] text-charcoal/55">Match all</p>
                       <div className="mt-4 grid grid-cols-5 gap-x-2.5 gap-y-4">
                         {colourOptions.slice(0, colourShown).map((option) => {
                           const active = colourFilter.includes(option.name)

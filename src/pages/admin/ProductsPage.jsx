@@ -1490,7 +1490,7 @@ export default function ProductsPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-charcoal">{t('Product library')}</h1>
           <p className="mt-1.5 text-[13px] leading-relaxed text-charcoal-light">
             共 {products.length} 件商品
-            {hiddenCount > 0 && ` · 其中 ${hiddenCount} 件已隐藏`} · 在这里改货号、图片、颜色和尺码。
+            {hiddenCount > 0 && ` · 其中 ${hiddenCount} 件已隐藏`}
           </p>
         </div>
         {/* Visually hidden, not `display:none` — a hidden input is still
@@ -3968,8 +3968,7 @@ function BatchCategoryDialog({ open, products, categories, groups = [], onClose,
     <Modal open={open} onClose={onClose} title="批量分类" maxWidth="max-w-md">
       <div className="px-5 pb-5 pt-5 sm:px-6">
         <p className="text-[11.5px] leading-relaxed text-charcoal-light">
-          已选 <span className="font-medium text-charcoal">{count} 件商品</span>。只写分类相关的列，
-          价格、库存、标签都不动。
+          已选 <span className="font-medium text-charcoal">{count} 件商品</span>。
         </p>
 
         <div className="mt-4">

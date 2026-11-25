@@ -1359,7 +1359,7 @@ export default function ProductEditor({
                   <div className="min-w-0">
                     <div className="text-[11px] font-medium tracking-wider text-charcoal-light">标签</div>
                     <p className="mt-0.5 text-[10.5px] leading-relaxed text-charcoal-light">
-                      打开后才能写标签；多个用逗号分隔，最多 3 枚。关掉就等于这件商品没有标签。
+                      开启后最多 3 枚，逗号分隔。
                     </p>
                   </div>
                   <button
