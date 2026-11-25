@@ -189,6 +189,27 @@ export default function SiteNav({
     { id: 'trending', label: 'TRENDING', group: navCategoryEntry(['trending']) },
   ].filter((entry) => entry.group && entry.group.items?.length)
 
+  /* 固定导航顺序：类名必须是字面量，Tailwind 才会生成对应 CSS。 */
+  const NAV_ORDER_CLASS = {
+    new: 'order-1',
+    bestseller: 'order-2',
+    amazon: 'order-3',
+    trending: 'order-4',
+    tops: 'order-5',
+    bottoms: 'order-6',
+    'sets-dresses': 'order-7',
+    christmas: 'order-8',
+    sale: 'order-9',
+  }
+  const tagOrderClass = (value) =>
+    value === TAG_VIEW.NEW
+      ? NAV_ORDER_CLASS.new
+      : value === TAG_VIEW.BESTSELLER
+        ? NAV_ORDER_CLASS.bestseller
+        : value === TAG_VIEW.HOLIDAY
+          ? NAV_ORDER_CLASS.christmas
+          : ''
+
   const hasCampaign = campaignCount > 0
   /* 数量为 0 的标签入口不显示 —— 点进去是空页的入口看起来像筛选坏了。 */
   const visibleTags = tagItemsOf(holidayLabel).filter(
@@ -255,7 +276,7 @@ export default function SiteNav({
     <>
       {/* ── 桌面：横排菜单 ── */}
       <div ref={menuRootRef} className="hidden w-full min-w-0 items-center justify-center gap-5 lg:flex xl:gap-7">
-        <div className="relative order-10" onMouseEnter={() => setOpenMenu('sale')}>
+        <div className="relative order-9" onMouseEnter={() => setOpenMenu('sale')}>
           <button
             type="button"
             onClick={() => (firstSaleWithItems ? select(firstSaleWithItems.value) : setOpenMenu('sale'))}
@@ -488,7 +509,7 @@ export default function SiteNav({
           return (
             <div
               key={entry.id}
-              className="relative"
+              className={`relative ${NAV_ORDER_CLASS[entry.id] || ''}`}
               onMouseEnter={() => setOpenGroupMenu(entry.id)}
               onMouseLeave={() => setOpenGroupMenu(null)}
             >
@@ -541,7 +562,7 @@ export default function SiteNav({
             type="button"
             onClick={() => select(item.value)}
             aria-pressed={isActive(item.value)}
-            className={menuClass(isActive(item.value))}
+            className={`${menuClass(isActive(item.value))} ${tagOrderClass(item.value)}`}
           >
             {item.label}
           </button>
@@ -552,7 +573,7 @@ export default function SiteNav({
             type="button"
             onClick={() => select(TAG_VIEW.AMAZON)}
             aria-pressed={isActive(TAG_VIEW.AMAZON)}
-            className={menuClass(isActive(TAG_VIEW.AMAZON))}
+            className={`${menuClass(isActive(TAG_VIEW.AMAZON))} ${NAV_ORDER_CLASS.amazon}`}
           >
             AMAZON'S CHOICE
           </button>
