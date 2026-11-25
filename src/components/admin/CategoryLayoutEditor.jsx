@@ -54,6 +54,7 @@ export default function CategoryLayoutEditor({ model }) {
 
   const renderName = (kind, name) =>
     editing && editing.kind === kind && editing.name === name ? (
+        <>
       <input
         type="text"
         value={draftName}
@@ -70,8 +71,26 @@ export default function CategoryLayoutEditor({ model }) {
         }}
         className="min-w-0 flex-1 rounded-md bg-white px-2 py-1 text-[13px] text-charcoal ring-1 ring-charcoal/20 focus:outline-none"
       />
+        <button
+          type="button"
+          data-edit-action="save"
+          onClick={commitEdit}
+          disabled={busy}
+          className="shrink-0 rounded-md bg-charcoal px-2 py-1 text-[11px] font-medium text-white disabled:opacity-40"
+        >
+          保存
+        </button>
+        <button
+          type="button"
+          data-edit-action="cancel"
+          onClick={() => setEditing(null)}
+          className="shrink-0 rounded-md border border-charcoal/15 bg-white px-2 py-1 text-[11px] text-charcoal/70"
+        >
+          取消
+        </button>
+        </>
     ) : (
-      <span className="min-w-0 flex-1 truncate text-[12px] text-charcoal">{name}</span>
+      <span className="min-w-0 flex-1 truncate text-[13px] text-charcoal">{name}</span>
     )
 
   const groupTitles = [...new Set(Object.values(model.groupsOf || {}).filter(Boolean))]
