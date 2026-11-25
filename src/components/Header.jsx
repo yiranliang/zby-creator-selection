@@ -212,7 +212,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
           )}
         </div>
         {/* 第二行：导航 + 搜索（整条仍一起吸顶） */}
-        <div className="absolute right-3 top-1.5 flex items-center gap-4 lg:static lg:h-10 lg:w-full lg:justify-center lg:gap-5 lg:overflow-x-auto lg:border-t lg:border-charcoal/[0.05] lg:px-5 lg:py-0 sm:lg:px-8">
+        <div className="absolute right-3 top-1.5 flex items-center gap-4 lg:static lg:h-10 lg:w-full lg:justify-center lg:gap-5 lg:overflow-visible lg:border-t lg:border-charcoal/[0.05] lg:px-5 lg:py-0 sm:lg:px-8">
           {children}
         </div>
       </header>
