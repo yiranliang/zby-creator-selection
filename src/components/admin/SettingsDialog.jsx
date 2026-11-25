@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react'
-import { ChevronDown, Close } from '../icons.jsx'
+import { Close } from '../icons.jsx'
 import { getCategoryGroupStatus } from '../../utils/categoryStore.js'
 import { setBestsellerLimit, setNavTags } from '../../utils/settingsStore.js'
 import CategoryLayoutEditor from './CategoryLayoutEditor.jsx'
 
 /**
- * 站点设置
- * ════════
+ * 站点设置（分 tab）
+ * ══════════════════
  *
- * 两块内容：
- *   1. 专区名称（前台 Sale 菜单 / 节日入口显示的名字）
- *   2. 分类 & 分组布局（顺序、增删改都在这里，直接写库）
+ * 前台展示：专区名称 + 分类与分组布局
+ * 商品设置：BEST SELLER 上限、自定义标签导航、品牌选款上限
  *
- * 折叠是默认的：整块设置很长，一次只展开一块。
+ * 之前是"一长条 + 折叠面板"，运营反馈像表单堆叠；这里按 tab 分区，
+ * 每个 tab 内用卡片分组，一屏只处理一类事情。
  */
 export default function SettingsDialog({
   open,
@@ -29,7 +29,7 @@ export default function SettingsDialog({
   onReset,
   categories,
 }) {
-  const [openSection, setOpenSection] = useState('names')
+  const [tab, setTab] = useState('storefront')
   const [draftLimit, setDraftLimit] = useState('')
   const [limitDraft, setLimitDraft] = useState(String(settings?.bestsellerLimit ?? 20))
   const [navTagDraft, setNavTagDraft] = useState(
@@ -69,7 +69,7 @@ export default function SettingsDialog({
     {
       key: 'holiday',
       title: '节日专区名称',
-      hint: '前台导航里 New / Bestseller 后面那一项；换季就改这里。',
+      hint: '前台导航里的节日入口；换季就改这里。',
       draft: drafts.holiday,
       setDraft: drafts.setHoliday,
       placeholder: defaults.holiday,
@@ -83,33 +83,18 @@ export default function SettingsDialog({
     },
   ]
 
-  const header = (key, title, hint) => (
-    <button
-      type="button"
-      onClick={() => setOpenSection((current) => (current === key ? null : key))}
-      aria-expanded={openSection === key}
-      className="flex w-full items-start justify-between gap-3 border-t border-charcoal/20 pt-4 text-left first:border-t-0 first:pt-0"
-    >
-      <span>
-        <span className="block text-[13px] font-medium tracking-wider text-charcoal-light">
-          {title}
-        </span>
-        <span className="mt-0.5 block text-[10.5px] leading-relaxed text-charcoal-light/80">
-          {hint}
-        </span>
-      </span>
-      <ChevronDown
-        className={`h-3.5 w-3.5 shrink-0 text-charcoal-light transition-transform ${
-          openSection === key ? 'rotate-180' : ''
-        }`}
-      />
-    </button>
-  )
+  const TABS = [
+    { id: 'storefront', label: '前台展示' },
+    { id: 'product', label: '商品设置' },
+  ]
+
+  const card = 'rounded-xl border border-charcoal/15 bg-white p-4'
+  const cardTitle = 'text-[12px] font-semibold uppercase tracking-[0.14em] text-charcoal/45'
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-charcoal/30 p-4 backdrop-blur-sm sm:p-8">
       <div className="mx-auto my-4 w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl">
-        <div className="mb-5 flex items-start justify-between gap-3">
+        <div className="mb-4 flex items-start justify-between gap-3">
           <h2 className="text-lg font-semibold tracking-tight text-charcoal">设置</h2>
           <button
             type="button"
@@ -121,19 +106,32 @@ export default function SettingsDialog({
           </button>
         </div>
 
-        <div className="space-y-6">
-          <div>
-            <h2 className="mt-5 mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-charcoal/40">前台展示</h2>
-        {header('names', '专区名称', '前台 Sale 菜单和节日入口显示的名字。')}
+        {/* tab：一次只处理一类事情 */}
+        <div className="mb-4 flex gap-1 rounded-full border border-charcoal/15 p-1">
+          {TABS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setTab(item.id)}
+              aria-pressed={tab === item.id}
+              className={`flex-1 rounded-full px-3 py-2 text-[13px] font-medium transition ${
+                tab === item.id ? 'bg-charcoal text-white' : 'text-charcoal/60 hover:text-charcoal'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
 
-            {openSection === 'names' && (
-              <div className="mt-3 space-y-6">
+        {tab === 'storefront' && (
+          <div className="space-y-4">
+            <section className={card}>
+              <h3 className={cardTitle}>显示名称</h3>
+              <div className="mt-3 space-y-4">
                 {fields.map((field) => (
                   <div key={field.key}>
-                    <div className="text-[11px] font-medium tracking-wider text-charcoal-light">
-                      {field.title}
-                    </div>
-                    <p className="mt-0.5 text-[10.5px] leading-relaxed text-charcoal-light/80">
+                    <div className="text-[12px] font-medium text-charcoal/70">{field.title}</div>
+                    <p className="mt-0.5 text-[11px] leading-relaxed text-charcoal/45">
                       {field.hint}
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -148,13 +146,13 @@ export default function SettingsDialog({
                         maxLength={field.maxLength}
                         placeholder={field.placeholder}
                         aria-label={field.title}
-                        className="min-w-0 flex-1 rounded-lg bg-cream px-3 py-2 text-[14px] text-charcoal placeholder:text-charcoal-light/50 focus:outline-none focus:ring-1 focus:ring-charcoal/25"
+                        className="min-w-0 flex-1 rounded-lg border border-charcoal/15 px-3 py-2 text-[13px] text-charcoal placeholder:text-charcoal/40 focus:outline-none focus:ring-1 focus:ring-charcoal/25"
                       />
                       <button
                         type="button"
                         onClick={field.save}
                         disabled={field.busy || field.normalise(field.draft) === field.saved}
-                        className="shrink-0 rounded-full bg-charcoal px-3.5 py-2 text-[11.5px] font-medium text-cream transition hover:bg-charcoal/85 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="shrink-0 rounded-full bg-charcoal px-3.5 py-2 text-[12px] font-medium text-white transition hover:bg-charcoal/85 disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         {field.busy ? '保存中…' : '改名'}
                       </button>
@@ -162,7 +160,7 @@ export default function SettingsDialog({
                         type="button"
                         onClick={field.reset}
                         disabled={field.busy || field.resetDisabled}
-                        className="shrink-0 rounded-full bg-cream-dark px-3 py-2 text-[11.5px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="shrink-0 rounded-full border border-charcoal/20 px-3 py-2 text-[12px] font-medium text-charcoal transition hover:border-charcoal/40 disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         恢复默认
                       </button>
@@ -171,117 +169,114 @@ export default function SettingsDialog({
                 ))}
 
                 {status === 'missing' && (
-                  <p className="rounded-lg bg-amber-50 px-2.5 py-2 text-[10.5px] leading-relaxed text-amber-800 ring-1 ring-amber-200">
+                  <p className="rounded-lg bg-amber-50 px-2.5 py-2 text-[11px] leading-relaxed text-amber-800 ring-1 ring-amber-200">
                     settings 表不存在，改名存不进去。先在 Supabase 跑一次 supabase/12-settings.sql。
                   </p>
                 )}
               </div>
-            )}
-          </div>
+            </section>
 
-        {/* 前台导航相关的两项：BEST SELLER 上限 + 自定义标签导航 */}
-        <section className="border-b border-charcoal/20 py-4">
-          <h3 className="text-[13px] font-medium text-charcoal">BEST SELLER 数量上限</h3>
-          <div className="mt-2 flex items-center gap-2">
-            <input
-              type="number"
-              min="1"
-              max="200"
-              value={limitDraft}
-              onChange={(event) => setLimitDraft(event.target.value)}
-              className="w-24 rounded-md border border-charcoal/20 px-2 py-1 text-[13px] tabular-nums text-charcoal"
-            />
-            <span className="text-[12px] text-charcoal/60">件</span>
-            <button
-              type="button"
-              onClick={async () => {
-                setNavSaving(true)
-                try {
-                  await setBestsellerLimit(limitDraft)
-                } finally {
-                  setNavSaving(false)
-                }
-              }}
-              className="ml-auto rounded-full bg-charcoal px-3 py-1 text-[12px] font-medium text-white"
-            >
-              保存
-            </button>
-          </div>
-
-          <h3 className="mt-4 text-[13px] font-medium text-charcoal">自定义标签导航</h3>
-          <p className="mt-1 text-[11px] text-charcoal/50">一行一个标签名，顺序即导航顺序。</p>
-          <textarea
-            rows={4}
-            value={navTagDraft}
-            onChange={(event) => setNavTagDraft(event.target.value)}
-            className="mt-2 w-full rounded-md border border-charcoal/20 px-2 py-1.5 text-[12px] text-charcoal"
-            placeholder="New\nBestseller"
-          />
-          <div className="mt-2 flex justify-end">
-            <button
-              type="button"
-              disabled={navSaving}
-              onClick={async () => {
-                setNavSaving(true)
-                try {
-                  await setNavTags(navTagDraft.split('\n'))
-                } finally {
-                  setNavSaving(false)
-                }
-              }}
-              className="rounded-full bg-charcoal px-3 py-1 text-[12px] font-medium text-white disabled:opacity-50"
-            >
-              保存标签导航
-            </button>
-          </div>
-        </section>
-
-        <h2 className="mt-5 mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-charcoal/40">品牌</h2>
-        {brandLimit && (
-          <section className="border-b border-charcoal/20 py-4">
-            <h3 className="text-[13px] font-medium text-charcoal">
-              选款上限 · {brandLimit.name}
-            </h3>
-            <div className="mt-2 flex items-center gap-2">
-              <input
-                type="number"
-                min="0"
-                step="1"
-                defaultValue={brandLimit.maxItems ?? ''}
-                placeholder="不限"
-                onChange={(event) => setDraftLimit(event.target.value)}
-                className="w-24 rounded-md border border-charcoal/20 px-2 py-1 text-[13px] tabular-nums text-charcoal"
-              />
-              <span className="text-[12px] text-charcoal/60">件（留空 = 不限）</span>
-              <button
-                type="button"
-                onClick={() => onSaveBrandLimit?.(draftLimit)}
-                className="ml-auto rounded-full bg-charcoal px-3 py-1 text-[12px] font-medium text-white"
-              >
-                保存
-              </button>
-            </div>
-          </section>
-        )}
-
-          <div>
-            <h2 className="mt-5 mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-charcoal/40">分类与分组</h2>
-        {header('layout', '分类 & 分组布局', '顺序、增删改都在这里，改动立即生效。')}
-
-            {openSection === 'layout' && (
-              <div className="mt-3">
-                {groupColumnStatus === 'missing' && (
-                  <p className="mb-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[10.5px] leading-relaxed text-amber-800 ring-1 ring-amber-200">
-                    分组暂时存不进去：数据库里没有{' '}
-                    <code className="font-mono">group_name</code> 列。先在 Supabase 跑一次{' '}
-                    <code className="font-mono">supabase/20-category-group.sql</code>。
-                  </p>
-                )}
+            <section className={card}>
+              <h3 className={cardTitle}>分类与分组顺序</h3>
+              {groupColumnStatus === 'missing' && (
+                <p className="mt-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[11px] leading-relaxed text-amber-800 ring-1 ring-amber-200">
+                  分组暂时存不进去：数据库里没有 <code className="font-mono">group_name</code> 列。
+                </p>
+              )}
+              <div className="mt-2">
                 <CategoryLayoutEditor model={categories} />
               </div>
+            </section>
+          </div>
+        )}
+
+        {tab === 'product' && (
+          <div className="space-y-4">
+            <section className={card}>
+              <h3 className={cardTitle}>BEST SELLER 数量上限</h3>
+              <div className="mt-2 flex items-center gap-2">
+                <input
+                  type="number"
+                  min="1"
+                  max="200"
+                  value={limitDraft}
+                  onChange={(event) => setLimitDraft(event.target.value)}
+                  className="w-24 rounded-md border border-charcoal/20 px-2 py-1.5 text-[13px] tabular-nums text-charcoal"
+                />
+                <span className="text-[12px] text-charcoal/60">件</span>
+                <button
+                  type="button"
+                  disabled={navSaving}
+                  onClick={async () => {
+                    setNavSaving(true)
+                    try {
+                      await setBestsellerLimit(limitDraft)
+                    } finally {
+                      setNavSaving(false)
+                    }
+                  }}
+                  className="ml-auto rounded-full bg-charcoal px-3 py-1.5 text-[12px] font-medium text-white disabled:opacity-50"
+                >
+                  保存
+                </button>
+              </div>
+            </section>
+
+            <section className={card}>
+              <h3 className={cardTitle}>自定义标签导航</h3>
+              <p className="mt-1 text-[11px] text-charcoal/50">一行一个标签名，顺序即导航顺序。</p>
+              <textarea
+                rows={4}
+                value={navTagDraft}
+                onChange={(event) => setNavTagDraft(event.target.value)}
+                className="mt-2 w-full rounded-md border border-charcoal/20 px-2 py-1.5 text-[12px] text-charcoal"
+                placeholder="New\nBestseller"
+              />
+              <div className="mt-2 flex justify-end">
+                <button
+                  type="button"
+                  disabled={navSaving}
+                  onClick={async () => {
+                    setNavSaving(true)
+                    try {
+                      await setNavTags(navTagDraft.split('\n'))
+                    } finally {
+                      setNavSaving(false)
+                    }
+                  }}
+                  className="rounded-full bg-charcoal px-3 py-1.5 text-[12px] font-medium text-white disabled:opacity-50"
+                >
+                  保存标签导航
+                </button>
+              </div>
+            </section>
+
+            {brandLimit && (
+              <section className={card}>
+                <h3 className={cardTitle}>品牌选款上限 · {brandLimit.name}</h3>
+                <div className="mt-2 flex items-center gap-2">
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    defaultValue={brandLimit.maxItems ?? ''}
+                    placeholder="不限"
+                    onChange={(event) => setDraftLimit(event.target.value)}
+                    className="w-24 rounded-md border border-charcoal/20 px-2 py-1.5 text-[13px] tabular-nums text-charcoal"
+                  />
+                  <span className="text-[12px] text-charcoal/60">件（留空 = 不限）</span>
+                  <button
+                    type="button"
+                    onClick={() => onSaveBrandLimit?.(draftLimit)}
+                    className="ml-auto rounded-full bg-charcoal px-3 py-1.5 text-[12px] font-medium text-white"
+                  >
+                    保存
+                  </button>
+                </div>
+              </section>
             )}
           </div>
-        </div>
+        )}
       </div>
     </div>
   )
