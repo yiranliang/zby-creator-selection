@@ -1490,7 +1490,7 @@ const visible = useMemo(() => {
         </div>
       )}
 
-      <main className="pb-32 pt-2 sm:pb-36 sm:pt-3">
+      <main className="pb-24 pt-2 sm:pb-28 sm:pt-3">
         <div className="mx-auto flex w-full max-w-[88rem] gap-8 px-5 sm:px-8">
           {/* 左侧分类栏：只有 PC 显示；手机上分类在抽屉里 */}
           {!isFeaturedView && (

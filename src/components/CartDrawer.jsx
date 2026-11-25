@@ -157,7 +157,7 @@ export default function CartDrawer({
                       aria-label={`Edit ${product.name}`}
                     >
                       <ProductImage
-                        src={sizedImage(resolveProductImage(product, specs), 160)}
+                        src={sizedImage(resolveProductImage(product, specs) || product.image, 160)}
                         fallback={product.image}
                         alt={product.name}
                         className="h-full w-full object-contain"
