@@ -1292,7 +1292,13 @@ const visible = useMemo(() => {
             <>
               <li aria-hidden="true" className="text-charcoal/30">›</li>
               <li className="font-medium uppercase tracking-[0.04em] text-charcoal">
-                {isFeaturedView ? 'Featured' : activeCategory}
+                {isFeaturedView
+                  ? 'Featured'
+                  : activeCategory === CAMPAIGN_TAB
+                    ? 'Campaign'
+                    : activeCategory === DEALS_TAB
+                      ? 'Deals'
+                      : activeCategory}
               </li>
             </>
           )}
@@ -1313,7 +1319,11 @@ const visible = useMemo(() => {
               aria-label="Two columns"
               className={`px-2 py-1.5 text-[12px] ${viewMode === 'grid' ? 'bg-charcoal text-white' : 'text-charcoal/60'}`}
             >
-              ▦
+              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+                <rect x="2" y="3" width="12" height="1.6" rx="0.8" />
+                <rect x="2" y="7.2" width="12" height="1.6" rx="0.8" />
+                <rect x="2" y="11.4" width="12" height="1.6" rx="0.8" />
+              </svg>
             </button>
             <button
               type="button"
@@ -1322,7 +1332,11 @@ const visible = useMemo(() => {
               aria-label="One column"
               className={`px-2 py-1.5 text-[12px] ${viewMode === 'list' ? 'bg-charcoal text-white' : 'text-charcoal/60'}`}
             >
-              ▥
+              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+                <rect x="3" y="2" width="1.6" height="12" rx="0.8" />
+                <rect x="7.2" y="2" width="1.6" height="12" rx="0.8" />
+                <rect x="11.4" y="2" width="1.6" height="12" rx="0.8" />
+              </svg>
             </button>
           </div>
         </div>
@@ -1350,7 +1364,7 @@ const visible = useMemo(() => {
             onClick={() => setFiltersOpen(false)}
             className="absolute inset-0 bg-charcoal/30"
           />
-          <div className="absolute inset-y-0 right-0 w-full max-w-[440px] overflow-y-auto bg-white px-5 pb-28 pt-4 shadow-2xl">
+          <div className="fade-up absolute inset-y-0 right-0 w-full max-w-[440px] overflow-y-auto bg-white px-5 pb-28 pt-4 shadow-2xl">
             <div className="mb-3 flex items-center justify-between">
               <span className="text-[12px] font-medium uppercase tracking-[0.16em] text-charcoal/70">
                 Filter · {visible.length} products

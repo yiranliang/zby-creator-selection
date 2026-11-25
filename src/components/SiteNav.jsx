@@ -565,7 +565,7 @@ export default function SiteNav({
                       type="button"
                       onClick={() => selectDealState(option.id)}
                       aria-pressed={on}
-                      className={`flex w-full items-center justify-between gap-2 py-1.5 text-left text-[12px] transition ${
+                      className={`flex w-full items-center justify-between gap-2 py-2 text-left text-[14px] transition ${
                         on ? 'font-medium text-charcoal' : 'text-charcoal/60'
                       }`}
                     >
