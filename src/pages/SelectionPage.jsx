@@ -1303,14 +1303,6 @@ const visible = useMemo(() => {
       {/* 手机端：Filter & sort 入口 + 视图切换（PC 有常驻左栏，不显示；Featured 不需要） */}
       {!isFeaturedView && (
       <div className="mx-auto flex w-full max-w-[88rem] items-center justify-between gap-3 px-5 pt-4 lg:hidden sm:px-8">
-        <button
-          type="button"
-          onClick={() => setFiltersOpen(true)}
-          className="flex items-center gap-2 rounded-full border border-charcoal/20 px-4 py-2 text-[12px] font-medium text-charcoal"
-        >
-          <span aria-hidden="true" className="text-[13px] leading-none">⛭</span>
-          Filter &amp; sort
-        </button>
         <div className="flex items-center gap-2">
           <span className="text-[11.5px] text-charcoal/45">{visible.length} items</span>
           <div className="flex overflow-hidden rounded-md border border-charcoal/20">
@@ -1334,6 +1326,18 @@ const visible = useMemo(() => {
             </button>
           </div>
         </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            window.dispatchEvent(new Event('close-site-drawer'))
+            setFiltersOpen(true)
+          }}
+          className="flex items-center gap-2 rounded-full border border-charcoal/25 px-4 py-2 text-[12px] font-medium text-charcoal"
+        >
+          <span aria-hidden="true" className="text-[13px] leading-none">⛭</span>
+          Filter &amp; sort
+        </button>
       </div>
       )}
 
@@ -1346,10 +1350,10 @@ const visible = useMemo(() => {
             onClick={() => setFiltersOpen(false)}
             className="absolute inset-0 bg-charcoal/30"
           />
-          <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-2xl bg-white px-5 pb-8 pt-4 shadow-2xl">
+          <div className="absolute inset-y-0 right-0 w-full max-w-[440px] overflow-y-auto bg-white px-5 pb-28 pt-4 shadow-2xl">
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-charcoal">
-                Filter &amp; sort
+              <span className="text-[12px] font-medium uppercase tracking-[0.16em] text-charcoal/70">
+                Filter · {visible.length} products
               </span>
               <button
                 type="button"
@@ -1361,13 +1365,26 @@ const visible = useMemo(() => {
               </button>
             </div>
             {sidebarFilters}
-            <button
-              type="button"
-              onClick={() => setFiltersOpen(false)}
-              className="mt-5 w-full rounded-full bg-charcoal py-2.5 text-[13px] font-medium text-white"
-            >
-              Show {visible.length} items
-            </button>
+            <div className="mt-6 flex items-center gap-3 border-t border-charcoal/15 pt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setColourFilter([])
+                  setSizeFilter([])
+                  handleViewChange('All')
+                }}
+                className="text-[12px] font-medium uppercase tracking-[0.1em] text-charcoal underline underline-offset-4"
+              >
+                Clear all
+              </button>
+              <button
+                type="button"
+                onClick={() => setFiltersOpen(false)}
+                className="ml-auto rounded-full bg-charcoal px-6 py-2.5 text-[13px] font-medium text-white"
+              >
+                Apply
+              </button>
+            </div>
           </div>
         </div>
       )}

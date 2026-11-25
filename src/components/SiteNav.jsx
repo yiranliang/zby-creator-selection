@@ -100,6 +100,13 @@ export default function SiteNav({
     }, 200)
   }
 
+  /* 前台打开筛选器时会广播这个事件：两个全屏面板不能同时开着。 */
+  useEffect(() => {
+    const close = () => setDrawer(false)
+    window.addEventListener('close-site-drawer', close)
+    return () => window.removeEventListener('close-site-drawer', close)
+  }, [])
+
   /* 抽屉打开时锁住页面滚动，避免背景跟着滚。 */
   useEffect(() => {
     if (!drawer) return undefined
@@ -539,11 +546,6 @@ export default function SiteNav({
       >
         <div className="px-5 pb-6 pt-3">
 
-          <DrawerGroup
-title="Sale"
-            open
-            onToggle={() => toggleDrawer('sale')}
-          >
             {dealsCount > 0 && (
               <DrawerItem
                 label={REGULAR_DEALS_LABEL}
@@ -609,13 +611,7 @@ title="Sale"
                 })}
               </div>
             )}
-          </DrawerGroup>
 
-          <DrawerGroup
-            title="Shop"
-            open
-            onToggle={() => toggleDrawer('shop')}
-          >
             <DrawerItem
               label="All products"
               count={total}
@@ -634,7 +630,7 @@ title="Sale"
                       )
                     }
                     aria-expanded={expanded}
-                    className={`flex w-full items-center justify-between gap-2 border-b border-charcoal/[0.05] py-2.5 text-left text-[13px] transition ${
+                    className={`flex w-full items-center justify-between gap-2 py-2.5 text-left text-[13px] transition ${
                       expanded ? 'font-medium text-charcoal' : 'text-charcoal/75'
                     }`}
                   >
@@ -665,7 +661,6 @@ title="Sale"
                 </div>
               )
             })}
-          </DrawerGroup>
 
           <div className="mt-1 border-t border-charcoal/15 pt-1">
         <DrawerItem
@@ -759,7 +754,7 @@ function DrawerItem({ label, count, active, onClick }) {
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`flex items-center justify-between gap-2 border-b border-charcoal/10 py-2.5 text-left text-[14px] transition last:border-b-0 ${
+      className={`flex items-center justify-between gap-2 py-2.5 text-left text-[14px] transition last:border-b-0 ${
         active ? 'font-medium text-charcoal' : 'text-charcoal/75'
       }`}
     >
