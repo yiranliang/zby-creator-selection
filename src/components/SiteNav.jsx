@@ -277,10 +277,10 @@ export default function SiteNav({
     <>
       {/* ── 桌面：横排菜单 ── */}
       <div ref={menuRootRef} className="hidden w-full min-w-0 items-center justify-center gap-5 lg:flex xl:gap-7">
-        <div className="relative order-9" onMouseEnter={() => setOpenMenu('sale')}>
+        <div className="relative order-9" onMouseEnter={() => setOpenGroupMenu('sale')}>
           <button
             type="button"
-            onClick={() => (firstSaleWithItems ? select(firstSaleWithItems.value) : setOpenMenu('sale'))}
+            onClick={() => (firstSaleWithItems ? select(firstSaleWithItems.value) : setOpenGroupMenu('sale'))}
             aria-haspopup="true"
             aria-expanded={openMenu === 'sale'}
             className={menuClass(saleActive, true)}
@@ -533,8 +533,9 @@ export default function SiteNav({
         {/* 整行下拉：参考独立站的做法 —— 面板铺满宽度、下方压一层半透明遮罩 */}
         {openGroupMenu &&
           (() => {
-            const active = NAV_CATEGORY_MENUS.find((entry) => entry.id === openGroupMenu)
-            if (!active) return null
+            const isSale = openGroupMenu === 'sale'
+            const active = isSale ? null : NAV_CATEGORY_MENUS.find((entry) => entry.id === openGroupMenu)
+            if (!isSale && !active) return null
             return (
               <>
                 <div
@@ -547,6 +548,39 @@ export default function SiteNav({
                   onMouseLeave={() => setOpenGroupMenu(null)}
                 >
                   <div className="mx-auto w-full max-w-[88rem] px-5 py-7 sm:px-8">
+                    {isSale ? (
+                      <div className="grid grid-cols-2 gap-x-16 gap-y-2 sm:grid-cols-4">
+                        {[
+                          ...STATE_OPTIONS.map((option) => ({
+                            key: option.id,
+                            label: option.label,
+                            count: option.id === 'all' ? dealsCount : dealStateCounts?.[option.id],
+                            onClick: () => selectDealState(option.id),
+                          })),
+                          ...BUCKET_OPTIONS.filter((option) => option.id !== 'all').map((option) => ({
+                            key: option.id,
+                            label: option.label,
+                            count: bucketCounts?.[option.id],
+                            onClick: () => selectDealBucket(option.id),
+                          })),
+                        ].map((item) => (
+                          <button
+                            key={item.key}
+                            type="button"
+                            onClick={() => {
+                              item.onClick?.()
+                              setOpenGroupMenu(null)
+                            }}
+                            className="flex items-baseline justify-between gap-3 py-2 text-left text-[13px] uppercase tracking-[0.06em] text-charcoal transition hover:opacity-70"
+                          >
+                            <span>{item.label}</span>
+                            <span className="text-[11px] tabular-nums text-charcoal/40">
+                              {Number.isFinite(item.count) ? item.count : '–'}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
                     <ul className="grid grid-cols-2 gap-x-10 gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
                       {active.group.items.map((item) => (
                         <li key={item.value}>
@@ -563,11 +597,23 @@ export default function SiteNav({
                         </li>
                       ))}
                     </ul>
+                    )}
                   </div>
                 </div>
               </>
             )
           })()}
+
+        <button
+          type="button"
+          onClick={() => select(FEATURED_VIEW)}
+          aria-pressed={active === FEATURED_VIEW}
+          className={`order-0 inline-flex items-center py-2 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors ${
+            active === FEATURED_VIEW ? 'text-charcoal' : 'text-charcoal-light hover:text-charcoal'
+          }`}
+        >
+          SURPRISE ME
+        </button>
 
         {[...visibleTags]
           .sort(
