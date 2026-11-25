@@ -466,7 +466,13 @@ export default function SiteNav({
           )}
         </div>
 
-        {visibleTags.map((item) => (
+        {[...visibleTags]
+          .sort(
+            (a, b) =>
+              [TAG_VIEW.NEW, TAG_VIEW.BESTSELLER, TAG_VIEW.HOLIDAY].indexOf(a.value) -
+              [TAG_VIEW.NEW, TAG_VIEW.BESTSELLER, TAG_VIEW.HOLIDAY].indexOf(b.value),
+          )
+          .map((item) => (
           <button
             key={item.value}
             type="button"
