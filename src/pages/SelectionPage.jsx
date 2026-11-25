@@ -38,6 +38,7 @@ import {
   BADGE_ZONE,
   CAMPAIGN_TAB,
   DEALS_TAB,
+  DEAL_BUCKETS,
   bucketCountsOf,
   campaignOrder,
   campaignTabLabelOf,
@@ -1382,7 +1383,9 @@ const visible = useMemo(() => {
                     ? 'Campaign'
                     : activeCategory === DEALS_TAB
                       ? 'Deals'
-                      : activeCategory}
+                      : activeCategory.startsWith('__')
+                        ? activeCategory.replace(/^__/, '').replace(/__$/, '').toLowerCase().replace(/^./, (c) => c.toUpperCase())
+                        : activeCategory}
               </li>
             </>
           )}

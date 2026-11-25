@@ -166,7 +166,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
           {/* 品牌 logo：ZBY Group 右侧，只放图，点图即过滤（PC） */}
 
           {brands.length > 1 && brandIds.length === 0 && (
-            <div className="ml-1 hidden min-w-0 flex-1 items-center gap-5 overflow-x-auto lg:flex">
+            <div className="ml-1 hidden min-w-0 flex-1 items-center justify-center gap-5 overflow-x-auto lg:flex">
               {brandIds.length === 1 && (
                 <button
                   type="button"
@@ -189,11 +189,9 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
                       title={brand.name}
                       className={`shrink-0 transition ${active ? 'opacity-100' : 'opacity-40 hover:opacity-75'}`}
                     >
-                      <img
-                        src={brand.logoUrl || `/brands/${brand.id}.png`}
-                        alt={brand.name}
-                        className="h-6 w-auto max-w-[132px] object-contain"
-                      />
+                      <span className="whitespace-nowrap text-[12px] font-medium tracking-[0.08em] text-charcoal/70">
+                        {brand.name}
+                      </span>
                     </button>
                   )
                 })}

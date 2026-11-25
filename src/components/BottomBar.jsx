@@ -31,7 +31,6 @@ function BottomBar({ styles, variants, units, onOpenCart, onGenerate }) {
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-40">
-      <div className="pointer-events-none h-10 bg-gradient-to-t from-cream to-transparent" />
 
       <div className="border-t border-charcoal/[0.06] bg-cream">
         <div className="flex w-full items-center justify-between gap-3 px-5 pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-3 sm:px-8">
