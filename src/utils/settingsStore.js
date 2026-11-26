@@ -27,6 +27,7 @@ export const SETTING_KEYS = {
   navTags: 'nav_tags',
   hiddenCategories: 'hidden_categories',
   hiddenTags: 'hidden_tags',
+  hiddenGroups: 'hidden_groups',
 }
 
 /** 一份完整的默认值。`cache` 始终是它的超集，组件可以直接读字段。 */
@@ -41,6 +42,8 @@ const DEFAULTS = {
   hiddenCategories: [],
   /* 前台隐藏的标签入口（NEW / BEST SELLER / AMAZON'S CHOICE / CHRISTMAS / 自定义）。 */
   hiddenTags: [],
+  /* 前台隐藏的分组（TOPS / BOTTOMS / TRENDING / SETS & DRESSES …）。 */
+  hiddenGroups: [],
 }
 
 let cache = { ...DEFAULTS }
@@ -126,6 +129,16 @@ export async function loadSettings({ silent = false } = {}) {
             : []
         } catch {
           next.hiddenTags = []
+        }
+      }
+      if (row?.key === SETTING_KEYS.hiddenGroups) {
+        try {
+          const parsed = JSON.parse(row.value || '[]')
+          next.hiddenGroups = Array.isArray(parsed)
+            ? parsed.map((name) => String(name ?? '').trim()).filter(Boolean)
+            : []
+        } catch {
+          next.hiddenGroups = []
         }
       }
       if (row?.key === SETTING_KEYS.navTags) {
@@ -326,6 +339,22 @@ export async function setHiddenTags(names) {
     .upsert({ key: SETTING_KEYS.hiddenTags, value: JSON.stringify(list) }, { onConflict: 'key' })
   if (error) throw new Error(error.message)
   cache = { ...cache, hiddenTags: list }
+  notify()
+  return list
+}
+
+/** 前台隐藏的分组名（后台设置里勾掉）。 */
+export async function setHiddenGroups(names) {
+  const list = [...new Set((Array.isArray(names) ? names : [])
+    .map((name) => String(name ?? '').trim())
+    .filter(Boolean))]
+
+  const client = requireClient()
+  const { error } = await client
+    .from('settings')
+    .upsert({ key: SETTING_KEYS.hiddenGroups, value: JSON.stringify(list) }, { onConflict: 'key' })
+  if (error) throw new Error(error.message)
+  cache = { ...cache, hiddenGroups: list }
   notify()
   return list
 }

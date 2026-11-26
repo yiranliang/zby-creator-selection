@@ -201,6 +201,7 @@ const {
     navTags,
     hiddenCategories,
     hiddenTags,
+    hiddenGroups,
   } = useSettings()
   const campaignTabLabel = campaignTabLabelOf(dealsTabLabel)
   /* 节日专区在导航上的名字来自 settings（`holiday_label`），换季时运营自己改。 */

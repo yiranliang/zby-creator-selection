@@ -6,6 +6,7 @@ import {
   setNavTags,
   setHiddenCategories,
   setHiddenTags,
+  setHiddenGroups,
 } from '../../utils/settingsStore.js'
 import CategoryLayoutEditor from './CategoryLayoutEditor.jsx'
 
@@ -44,6 +45,7 @@ export default function SettingsDialog({
   const [navSaving, setNavSaving] = useState(false)
   const [hiddenDraft, setHiddenDraft] = useState(() => new Set(settings?.hiddenCategories || []))
   const [hiddenTagDraft, setHiddenTagDraft] = useState(() => new Set(settings?.hiddenTags || []))
+  const [hiddenGroupDraft, setHiddenGroupDraft] = useState(() => new Set(settings?.hiddenGroups || []))
   const FIXED_TAG_ENTRIES = ['NEW', 'BEST SELLER', "AMAZON'S CHOICE", '节日特选']
   const groupColumnStatus = getCategoryGroupStatus()
 
@@ -219,6 +221,34 @@ export default function SettingsDialog({
                 })}
               </div>
 
+              <p className="mt-4 text-[11px] font-medium uppercase tracking-[0.12em] text-charcoal/40">分组</p>
+              <div className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1">
+                {[...new Set(Object.values(categories?.groupsOf || {}).filter(Boolean))].map((title) => {
+                  const visible = !hiddenGroupDraft.has(title)
+                  return (
+                    <label
+                      key={title}
+                      className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[12px] text-charcoal/75 hover:bg-charcoal/[0.04]"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={visible}
+                        onChange={(event) => {
+                          setHiddenGroupDraft((current) => {
+                            const next = new Set(current)
+                            if (event.target.checked) next.delete(title)
+                            else next.add(title)
+                            return next
+                          })
+                        }}
+                        className="h-3.5 w-3.5 accent-charcoal"
+                      />
+                      <span className="truncate">{title}</span>
+                    </label>
+                  )
+                })}
+              </div>
+
               <p className="mt-4 text-[11px] font-medium uppercase tracking-[0.12em] text-charcoal/40">常规分类</p>
   <div className="mt-1 grid max-h-56 grid-cols-2 gap-x-4 gap-y-1 overflow-y-auto">
                   {Object.keys(categories?.groupsOf || {})
@@ -264,6 +294,7 @@ export default function SettingsDialog({
                   onClick={() => {
                     setHiddenCategories([...hiddenDraft])
                     setHiddenTags([...hiddenTagDraft])
+                    setHiddenGroups([...hiddenGroupDraft])
                   }}
                   className="rounded-full bg-charcoal px-4 py-1.5 text-[12px] font-medium text-white"
                 >

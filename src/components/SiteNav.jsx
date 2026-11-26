@@ -42,6 +42,7 @@ const STATE_OPTIONS = [
 
 export default function SiteNav({
   hiddenTags = [],
+  hiddenGroups = [],
   navTags = [],
   hideDesktopSearch = false,
   brands = [],
@@ -235,7 +236,12 @@ export default function SiteNav({
       group: navCategoryEntry(['sets & dresses', 'sets and dresses', 'sets, dresses & more', 'sets, dresses and more']),
     },
     { id: 'trending', label: 'TRENDING', group: navCategoryEntry(['trending']) },
-  ].filter((entry) => entry.group && entry.group.items?.length)
+  ].filter(
+    (entry) =>
+      entry.group &&
+      entry.group.items?.length &&
+      !new Set((hiddenGroups || []).map((name) => String(name).toLowerCase())).has(entry.group.title.toLowerCase()),
+  )
 
   /* 点 SALE 本身 = 进第一个**有商品**的专区。 */
   const firstSaleWithItems = [
@@ -529,7 +535,7 @@ export default function SiteNav({
                 }`}
               >
                 {entry.label}
-                <span aria-hidden="true" className="text-[9px]">▾</span>
+                <span aria-hidden="true" className="text-[12px]">▾</span>
               </button>
 
             </div>

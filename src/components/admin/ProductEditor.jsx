@@ -2246,7 +2246,6 @@ function TeaserSection({ isTeaser, onChange, columnMissing }) {
               <span className="rounded-full bg-charcoal px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-cream">开启中</span>
             )}
           </div>
-          <p className="mt-0.5 text-[11px] leading-relaxed text-charcoal/45">前台能看到，但尺码锁住、不能加入选品单。</p>
         </div>
         <button
           type="button"
@@ -2877,7 +2876,6 @@ function AsinSection({ savedSku, draftSku, ready, rows, extras, missing, renames
             </p>
           ) : (
             <>
-              <p className="text-[11px] leading-relaxed text-charcoal/45">每个"颜色 + 尺码"对应一个 ASIN。左边新加的颜色或尺码会实时出现在这里。还没有 listing 的先留空 —— 会一直标成缺失。</p>
 
               {/* "缺 ASIN = 前台视为断货"——运营得先知道留空的下场，否则会以为
                   只是"待补"，红人却已经选不到了。 */}
