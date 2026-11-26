@@ -605,7 +605,9 @@ export default function SiteNav({
                               }}
                               className="py-1.5 text-left transition hover:opacity-70"
                             >
-                              <BrandMark brand={brand} active={activeBrand} variant="menu" />
+                              <span className="text-[13px] font-medium uppercase tracking-[0.06em]">
+                                {brand.name}
+                              </span>
                             </button>
                           )
                         })}
