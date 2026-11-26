@@ -1677,9 +1677,6 @@ export default function ProductEditor({
                       </button>
                     </div>
 
-                    {colourGroup && (
-                      <p className="mt-2 text-[12px] leading-relaxed text-charcoal/45">{t('Optional image URL per colour. Leave blank to use the main image.')}</p>
-                    )}
 
                     {/* Colour options get a URL field + live thumbnail; every
                         other group stays a compact chip row. */}
@@ -3006,7 +3003,7 @@ function AsinSection({ savedSku, draftSku, ready, rows, extras, missing, renames
                     Saving moves these ASINs to {draftSku}
                   </span>
                 ) : (
-                  <span className="text-[12px] text-charcoal/55/70">{t('Saved with the product — one save writes both tables.')}</span>
+                  <span className="text-[12px] text-charcoal/55/70"></span>
                 )}
               </div>
             </>

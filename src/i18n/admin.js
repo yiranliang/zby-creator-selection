@@ -198,9 +198,7 @@ export const ADMIN_ZH = {
 
   /* ── 商品编辑器 ── */
   '货号 / Item code': '货号',
-  'as it appears in your spreadsheet': '和表格里写的一致',
   Name: '商品名',
-  'blank → uses the 货号': '留空 → 用货号代替',
   'from the categories table': '来自分类表',
   'Every selected product moves to this category.': '所有选中商品都会搬到这个分类。',
   'Products that already have a category keep it.': '已经有分类的商品保持不动。',
@@ -265,10 +263,6 @@ export const ADMIN_ZH = {
   'From a script': '脚本调用',
   'From the browser console': '浏览器控制台',
   'Internal id': '内部 ID',
-  'Saved with the product — one save writes both tables.':
-    '跟商品一起保存 —— 一次保存写两张表。',
-  'Optional image URL per colour. Leave blank to use the main image.':
-    '可以给每个颜色单独填图片链接，留空就用主图。',
   'Not in the ASIN table yet — this row comes from the options above':
     '还没进 ASIN 表 —— 这一行来自上面的规格',
   'Add a colour or a size above first — there is nothing to mark yet.':
