@@ -131,16 +131,16 @@ check('normalizeProduct drops an invalid one', 'badgeColor' in normalizeProduct(
 
 /* ── 5. quick-fill templates ── */
 
-check('six templates', BADGE_TEMPLATES.length, 6)
+check('five templates', BADGE_TEMPLATES.length, 5)
 check(
   'every word is unique',
   new Set(BADGE_TEMPLATES.map((t) => t.text)).size,
-  6,
+  5,
 )
 check(
   'every colour is unique',
   new Set(BADGE_TEMPLATES.map((t) => t.value)).size,
-  6,
+  5,
 )
 check(
   'Coming Soon pairs the graphite template',
@@ -178,20 +178,20 @@ for (const tpl of BADGE_TEMPLATES) {
 
 /* The matcher decides which pill is highlighted. Both halves must match, and
  * the tag is trimmed because a pasted trailing space is invisible. */
-const trending = BADGE_TEMPLATES.find((t) => t.text === 'Trending')
-check('an exact match is recognised', badgeTemplateMatch('Trending', trending.value)?.text, 'Trending')
-check('a trailing space still matches', badgeTemplateMatch('Trending ', trending.value)?.text, 'Trending')
+const trending = BADGE_TEMPLATES.find((t) => t.text === 'Restock')
+check('an exact match is recognised', badgeTemplateMatch('Restock', trending.value)?.text, 'Restock')
+check('a trailing space still matches', badgeTemplateMatch('Restock ', trending.value)?.text, 'Restock')
 check(
   'editing the text drops the match (but not the colour)',
-  badgeTemplateMatch('Trending Now', trending.value),
+  badgeTemplateMatch('Restock Now', trending.value),
   null,
 )
-check('the right word with the wrong colour is not a match', badgeTemplateMatch('Trending', '#1F7A55'), null)
+check('the right word with the wrong colour is not a match', badgeTemplateMatch('Restock', '#1F7A55'), null)
 check('the right colour with no text is not a match', badgeTemplateMatch('', trending.value), null)
-check('no colour at all is not a match', badgeTemplateMatch('Trending', ''), null)
-check('an unparseable colour is not a match', badgeTemplateMatch('Trending', 'violet'), null)
+check('no colour at all is not a match', badgeTemplateMatch('Restock', ''), null)
+check('an unparseable colour is not a match', badgeTemplateMatch('Restock', 'violet'), null)
 check('a non-string tag is not a match', badgeTemplateMatch(null, trending.value), null)
-check('free text that happens to share a prefix is not a match', badgeTemplateMatch('Trending 2026', trending.value), null)
+check('free text that happens to share a prefix is not a match', badgeTemplateMatch('Restock 2026', trending.value), null)
 
 /* ── 8. 货架上的"信任标" ──
  *
