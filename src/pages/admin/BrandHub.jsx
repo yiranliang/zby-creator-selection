@@ -78,7 +78,7 @@ export default function BrandHub() {
                 <span className="truncate text-[12.5px] leading-relaxed text-charcoal/55">
                   {relativeTime(stat.updatedAt)}
                 </span>
-                <span className="shrink-0 rounded-full bg-charcoal/85 px-2.5 py-1 text-[11.5px] font-medium tabular-nums text-white">
+                <span className="ds-btn ds-btn-primary h-7 shrink-0 px-2.5 text-[11.5px] tabular-nums">
                   {stat.count} 件
                 </span>
               </div>

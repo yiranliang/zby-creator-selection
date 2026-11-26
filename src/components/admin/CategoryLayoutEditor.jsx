@@ -78,7 +78,7 @@ export default function CategoryLayoutEditor({ model }) {
           data-edit-action="save"
           onClick={commitEdit}
           disabled={busy}
-          className="shrink-0 rounded-md bg-charcoal px-2 py-1 text-[11px] font-medium text-white disabled:opacity-40"
+          className="ds-btn ds-btn-primary h-7 shrink-0 px-2 text-[11px]"
         >
           保存
         </button>

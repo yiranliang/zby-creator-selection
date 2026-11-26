@@ -332,7 +332,7 @@ export default function SettingsDialog({
                       setNavSaving(false)
                     }
                   }}
-                  className="ml-auto rounded-full bg-charcoal px-3 py-1.5 text-[12px] font-medium text-white disabled:opacity-50"
+                  className="ds-btn ds-btn-primary ml-auto"
                 >
                   保存
                 </button>
@@ -356,7 +356,7 @@ export default function SettingsDialog({
                   <button
                     type="button"
                     onClick={() => onSaveBrandLimit?.(draftLimit)}
-                    className="ml-auto rounded-full bg-charcoal px-3 py-1.5 text-[12px] font-medium text-white"
+                    className="ds-btn ds-btn-primary ml-auto"
                   >
                     保存
                   </button>
@@ -427,7 +427,7 @@ export default function SettingsDialog({
                       setNavSaving(false)
                     }
                   }}
-                  className="shrink-0 rounded-full bg-charcoal px-3 py-1.5 text-[12px] font-medium text-white disabled:opacity-50"
+                  className="ds-btn ds-btn-primary shrink-0"
                 >
                   保存
                 </button>
