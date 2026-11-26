@@ -16,6 +16,8 @@ export default function CategoryLayoutEditor({ model }) {
   const [editing, setEditing] = useState(null) // { kind: 'group'|'category', name }
   const [draftName, setDraftName] = useState('')
   const [newCategory, setNewCategory] = useState({}) // groupTitle -> 输入值
+  const [addingCategory, setAddingCategory] = useState({})
+  const [addingGroup, setAddingGroup] = useState(false)
   const [newGroup, setNewGroup] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -201,6 +203,16 @@ export default function CategoryLayoutEditor({ model }) {
                     </div>
                   ))}
 
+                  {!addingCategory[title] ? (
+                    <button
+                      type="button"
+                      onClick={() => setAddingCategory((current) => ({ ...current, [title]: true }))}
+                      aria-label={`在 ${title} 下新增分类`}
+                      className="mt-1 flex h-6 w-6 items-center justify-center rounded-full border border-charcoal/20 text-charcoal/60 transition hover:border-charcoal/40 hover:text-charcoal"
+                    >
+                      <Plus className="h-3 w-3" />
+                    </button>
+                  ) : (
                   <div className="mt-1 flex gap-1.5">
                     <input
                       type="text"
@@ -226,6 +238,7 @@ export default function CategoryLayoutEditor({ model }) {
                       添加
                     </button>
                   </div>
+                  )}
                 </div>
               )}
             </div>
@@ -276,29 +289,40 @@ export default function CategoryLayoutEditor({ model }) {
           </div>
         )}
 
-        <div className="flex gap-1.5 pt-1">
-          <input
-            type="text"
-            value={newGroup}
-            onChange={(event) => setNewGroup(event.target.value)}
-            placeholder="新增分组，如 Knitwear"
-            aria-label="新增分组"
-            className="min-w-0 flex-1 rounded-full bg-cream-dark/70 px-3 py-1.5 text-[11.5px] text-charcoal placeholder:text-charcoal-light/55 focus:outline-none focus:ring-1 focus:ring-accent"
-          />
+        {!addingGroup ? (
           <button
             type="button"
-            onClick={async () => {
-              const name = newGroup.trim()
-              if (!name) return
-              await model.addGroup?.(name)
-              setNewGroup('')
-            }}
-            className="flex shrink-0 items-center gap-1 rounded-full bg-charcoal px-3 py-1.5 text-[11px] font-medium text-cream transition hover:bg-charcoal/85"
+            onClick={() => setAddingGroup(true)}
+            aria-label="新增分组"
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-charcoal/20 text-charcoal/60 transition hover:border-charcoal/40 hover:text-charcoal"
           >
-            <Plus className="h-3 w-3" />
-            添加分组
+            <Plus className="h-3.5 w-3.5" />
           </button>
-        </div>
+        ) : (
+          <div className="flex gap-1.5 pt-1">
+            <input
+              type="text"
+              value={newGroup}
+              onChange={(event) => setNewGroup(event.target.value)}
+              placeholder="新增分组，如 Knitwear"
+              aria-label="新增分组"
+              className="min-w-0 flex-1 rounded-full bg-cream-dark/70 px-3 py-1.5 text-[11.5px] text-charcoal placeholder:text-charcoal-light/55 focus:outline-none focus:ring-1 focus:ring-accent"
+            />
+            <button
+              type="button"
+              onClick={async () => {
+                const name = newGroup.trim()
+                if (!name) return
+                await model.addGroup?.(name)
+                setNewGroup('')
+              }}
+              className="flex shrink-0 items-center gap-1 rounded-full bg-charcoal px-3 py-1.5 text-[11px] font-medium text-cream transition hover:bg-charcoal/85"
+            >
+              <Plus className="h-3 w-3" />
+              添加分组
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )
