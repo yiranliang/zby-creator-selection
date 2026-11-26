@@ -11,14 +11,25 @@
  * 目前只有一套：极简（米白 + 炭黑 + 暖棕橘），也就是 `brandConfig.theme`
  * 的默认值 `'minimal'`。 */
 :root {
-  --c-cream: 255 255 255;
-  --c-cream-dark: 242 238 232;
-  --c-charcoal: 43 43 43;
-  --c-charcoal-light: 107 107 107;
-  --c-accent: 200 133 90;
-  --c-accent-dark: 176 114 74;
-  --c-accent-light: 217 165 126;
+  --c-cream: 250 249 246; /* #FAF9F6 page */
+  --c-cream-dark: 240 237 231; /* #F0EDE7 subtle bg */
+  --c-charcoal: 34 34 34; /* #222222 text */
+  --c-charcoal-light: 119 115 111; /* #77736F secondary */
+  --c-accent: 139 112 93; /* #8B705D brand */
+  --c-accent-dark: 118 95 79; /* darker brand */
+  --c-accent-light: 168 143 126; /* lighter brand */
   --c-white: 255 255 255;
+  /* ── Design tokens（与上面的颜色配套使用） ── */
+  --c-border: 229 225 219; /* #E5E1DB */
+  --c-muted: 153 148 141; /* #99948D */
+  --c-soft: 232 225 216; /* #E8E1D8 */
+  --c-danger: 184 58 50; /* #B83A32 */
+  --ds-radius-sm: 4px;
+  --ds-radius: 6px;
+  --ds-radius-lg: 8px;
+  --ds-radius-xl: 12px;
+  --ds-shadow-sm: 0 1px 2px rgb(34 34 34 / 0.04);
+  --ds-shadow: 0 4px 16px rgb(34 34 34 / 0.06);
 }
 
 /* ===== 全局基础样式 ===== */
