@@ -63,10 +63,10 @@ export const BADGE_COLOR_PRESETS = [
  */
 export const BADGE_TEMPLATES = [
   { text: 'New', value: '#1F7A55', label: 'Emerald' },
-  { text: 'Best-seller', value: '#B34E17', label: 'Burnt orange' },
-  { text: 'Trending', value: '#7C3AED', label: 'Violet' },
-  { text: 'Must-have', value: '#1E2E4F', label: 'Deep navy' },
+  { text: 'Bestseller', value: '#B34E17', label: 'Burnt orange' },
+  { text: "Amazon's Choice", value: '#7C3AED', label: 'Violet' },
   { text: 'Restock', value: '#2470AE', label: 'Sky' },
+  { text: 'Trending', value: '#1E2E4F', label: 'Deep navy' },
   /* Pairs with the is_teaser switch: one click fills the text AND the graphite
    * colour, so an operator who marks something Coming Soon gets the matching
    * badge without hunting for a hex value. */
