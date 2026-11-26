@@ -101,7 +101,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
         className="sticky top-0 z-40 border-b border-charcoal/[0.07] bg-cream"
       >
         <div className="relative flex h-14 w-full items-center gap-4 px-5 sm:h-16 sm:px-8">
-          {canGoBack && (
+          {(canGoBack || linkedBrand) && (
             <button
               type="button"
               onClick={() => onHome?.()}
@@ -154,19 +154,18 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
               )}
             </div>
             )}
-            <div className="leading-tight">
-              <div className="text-[15px] font-semibold tracking-[0.04em] text-charcoal sm:text-base">
-                {displayName}
+            {!linkedBrand && (
+              <div className="leading-tight">
+                <div className="text-[15px] font-semibold tracking-[0.04em] text-charcoal sm:text-base">
+                  {displayName}
+                </div>
               </div>
-              <div className="mt-0.5 hidden text-[11px] tracking-wider text-charcoal-light sm:block">
-                {linkedBrand ? 'SELECTION' : 'ALL BRANDS'}
-              </div>
-            </div>
+            )}
           </button>
 
           {/* 品牌：和 ZBY Group 同一行，横向可滚动 */}
-          {brands.length > 1 && (
-            <div className="ml-2 hidden min-w-0 flex-1 items-center gap-4 overflow-x-auto lg:flex">
+          {brands.length > 1 && brandIds.length === 0 && (
+            <div className="ml-2 hidden min-w-0 flex-1 items-center gap-4 overflow-x-auto lg:flex [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {brands.map((brand) => {
                 const active = brandIds.includes(brand.id)
                 return (
