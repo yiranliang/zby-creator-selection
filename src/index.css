@@ -56,6 +56,29 @@
 }
 
 /* ===== 可复用组件类 ===== */
+/* DS form baseline：所有原生表单控件统一边框与 focus 态（品牌棕柔光） */
+@layer base {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    border-color: rgb(var(--c-border));
+    color: rgb(var(--c-charcoal));
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: rgb(var(--c-muted));
+  }
+
+  input:focus-visible:not([type='checkbox']):not([type='radio']),
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    border-color: rgb(var(--c-accent));
+    box-shadow: 0 0 0 3px rgb(var(--c-accent) / 0.12);
+  }
+}
+
 @layer components {
   /* 强调色按钮 */
   .btn-primary {
