@@ -1701,6 +1701,20 @@ const visible = useMemo(() => {
         </div>
       </main>
 
+        {/* 全站固定入口：随时换一批灵感 */}
+        <div className="fixed bottom-20 right-4 z-40 sm:bottom-24 sm:right-6">
+          <button
+            type="button"
+            onClick={() => {
+              handleViewChange(FEATURED_VIEW)
+              shuffleFeatured()
+            }}
+            className="rounded-full bg-charcoal px-5 py-2.5 text-[12px] font-medium text-white shadow-lg shadow-charcoal/20 transition hover:bg-charcoal/90"
+          >
+            Surprise Me
+          </button>
+        </div>
+
       <BottomBar
         styles={visible.styles}
         variants={visible.variants}

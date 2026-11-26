@@ -1300,7 +1300,7 @@ export default function ProductEditor({
             >
               {(draft.extraCategories || []).length === 0 && !extraPickerOpen ? (
                 <p className="text-[11.5px] leading-relaxed text-charcoal-light/60">
-                  未设置额外分类
+
                   <button
                     type="button"
                     onClick={() => setExtraPickerOpen(true)}
@@ -2604,9 +2604,6 @@ function AccSection({ hasAcc, accId, onChange, columnMissing }) {
             关掉开关会把卡片一起隐藏，但 ID 会留着 —— 别处没有存它的地方。
           </p>
 
-          {hasAcc && !stored && (
-            <p className="rounded-lg bg-amber-50 px-2 py-1.5 text-[10px] leading-relaxed text-amber-800 ring-1 ring-amber-200">开了开关但没填 Campaign ID：详情页仍会出现 ACC 卡片，并注明 ID 待补。等活动批下来再把 ID 填在这里。</p>
-          )}
 
           {columnMissing && (
             <p className="rounded-lg bg-amber-50 px-2 py-1.5 text-[10px] leading-relaxed text-amber-800 ring-1 ring-amber-200">
