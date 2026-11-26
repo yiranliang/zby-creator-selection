@@ -168,7 +168,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
 
           {/* 品牌：和 ZBY Group 同一行，横向可滚动 */}
           {brands.length > 1 && brandIds.length === 0 && (
-            <div className="ml-2 hidden min-w-0 flex-1 items-center justify-center gap-5 overflow-x-auto lg:flex [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="pointer-events-none absolute left-1/2 hidden max-w-[calc(100%-22rem)] -translate-x-1/2 items-center justify-center gap-5 overflow-x-auto lg:flex [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {brands.map((brand) => {
                 const active = brandIds.includes(brand.id)
                 return (
@@ -178,7 +178,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
                     onClick={() => onBrandChange?.([brand.id])}
                     aria-pressed={active}
                     title={brand.name}
-                    className="shrink-0 transition hover:opacity-80"
+                    className="pointer-events-auto shrink-0 transition hover:opacity-80"
                   >
                     <BrandMark brand={brand} active={active} />
                   </button>
