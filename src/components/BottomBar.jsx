@@ -57,12 +57,12 @@ function BottomBar({ styles, variants, units, onOpenCart, onGenerate }) {
   return (
     <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2 sm:bottom-6 sm:right-6">
 
-      <div className="flex items-center overflow-hidden rounded-full border border-charcoal/20 bg-white shadow-lg shadow-charcoal/10">
+      <div className="flex items-stretch overflow-hidden rounded-full border border-charcoal/20 bg-white shadow-lg shadow-charcoal/10">
         <button
           type="button"
           onClick={() => setCollapsed(true)}
           aria-label="Collapse selection"
-          className="flex h-full shrink-0 items-center justify-center px-2.5 text-charcoal/55 transition hover:bg-cream-dark hover:text-charcoal"
+          className="flex shrink-0 items-center justify-center self-stretch rounded-l-full px-3 text-charcoal/55 transition hover:bg-cream-dark hover:text-charcoal"
         >
           {/* 指向右下角（收起后的位置） */}
           <ChevronDown className="h-4 w-4 -rotate-90" />
