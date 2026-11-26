@@ -205,7 +205,7 @@ export default function OnboardingGuide({ open, onOpen, onClose }) {
             ref={cardRef}
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
-            className="guide-in relative z-10 max-h-[86vh] w-[min(92vw,400px)] overflow-y-auto rounded-3xl bg-cream p-5 shadow-2xl sm:p-6"
+            className="guide-in relative z-10 max-h-[86vh] w-[min(92vw,400px)] overflow-y-auto rounded-3xl bg-cream p-5 shadow-[0_12px_40px_rgb(34_34_34_/_0.12)] sm:p-6"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">

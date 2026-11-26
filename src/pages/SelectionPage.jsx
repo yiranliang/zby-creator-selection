@@ -1425,7 +1425,7 @@ const visible = useMemo(() => {
       {/* 面包屑：Home > Collection > 当前视图（参考站的做法，只有层级不抢戏） */}
       <nav
         aria-label="Breadcrumb"
-        className="mx-auto w-full max-w-[88rem] px-5 pt-4 text-[11.5px] text-charcoal/55 sm:px-8"
+        className="mx-auto w-full max-w-[88rem] px-5 sm:px-8 lg:px-10 pt-4 text-[11.5px] text-charcoal/55 sm:px-8"
       >
         <ol className="flex items-center gap-2">
           <li>
@@ -1577,7 +1577,7 @@ const visible = useMemo(() => {
       )}
 
       <main className="pb-24 pt-2 sm:pb-28 sm:pt-3">
-        <div className="mx-auto flex w-full max-w-[88rem] gap-8 px-5 sm:px-8">
+        <div className="mx-auto flex w-full max-w-[88rem] gap-8 px-5 sm:px-8 lg:px-10">
           {/* 左侧分类栏：只有 PC 显示；手机上分类在抽屉里 */}
           {!isFeaturedView && activeCategory !== TAG_VIEW.BESTSELLER && (
           <aside className="hidden w-44 shrink-0 lg:block">

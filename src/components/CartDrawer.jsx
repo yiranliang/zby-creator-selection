@@ -141,7 +141,7 @@ export default function CartDrawer({
                 return (
                   <div
                     key={key}
-                    className={`flex gap-3 rounded-2xl bg-white p-2.5 ${
+                    className={`flex gap-3 rounded-[12px] bg-white p-2.5 ${
                       gone ? 'ring-1 ring-red-200' : teaser ? 'ring-1 ring-charcoal/25' : ''
                     }`}
                   >
@@ -266,7 +266,7 @@ export default function CartDrawer({
           {items.length > 0 && (
             <div className="mb-2">
               {confirming ? (
-                <div className="rounded-2xl bg-white px-3.5 py-3 ring-1 ring-charcoal/10">
+                <div className="rounded-[12px] bg-white px-3.5 py-3 ring-1 ring-charcoal/10">
                   <p className="text-[12px] leading-snug text-charcoal">
                     Are you sure you want to clear your selection?
                   </p>
