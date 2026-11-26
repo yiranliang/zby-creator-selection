@@ -3,7 +3,7 @@ import Modal from './Modal.jsx'
 import QuantityStepper from './QuantityStepper.jsx'
 import ProductImage from './ProductImage.jsx'
 import { Close, Trash, Sparkle, Bag, AlertCircle } from './icons.jsx'
-import { resolveProductImage, specTypeLabel } from '../utils/variantImage.js'
+import { resolveProductImage, specTypeLabel, PLACEHOLDER_IMAGE } from '../utils/variantImage.js'
 import { isSoldOut } from '../utils/soldOut.js'
 import { listingKnownFor } from '../store/linkStore.js'
 import { sizedImage } from '../utils/image.js'
@@ -157,7 +157,7 @@ export default function CartDrawer({
                       aria-label={`Edit ${product.name}`}
                     >
                       <ProductImage
-                        src={sizedImage(resolveProductImage(product, specs) || product.image, 160)}
+                        src={sizedImage(resolveProductImage(product, specs) || product.image, 160) || PLACEHOLDER_IMAGE}
                         fallback={product.image}
                         alt={product.name}
                         className="h-full w-full object-contain"

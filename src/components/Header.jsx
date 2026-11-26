@@ -101,7 +101,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
         className="sticky top-0 z-40 border-b border-charcoal/[0.07] bg-cream"
       >
         <div className="relative flex h-14 w-full items-center gap-4 px-5 sm:h-16 sm:px-8">
-          {(canGoBack || linkedBrand) && (
+          {Boolean(linkedBrand) && (
             <button
               type="button"
               onClick={() => onHome?.()}
@@ -165,7 +165,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
 
           {/* 品牌：和 ZBY Group 同一行，横向可滚动 */}
           {brands.length > 1 && brandIds.length === 0 && (
-            <div className="ml-2 hidden min-w-0 flex-1 items-center gap-4 overflow-x-auto lg:flex [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="ml-2 hidden min-w-0 flex-1 items-center justify-center gap-5 overflow-x-auto lg:flex [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {brands.map((brand) => {
                 const active = brandIds.includes(brand.id)
                 return (
