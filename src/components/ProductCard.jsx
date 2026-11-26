@@ -157,7 +157,7 @@ function ProductCard({
           first, so nothing is cut off. */}
       <div
         style={{ aspectRatio: '4 / 5' }}
-        className="relative aspect-[4/5] w-full shrink-0 overflow-hidden bg-white p-0"
+        className="relative aspect-[3/4] w-full shrink-0 overflow-hidden rounded-[8px] bg-white p-0"
       >
         {/* 320/640 instead of whatever the listing page asked for: a tile is
             ~169 CSS px on a phone, so the 741 px file was 3× the pixels and 3×
@@ -215,7 +215,7 @@ function ProductCard({
             读起来是"标题 + 小标"，而不是两块同重的文字。 */}
         <h3
           title={product.name}
-          className="line-clamp-2 text-[14px] font-medium leading-[1.3] tracking-[-0.01em] text-charcoal sm:text-[15px]"
+          className="line-clamp-2 text-[14px] font-medium leading-[1.4] tracking-[-0.01em] text-charcoal sm:text-[15px]"
         >
           {product.name}
         </h3>
@@ -240,7 +240,7 @@ function ProductCard({
         {countdown && (
           <p
             data-deal-countdown={countdown.mode}
-            className="mt-0.5 text-[10.5px] leading-tight tabular-nums text-charcoal-light"
+            className="mt-1 text-[12px] leading-tight tabular-nums text-charcoal-light"
           >
             {countdown.lead}{' '}
             <span className="font-medium text-red-600">{countdown.value}</span>
@@ -260,7 +260,7 @@ function ProductCard({
             <span aria-hidden="true">↗</span>
           </a>
         ) : (
-          <span className="mt-0.5 text-[11px] text-charcoal-light/45">Listing not linked yet</span>
+          <span className="mt-1 text-[12px] text-charcoal-light/45">Listing not linked yet</span>
         )}
 
         {/* Variants */}
@@ -329,12 +329,12 @@ function ProductCard({
                 }}
                 aria-label={colour}
                 title={colour}
-                className={`group/sw relative h-5 w-5 shrink-0 rounded-[2px] ring-1 transition ${
+                className={`group/sw relative h-5 w-5 shrink-0 rounded-[4px] ring-1 transition ${
                   active ? 'ring-charcoal/70' : 'ring-charcoal/15 hover:ring-charcoal/40'
                 }`}
               >
                 <span
-                  className="block h-full w-full rounded-[2px]"
+                  className="block h-full w-full rounded-[4px]"
                   style={{ backgroundColor: colourHex(colour) }}
                 />
                 <span
