@@ -457,3 +457,32 @@
     border-radius: var(--ds-radius-lg);
   }
 }
+
+/* Mega 面板：从上往下淡入（导航里的分类 / SALE / BRANDS 共用） */
+@keyframes ds-mega-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ds-veil-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.ds-mega-in {
+  animation: ds-mega-in 170ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.ds-veil-in {
+  animation: ds-veil-in 170ms ease-out;
+}

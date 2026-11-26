@@ -584,10 +584,10 @@ export default function SiteNav({
                 <div
                   aria-hidden="true"
                   onClick={() => setOpenGroupMenu(null)}
-                  className="fixed inset-0 top-[var(--site-nav-h,4rem)] z-30 bg-charcoal/25"
+                  className="ds-veil-in fixed inset-0 top-[var(--site-nav-h,4rem)] z-30 bg-charcoal/25"
                 />
                 <div
-                  className="fixed inset-x-0 top-[var(--site-nav-h,4rem)] z-40 border-b border-charcoal/15 bg-white shadow-xl shadow-charcoal/10"
+                  className="ds-mega-in fixed inset-x-0 top-[var(--site-nav-h,4rem)] z-40 border-b border-charcoal/15 bg-white shadow-xl shadow-charcoal/10"
                   onMouseLeave={() => setOpenGroupMenu(null)}
                 >
                   <div className="mx-auto w-full max-w-[88rem] px-5 py-7 sm:px-8">
