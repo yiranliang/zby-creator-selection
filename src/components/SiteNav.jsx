@@ -351,6 +351,26 @@ export default function SiteNav({
                   </div>
                 )}
 
+          <div className="mt-1 border-t border-charcoal/15 pt-1">
+        {visibleTags.map((item) => (
+          <DrawerItem
+            key={item.value}
+            label={item.label}
+            count={tagCounts[item.value] || 0}
+            active={isActive(item.value)}
+            onClick={() => select(item.value)}
+          />
+        ))}
+          {(tagCounts?.[TAG_VIEW.AMAZON] || 0) > 0 && (
+            <DrawerItem
+              label="AMAZON'S CHOICE"
+              count={tagCounts[TAG_VIEW.AMAZON]}
+              active={isActive(TAG_VIEW.AMAZON)}
+              onClick={() => select(TAG_VIEW.AMAZON)}
+            />
+          )}
+          </div>
+
                 {hasCampaign && (
                   <div className="relative">
                     <button
@@ -450,7 +470,16 @@ export default function SiteNav({
                       {countOf(total)}
                     </button>
 
-                    {shopGroups.map((group) => {
+                    {[...shopGroups]
+          .sort((a, b) => {
+            const order = ['trending', 'tops', 'bottoms', 'sets']
+            const rank = (title) => {
+              const index = order.findIndex((key) => String(title).toLowerCase().startsWith(key))
+              return index === -1 ? 99 : index
+            }
+            return rank(a.title) - rank(b.title)
+          })
+          .map((group) => {
                       const activeGroup = openShopGroup === group.title
                       return (
                         <button
@@ -866,25 +895,6 @@ export default function SiteNav({
               )
             })}
 
-          <div className="mt-1 border-t border-charcoal/15 pt-1">
-        {visibleTags.map((item) => (
-          <DrawerItem
-            key={item.value}
-            label={item.label}
-            count={tagCounts[item.value] || 0}
-            active={isActive(item.value)}
-            onClick={() => select(item.value)}
-          />
-        ))}
-          {(tagCounts?.[TAG_VIEW.AMAZON] || 0) > 0 && (
-            <DrawerItem
-              label="AMAZON'S CHOICE"
-              count={tagCounts[TAG_VIEW.AMAZON]}
-              active={isActive(TAG_VIEW.AMAZON)}
-              onClick={() => select(TAG_VIEW.AMAZON)}
-            />
-          )}
-          </div>
 
             {/* 品牌区放在抽屉最底部：滑到最底才出现，像页脚 */}
               {/* 品牌：抽屉最底部的横幅块（无折叠标题），点一下即过滤 */}
@@ -942,7 +952,7 @@ function DrawerGroup({ title, open, onToggle, children }) {
         aria-expanded={open}
         className="flex w-full items-center justify-between gap-3 py-3 text-left"
       >
-        <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-charcoal/45">
+        <span className="text-[13px] font-medium text-charcoal/75">
           {title}
         </span>
         <span aria-hidden="true" className="text-[15px] leading-none text-charcoal/60">
