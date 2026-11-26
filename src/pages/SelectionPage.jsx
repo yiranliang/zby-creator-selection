@@ -564,6 +564,9 @@ const {
       return FEATURED_SIZE_DEFAULT
     }
   })
+  /* 滑块调的是"下一次 Shuffle 用多少件"，不立刻换货；点 Shuffle 才应用。 */
+  const [featuredAppliedSize, setFeaturedAppliedSize] = useState(featuredSize)
+
   const changeFeaturedSize = (value) => {
     const next = clampFeaturedSize(value)
     setFeaturedSize(next)
@@ -580,16 +583,17 @@ const {
   /* 推荐位只在自己的 INSPO 视图里出现：All products 就是纯货架，不再插随机块。 */
   const showFeatured = isFeaturedView && !deferredQuery.trim() && !inDealsView
   const featured = useMemo(
-    () => (showFeatured ? pickFeatured(catalogue, { size: featuredSize, random: mulberry32(featuredSeed) }) : []),
-    [showFeatured, catalogue, featuredSeed, featuredSize],
+    () => (showFeatured ? pickFeatured(catalogue, { size: featuredAppliedSize, random: mulberry32(featuredSeed) }) : []),
+    [showFeatured, catalogue, featuredSeed, featuredAppliedSize],
   )
   /* INSPO 推荐位单独取整行：索引里没有图片，卡片要用完整数据。 */
   const featuredIds = useMemo(() => featured.map((product) => product.id), [featured])
   const { rows: featuredRows } = useProductRows(featuredIds)
 
     const shuffleFeatured = useCallback(() => {
+    setFeaturedAppliedSize(featuredSize)
     setFeaturedSeed((prev) => nextSeed(prev))
-  }, [])
+  }, [featuredSize])
 
   /* 常规秒杀按时间分成两档：进行中 / 排期中。同一份 `sale_start` / `sale_end`，
    * 只是读的时刻不同 —— 所以导入时不用选状态，时间到了自己会从 Upcoming 挪进
@@ -1706,8 +1710,8 @@ const visible = useMemo(() => {
           <button
             type="button"
             onClick={() => {
-              handleViewChange(FEATURED_VIEW)
-              shuffleFeatured()
+              /* SM = 进入 Surprise Me；刷新只走 Shuffle。 */
+              if (!isFeaturedView) handleViewChange(FEATURED_VIEW)
             }}
             className="rounded-full bg-charcoal px-5 py-2.5 text-[12px] font-medium text-white shadow-lg shadow-charcoal/20 transition hover:bg-charcoal/90"
           >

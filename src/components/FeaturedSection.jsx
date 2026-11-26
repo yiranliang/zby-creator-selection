@@ -87,11 +87,15 @@ export default function FeaturedSection({
       className="mb-10 w-full px-5 sm:mb-14 sm:px-8"
     >
 
-      <div ref={headRef} className="mb-4 sm:mb-5">
+      <div
+        ref={headRef}
+        className="-mx-5 mb-4 px-5 sm:-mx-8 sm:mb-5 sm:px-8 sticky z-20 bg-cream/95 pt-2 backdrop-blur-sm"
+        style={{ top: 'var(--site-nav-h, 0px)' }}
+      >
         <h2 className="text-[26px] font-semibold leading-tight tracking-tight text-charcoal">
         <div className="flex items-start justify-between gap-3">
         <h2 className="text-[26px] font-semibold leading-tight tracking-tight text-charcoal">
-          Featured <span className="text-accent">for You</span>
+          Surprise <span className="text-accent">Me</span>
         </h2>
 
         {onShuffle && (
@@ -99,9 +103,9 @@ export default function FeaturedSection({
             type="button"
             onClick={onShuffle}
             data-shuffle
-            className="mt-1 shrink-0 rounded-full bg-charcoal/[0.06] px-4 py-2 text-[11.5px] font-semibold text-charcoal ring-1 ring-charcoal/10 transition hover:bg-charcoal hover:text-cream active:scale-95"
+            className="ds-btn ds-btn-primary mt-1 shrink-0"
           >
-            Shuffle
+            Shuffle {size} Items
           </button>
         )}
         </div>
@@ -109,7 +113,7 @@ export default function FeaturedSection({
 
         <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <p className="min-w-0 text-[11.5px] leading-snug text-charcoal-light">
-            A rotating pick from every category — shuffle for a different mix.
+            A fresh mix of styles, every time you shuffle.
             {/* 数量跟正文同行：右上角现在是吸顶按钮的地盘，再放一个右对齐的数字
                 会在按钮落到原位时和它打架。 */}
               {!onSizeChange && (
