@@ -3,6 +3,7 @@ import SearchBox from './SearchBox.jsx'
 import { Close, Search } from './icons.jsx'
 import { CAMPAIGN_TAB, DEALS_TAB, DEAL_BUCKETS, REGULAR_DEALS_LABEL } from '../utils/deal.js'
 import { FEATURED_VIEW, HOLIDAY_TAB_DEFAULT_LABEL, TAG_VIEW } from '../utils/navViews.js'
+import BrandMark from './BrandMark.jsx'
 import { groupShopCategories } from '../utils/shopGroups.js'
 
 /**
@@ -573,11 +574,9 @@ export default function SiteNav({
                                 onBrandChange?.([brand.id])
                                 setOpenGroupMenu(null)
                               }}
-                              className={`py-2 text-left text-[13px] uppercase tracking-[0.06em] transition hover:opacity-70 ${
-                                activeBrand ? 'text-accent' : 'text-charcoal'
-                              }`}
+                              className="py-1.5 text-left transition hover:opacity-70"
                             >
-                              {brand.name}
+                              <BrandMark brand={brand} active={activeBrand} />
                             </button>
                           )
                         })}

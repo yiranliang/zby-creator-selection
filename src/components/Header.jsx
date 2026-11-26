@@ -2,6 +2,7 @@ import { memo, useEffect, useRef } from 'react'
 import { brandConfig } from '../data/products.js'
 import { parseBrandParam } from '../utils/brand.js'
 import { useBrands } from '../hooks/useBrands.js'
+import BrandMark from './BrandMark.jsx'
 
 /* ── 圣诞装饰的数据 ──
  *
@@ -204,11 +205,9 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
                   onClick={() => onBrandChange?.([brand.id])}
                   aria-pressed={active}
                   title={brand.name}
-                  className={`shrink-0 whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.12em] transition ${
-                    active ? 'text-accent' : 'text-charcoal/45 hover:text-charcoal'
-                  }`}
+                  className="shrink-0 transition hover:opacity-80"
                 >
-                  {brand.name}
+                  <BrandMark brand={brand} active={active} />
                 </button>
               )
             })}
