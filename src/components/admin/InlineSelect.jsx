@@ -54,13 +54,13 @@ export default function InlineSelect({
         aria-haspopup="true"
         aria-expanded={open}
         aria-label={ariaLabel}
-        className={`flex ${width} items-center justify-between gap-1 rounded-lg bg-white px-2 py-1 text-[10.5px] text-charcoal ring-1 ring-charcoal/10 transition hover:ring-charcoal/25`}
+        className={`flex ${width} items-center justify-between gap-1 rounded-lg bg-white px-2 py-1 text-[12px] text-charcoal ring-1 ring-charcoal/10 transition hover:ring-charcoal/25`}
       >
         <span className={`min-w-0 truncate ${current ? '' : 'text-charcoal-light/70'}`}>
           {current?.label || placeholder}
         </span>
         <ChevronDown
-          className={`h-2.5 w-2.5 shrink-0 text-charcoal-light transition ${open ? 'rotate-180' : ''}`}
+          className={`h-3.5 w-3.5 shrink-0 text-charcoal-light transition ${open ? 'rotate-180' : ''}`}
         />
       </button>
 
@@ -87,7 +87,7 @@ export default function InlineSelect({
                   onChange?.(option.value)
                   setOpen(false)
                 }}
-                className={`flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-[10.5px] transition ${
+                className={`flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-[12px] transition ${
                   active
                     ? 'bg-charcoal/[0.06] font-medium text-charcoal'
                     : 'text-charcoal/75 hover:bg-charcoal/[0.04]'

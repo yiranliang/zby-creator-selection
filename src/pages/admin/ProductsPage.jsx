@@ -1521,11 +1521,11 @@ export default function ProductsPage() {
 
       {/* Cloud status — the list is empty until the first fetch lands */}
       {catalogueStatus === 'loading' && products.length === 0 && (
-        <div className="mb-4 animate-pulse rounded-2xl bg-white px-3.5 py-6 text-center text-[11.5px] text-charcoal-light ring-1 ring-charcoal/20">{t('Loading the catalogue…')}</div>
+        <div className="mb-4 animate-pulse rounded-2xl bg-white px-3.5 py-6 text-center text-[12px] text-charcoal-light ring-1 ring-charcoal/20">{t('Loading the catalogue…')}</div>
       )}
 
       {catalogueStatus === 'error' && (
-        <div className="mb-4 rounded-2xl bg-red-50 px-3.5 py-3 text-[11.5px] leading-relaxed text-red-700 ring-1 ring-red-200">
+        <div className="mb-4 rounded-2xl bg-red-50 px-3.5 py-3 text-[12px] leading-relaxed text-red-700 ring-1 ring-red-200">
           连不上数据库。检查一下网络，然后{' '}
           <button type="button" onClick={handleRefresh} className="font-medium underline">
             重试
@@ -1616,7 +1616,7 @@ export default function ProductsPage() {
                 aria-label="Clear search"
                 className="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-charcoal-light transition hover:bg-cream-dark hover:text-charcoal"
               >
-                <Close className="h-3 w-3" />
+                <Close className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
@@ -1626,7 +1626,7 @@ export default function ProductsPage() {
               rows back looks like a broken search rather than an exact match on
               two missing styles. */}
           {bulkMode && (
-            <p className="mt-1.5 pl-1 text-[10.5px] leading-tight text-charcoal-light">
+            <p className="mt-1.5 pl-1 text-[12px] leading-tight text-charcoal-light">
               Bulk search mode:{' '}
               <span className="font-medium text-charcoal">{bulkTokens.length} SKUs</span>
               {visible.length < bulkTokens.length && (
@@ -1669,7 +1669,7 @@ export default function ProductsPage() {
             aria-expanded={openFilter === 'tag'}
             className="flex items-center gap-1.5 rounded-full bg-white py-2.5 pl-3 pr-2 text-[12px] ring-1 ring-charcoal/20 transition hover:ring-charcoal/25"
           >
-            <span className="text-[11px] text-charcoal-light">标签</span>
+            <span className="text-[12px] text-charcoal-light">标签</span>
             <span className="max-w-[8rem] truncate text-charcoal">
               {tagViewLabel}
             </span>
@@ -1711,7 +1711,7 @@ export default function ProductsPage() {
               setTagView(ALL_TAGS)
               setTagQuery('')
             }}
-            className="shrink-0 rounded-full px-2.5 py-2 text-[11px] text-charcoal-light underline-offset-2 transition hover:text-charcoal hover:underline"
+            className="shrink-0 rounded-full px-2.5 py-2 text-[12px] text-charcoal-light underline-offset-2 transition hover:text-charcoal hover:underline"
           >
             清除筛选
           </button>
@@ -1726,7 +1726,7 @@ export default function ProductsPage() {
             aria-expanded={openFilter === 'status'}
             className="flex items-center gap-1.5 rounded-full bg-white py-2.5 pl-3 pr-2 text-[12px] ring-1 ring-charcoal/20 transition hover:ring-charcoal/25"
           >
-            <span className="text-[11px] text-charcoal-light">状态</span>
+            <span className="text-[12px] text-charcoal-light">状态</span>
             <span className="text-charcoal">
               {soldOutOnly || hiddenOnly
                 ? [soldOutOnly ? '断货' : null, hiddenOnly ? '已隐藏' : null]
@@ -1796,7 +1796,7 @@ export default function ProductsPage() {
 
       {hiddenOnly && (
         <div className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl bg-charcoal/[0.04] px-3 py-2.5 ring-1 ring-charcoal/20">
-          <p className="min-w-0 flex-1 text-[11px] leading-snug text-charcoal/80">
+          <p className="min-w-0 flex-1 text-[12px] leading-snug text-charcoal/80">
             这里只显示<strong>已隐藏</strong>的商品（前台看不到）。勾选后点上方「显示」即可重新上架。
           </p>
         </div>
@@ -1804,16 +1804,16 @@ export default function ProductsPage() {
 
       {soldOutOnly && (
         <div className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl bg-red-50/70 px-3 py-2.5 ring-1 ring-red-100">
-          <p className="min-w-0 flex-1 text-[11px] leading-snug text-red-800">
+          <p className="min-w-0 flex-1 text-[12px] leading-snug text-red-800">
             <span className="font-medium">{soldOutLines.length}</span> 个规格断货，涉及{' '}
             <span className="font-medium">{visible.length}</span> 款商品。补货后在这里取消标记。
           </p>
           <button
             type="button"
             onClick={handleExportSoldOut}
-            className="flex shrink-0 items-center gap-1.5 rounded-full bg-red-600 px-3 py-1.5 text-[11px] font-medium text-white transition hover:bg-red-700 active:scale-95"
+            className="flex shrink-0 items-center gap-1.5 rounded-full bg-red-600 px-3 py-1.5 text-[12px] font-medium text-white transition hover:bg-red-700 active:scale-95"
           >
-            <Copy className="h-3 w-3" />{t('Export Sold Out List')}</button>
+            <Copy className="h-3.5 w-3.5" />{t('Export Sold Out List')}</button>
           <button
             type="button"
             onClick={handleDownloadSoldOut}
@@ -1828,7 +1828,7 @@ export default function ProductsPage() {
 
       {/* Select-all + bulk actions */}
       <div className="mt-1 flex h-8 items-center justify-between gap-2 overflow-x-auto whitespace-nowrap border-b border-charcoal/15">
-        <label className="flex cursor-pointer select-none items-center gap-2 text-[11px] text-charcoal-light">
+        <label className="flex cursor-pointer select-none items-center gap-2 text-[12px] text-charcoal-light">
           <input
             type="checkbox"
             checked={allVisibleSelected}
@@ -1842,33 +1842,33 @@ export default function ProductsPage() {
 
         {selectedCount > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-medium text-charcoal">
+            <span className="text-[12px] font-medium text-charcoal">
               {selectedCount} selected
             </span>
             <button
               type="button"
               onClick={() => handleBulkMoveToEdge('top')}
-              className="rounded-full bg-cream-dark px-2.5 py-1 text-[10.5px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95"
+              className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95"
             >{t('To top')}</button>
             <button
               type="button"
               onClick={() => handleBulkMoveToEdge('bottom')}
-              className="rounded-full bg-cream-dark px-2.5 py-1 text-[10.5px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95"
+              className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95"
             >{t('To bottom')}</button>
             <button
               type="button"
               onClick={() => handleBulkVisibility(true)}
-              className="rounded-full bg-charcoal px-2.5 py-1 text-[10.5px] font-medium text-cream transition hover:bg-charcoal/85 active:scale-95"
+              className="rounded-full bg-charcoal px-2.5 py-1 text-[12px] font-medium text-cream transition hover:bg-charcoal/85 active:scale-95"
             >{t('Hide')}</button>
             <button
               type="button"
               onClick={() => handleBulkVisibility(false)}
-              className="rounded-full bg-cream-dark px-2.5 py-1 text-[10.5px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95"
+              className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95"
             >{t('Unhide')}</button>
             <button
               type="button"
               onClick={() => setBatchBadgeOpen(true)}
-              className="rounded-full bg-cream-dark px-2.5 py-1 text-[10.5px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95"
+              className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95"
             >{t('Batch Edit Badge')}</button>
 
           {/* 节日是**临时编组**，不是分类：只写 `is_holiday`，商品原本的分类
@@ -1877,7 +1877,7 @@ export default function ProductsPage() {
             type="button"
             onClick={() => handleBulkHoliday(true)}
             disabled={bulkHolidayBusy}
-            className="rounded-full bg-cream-dark px-2.5 py-1 text-[10.5px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95 disabled:opacity-40"
+            className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95 disabled:opacity-40"
           >
             批量设为节日特选
           </button>
@@ -1885,24 +1885,24 @@ export default function ProductsPage() {
             type="button"
             onClick={() => handleBulkHoliday(false)}
             disabled={bulkHolidayBusy}
-            className="rounded-full bg-white px-2.5 py-1 text-[10.5px] font-medium text-charcoal ring-1 ring-charcoal/20 transition hover:ring-charcoal/25 active:scale-95 disabled:opacity-40"
+            className="rounded-full bg-white px-2.5 py-1 text-[12px] font-medium text-charcoal ring-1 ring-charcoal/20 transition hover:ring-charcoal/25 active:scale-95 disabled:opacity-40"
           >
             取消节日特选
           </button>
             <button
               type="button"
               onClick={() => setBatchDealOpen(true)}
-              className="rounded-full bg-cream-dark px-2.5 py-1 text-[10.5px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95"
+              className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95"
             >{t('Batch Edit Deal')}</button>
             <button
               type="button"
               onClick={() => setBatchCategoryOpen(true)}
-              className="rounded-full bg-cream-dark px-2.5 py-1 text-[10.5px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95"
+              className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95"
             >批量分类</button>
             <button
               type="button"
               onClick={() => setConfirmBulkDelete(true)}
-              className="rounded-full bg-red-50 px-2.5 py-1 text-[10.5px] font-medium text-red-600 transition hover:bg-red-100 active:scale-95"
+              className="rounded-full bg-red-50 px-2.5 py-1 text-[12px] font-medium text-red-600 transition hover:bg-red-100 active:scale-95"
             >{t('Delete')}</button>
             <button
               type="button"
@@ -1910,7 +1910,7 @@ export default function ProductsPage() {
               aria-label="Clear selection"
               className="flex h-5 w-5 items-center justify-center rounded-full text-charcoal-light transition hover:bg-cream-dark hover:text-charcoal"
             >
-              <Close className="h-3 w-3" />
+              <Close className="h-3.5 w-3.5" />
             </button>
           </div>
         )}
@@ -1918,7 +1918,7 @@ export default function ProductsPage() {
       </div>
 
       {filtering && (
-        <p className="mb-2 px-1 text-[11px] text-charcoal-light">
+        <p className="mb-2 px-1 text-[12px] text-charcoal-light">
           {visible.length} / {products.length} 件
           {category === DEAL_ITEMS
             ? ' · ⚡ 秒杀商品'
@@ -2065,10 +2065,10 @@ export default function ProductsPage() {
                 </div>
 
                 {subName && (
-                  <p className="mt-0.5 line-clamp-1 text-[11px] text-charcoal-light">{subName}</p>
+                  <p className="mt-0.5 line-clamp-1 text-[12px] text-charcoal-light">{subName}</p>
                 )}
 
-                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-charcoal-light">
+                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px] text-charcoal-light">
                   <span className="shrink-0 rounded bg-cream-dark px-1.5 py-0.5 text-[10px] font-medium text-charcoal/70">
                     {product.category}
                   </span>
@@ -2116,7 +2116,7 @@ export default function ProductsPage() {
                 )}
 
                 {specSummary && (
-                  <p className="mt-0.5 truncate text-[10.5px] text-charcoal-light/80">
+                  <p className="mt-0.5 truncate text-[12px] text-charcoal-light/80">
                     {specSummary}
                   </p>
                 )}
@@ -2144,7 +2144,7 @@ export default function ProductsPage() {
                             title="Back in stock"
                             className="flex h-3.5 w-3.5 items-center justify-center rounded-full text-red-400 transition hover:bg-red-200/70 hover:text-red-700"
                           >
-                            <Close className="h-2.5 w-2.5" />
+                            <Close className="h-3.5 w-3.5" />
                           </button>
                         </span>
                       )
@@ -2265,7 +2265,7 @@ export default function ProductsPage() {
                   setQuery('')
                   setCategory(ALL)
                 }}
-                className="mt-3 rounded-full bg-cream-dark px-3.5 py-1.5 text-[11px] font-medium text-charcoal transition hover:bg-cream-dark/70"
+                className="mt-3 rounded-full bg-cream-dark px-3.5 py-1.5 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70"
               >{t('Clear filters')}</button>
             )}
           </div>
@@ -2293,14 +2293,14 @@ export default function ProductsPage() {
       <button
         type="button"
         onClick={handleCopyAsinsJS}
-        className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-full bg-white py-2.5 text-[11.5px] font-medium text-charcoal/75 ring-1 ring-charcoal/20 transition hover:text-charcoal hover:ring-charcoal/25 active:scale-[0.98]"
+        className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-full bg-white py-2.5 text-[12px] font-medium text-charcoal/75 ring-1 ring-charcoal/20 transition hover:text-charcoal hover:ring-charcoal/25 active:scale-[0.98]"
       >
         <Copy className="h-3.5 w-3.5" />{t('Copy as asins.js')}</button>
 
       <button
         type="button"
         onClick={handleRefresh}
-        className="mt-3 flex w-full items-center justify-center gap-1.5 text-[11.5px] text-charcoal-light transition hover:text-charcoal"
+        className="mt-3 flex w-full items-center justify-center gap-1.5 text-[12px] text-charcoal-light transition hover:text-charcoal"
       >
         <Reset className="h-3.5 w-3.5" />{t('Refresh from the cloud')}</button>
 
@@ -2430,7 +2430,7 @@ function CategoryRow({
   if (confirming) {
     return (
       <div className="flex items-center justify-between gap-2 rounded-lg bg-red-50 px-2.5 py-2">
-        <p className="min-w-0 text-[10.5px] leading-snug text-red-800">{t('Delete')}<span className="font-medium">{name}</span>?
+        <p className="min-w-0 text-[12px] leading-snug text-red-800">{t('Delete')}<span className="font-medium">{name}</span>?
           {count > 0 &&
             ` ${count} product${count === 1 ? '' : 's'} will move to ${UNCATEGORISED}.`}
         </p>
@@ -2475,7 +2475,7 @@ function CategoryRow({
           title="Move up"
           className="flex h-3.5 w-5 items-center justify-center text-charcoal-light/50 transition hover:text-charcoal disabled:opacity-20"
         >
-          <ChevronUp className="h-2.5 w-2.5" />
+          <ChevronUp className="h-3.5 w-3.5" />
         </button>
         <button
           type="button"
@@ -2485,7 +2485,7 @@ function CategoryRow({
           title="Move down"
           className="flex h-3.5 w-5 items-center justify-center text-charcoal-light/50 transition hover:text-charcoal disabled:opacity-20"
         >
-          <ChevronDown className="h-2.5 w-2.5" />
+          <ChevronDown className="h-3.5 w-3.5" />
         </button>
       </div>
       <input
@@ -2511,7 +2511,7 @@ function CategoryRow({
         aria-label={`Delete category ${name}`}
         className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-charcoal-light/50 transition hover:bg-red-50 hover:text-red-500"
       >
-        <Trash className="h-3 w-3" />
+        <Trash className="h-3.5 w-3.5" />
       </button>
     </div>
   )
@@ -2544,7 +2544,7 @@ function SingleDeleteDialog({ open, product, onCancel, onConfirm }) {
             <h2 className="text-[15px] font-semibold leading-snug text-charcoal">
               确定要删除 {subject} 吗？
             </h2>
-            <p className="mt-1 text-[11.5px] leading-relaxed text-charcoal-light">{t('This action cannot be undone.')}</p>
+            <p className="mt-1 text-[12px] leading-relaxed text-charcoal-light">{t('This action cannot be undone.')}</p>
           </div>
         </div>
 
@@ -2723,7 +2723,7 @@ function BatchBadgeDialog({ open, products, columnMissing, onClose, onApply, onC
   return (
     <Modal open={open} onClose={onClose} title="批量设置标签" maxWidth="max-w-md">
       <div className="px-5 pb-5 pt-5 sm:px-6">
-        <p className="text-[11.5px] leading-relaxed text-charcoal-light">
+        <p className="text-[12px] leading-relaxed text-charcoal-light">
           给 <span className="font-medium text-charcoal">{count} 件商品</span>
           统一设置运营标签。只写标签和颜色两列 —— 价格、秒杀、库存原样不动。
         </p>
@@ -2744,7 +2744,7 @@ function BatchBadgeDialog({ open, products, columnMissing, onClose, onApply, onC
             aria-label="Batch badge tags, comma separated"
             className="input-field mt-1 text-[13px]"
           />
-          <span className="mt-1 block text-[10.5px] leading-relaxed text-charcoal-light">
+          <span className="mt-1 block text-[12px] leading-relaxed text-charcoal-light">
             多个标签用逗号、顿号或竖线分隔，最多 {BATCH_BADGE_MAX_TAGS} 枚。
             前台按顺序显示成并排的小徽章。
           </span>
@@ -2759,7 +2759,7 @@ function BatchBadgeDialog({ open, products, columnMissing, onClose, onApply, onC
                 type="button"
                 onClick={() => setText(pick)}
                 aria-pressed={on}
-                className={`rounded-full px-2.5 py-1 text-[10.5px] font-medium transition ${
+                className={`rounded-full px-2.5 py-1 text-[12px] font-medium transition ${
                   on ? 'bg-charcoal text-cream' : 'bg-cream-dark text-charcoal/70 hover:text-charcoal'
                 }`}
               >
@@ -2794,7 +2794,7 @@ function BatchBadgeDialog({ open, products, columnMissing, onClose, onApply, onC
             {/* 任意颜色：系统取色器只有一次点击的距离。徽章是线框样式，这个
                 颜色会同时作用于边框和文字（无底色），所以深色更好读。 */}
             <label
-              className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white text-[11px] text-charcoal-light ring-1 ring-charcoal/15 transition hover:ring-charcoal/35"
+              className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white text-[12px] text-charcoal-light ring-1 ring-charcoal/15 transition hover:ring-charcoal/35"
               title="Pick any color"
             >
               <input
@@ -2811,7 +2811,7 @@ function BatchBadgeDialog({ open, products, columnMissing, onClose, onApply, onC
               <button
                 type="button"
                 onClick={() => setColor('')}
-                className="rounded-full px-2 py-1 text-[10.5px] text-charcoal-light transition hover:bg-cream-dark hover:text-charcoal"
+                className="rounded-full px-2 py-1 text-[12px] text-charcoal-light transition hover:bg-cream-dark hover:text-charcoal"
               >
                 默认
               </button>
@@ -2848,7 +2848,7 @@ function BatchBadgeDialog({ open, products, columnMissing, onClose, onApply, onC
               type="button"
               onClick={handleRemoveTag}
               disabled={!removeTag || removing}
-              className="shrink-0 rounded-full bg-charcoal px-3 py-1.5 text-[11px] font-medium text-cream transition hover:bg-charcoal/85 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+              className="shrink-0 rounded-full bg-charcoal px-3 py-1.5 text-[12px] font-medium text-cream transition hover:bg-charcoal/85 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {removing ? '清除中…' : '清除这枚标签'}
             </button>
@@ -2859,7 +2859,7 @@ function BatchBadgeDialog({ open, products, columnMissing, onClose, onApply, onC
               type="button"
               onClick={handleClearAllTags}
               disabled={clearing}
-              className="rounded-full bg-cream-dark px-3 py-1.5 text-[11px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95 disabled:opacity-40"
+              className="rounded-full bg-cream-dark px-3 py-1.5 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95 disabled:opacity-40"
             >
               清除全部标签
             </button>
@@ -2867,7 +2867,7 @@ function BatchBadgeDialog({ open, products, columnMissing, onClose, onApply, onC
               type="button"
               onClick={handleClearCampaign}
               disabled={clearing}
-              className="rounded-full bg-cream-dark px-3 py-1.5 text-[11px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95 disabled:opacity-40"
+              className="rounded-full bg-cream-dark px-3 py-1.5 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95 disabled:opacity-40"
             >
               清除大促标签
             </button>
@@ -2892,7 +2892,7 @@ function BatchBadgeDialog({ open, products, columnMissing, onClose, onApply, onC
               </span>
             ))
           ) : (
-            <span className="text-[10.5px] text-charcoal-light/60">还没有输入标签</span>
+            <span className="text-[12px] text-charcoal-light/60">还没有输入标签</span>
           )}
         </div>
 
@@ -2927,7 +2927,7 @@ function BatchBadgeDialog({ open, products, columnMissing, onClose, onApply, onC
           type="button"
           onClick={clear}
           disabled={busy}
-          className="mt-2 w-full rounded-full py-2 text-[11px] text-charcoal-light transition hover:text-red-600 disabled:opacity-40"
+          className="mt-2 w-full rounded-full py-2 text-[12px] text-charcoal-light transition hover:text-red-600 disabled:opacity-40"
         >
           清空这些商品的标签
         </button>
@@ -2964,7 +2964,7 @@ function BulkDeleteDialog({ open, products, totalCount, onCancel, onConfirm }) {
             <h2 className="text-[15px] font-semibold leading-snug text-charcoal">
               Delete {count} product{count === 1 ? '' : 's'} permanently?
             </h2>
-            <p className="mt-1 text-[11.5px] leading-relaxed text-charcoal-light">{t('This cannot be undone.')}</p>
+            <p className="mt-1 text-[12px] leading-relaxed text-charcoal-light">{t('This cannot be undone.')}</p>
           </div>
         </div>
 
@@ -2975,7 +2975,7 @@ function BulkDeleteDialog({ open, products, totalCount, onCancel, onConfirm }) {
           </p>
         </div>
 
-        <div className="mt-3 space-y-1.5 text-[11px] leading-relaxed text-charcoal-light">
+        <div className="mt-3 space-y-1.5 text-[12px] leading-relaxed text-charcoal-light">
           <p>
             · 剩余商品的 id 保持不变，已经发出去的选品码照样能用。
           </p>
@@ -2988,7 +2988,7 @@ function BulkDeleteDialog({ open, products, totalCount, onCancel, onConfirm }) {
         {preview.length > 0 && (
           <div className="mt-3 rounded-xl bg-cream-dark/70 px-3 py-2">
             <div className="text-[10px] font-medium tracking-wider text-charcoal-light">{t('Being deleted')}</div>
-            <p className="mt-1 break-words font-mono text-[11px] text-charcoal/75">
+            <p className="mt-1 break-words font-mono text-[12px] text-charcoal/75">
               {preview.join(', ')}
               {count > preview.length && ` … 还有 ${count - preview.length} 件`}
             </p>
@@ -3002,7 +3002,7 @@ function BulkDeleteDialog({ open, products, totalCount, onCancel, onConfirm }) {
             <p className="text-[12.5px] font-semibold leading-relaxed text-red-700">
               这会永久删除 {count} 件商品（占全库 {guard.percent}%），不可撤销。
             </p>
-            <label className="mt-3 block text-[11px] font-medium text-red-800">{t('Type')}<span className="font-mono font-bold">DELETE</span>{t('to enable deletion')}</label>
+            <label className="mt-3 block text-[12px] font-medium text-red-800">{t('Type')}<span className="font-mono font-bold">DELETE</span>{t('to enable deletion')}</label>
             <input
               type="text"
               value={confirmText}
@@ -3084,7 +3084,7 @@ function ImportPreviewDialog({
             <h2 className="truncate text-[15px] font-semibold leading-snug text-charcoal">
               {fileName}
             </h2>
-            <p className="mt-1 text-[11.5px] leading-relaxed text-charcoal-light">
+            <p className="mt-1 text-[12px] leading-relaxed text-charcoal-light">
               支持 4 列 / 6 列 / 透视表导出 · 新货号会用标题当商品名、图片按颜色写入；已有货号只补 ASIN
             </p>
           </div>
@@ -3105,7 +3105,7 @@ function ImportPreviewDialog({
         {!plan.parse.headerLooksRight && (
           <div className="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 px-3.5 py-3 ring-1 ring-amber-200/60">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-            <p className="text-[11.5px] leading-relaxed text-amber-900/85">
+            <p className="text-[12px] leading-relaxed text-amber-900/85">
               第一行不像表头（期望：货号 | ASIN | 颜色 | 尺寸）—— 已按列序强行读取，请核对下面的数量。
             </p>
           </div>
@@ -3113,7 +3113,7 @@ function ImportPreviewDialog({
 
         {/* 品牌：新商品必选。表格第 7 列写了品牌时，那一列优先。 */}
         <div className="mt-4">
-          <label className="mb-1.5 block text-[10.5px] font-medium uppercase tracking-wider text-charcoal-light">
+          <label className="mb-1.5 block text-[12px] font-medium uppercase tracking-wider text-charcoal-light">
             本次导入的品牌 <span className="text-red-500">*</span>
           </label>
           <InlineSelect
@@ -3193,14 +3193,14 @@ function ImportPreviewDialog({
             <p className="text-[13px] font-semibold text-red-800">
               表格里有 {plan.brandConflicts.length} 行写了别的品牌，已拒绝导入
             </p>
-            <p className="mt-1 text-[11.5px] leading-relaxed text-red-700/85">
+            <p className="mt-1 text-[12px] leading-relaxed text-red-700/85">
               {plan.brandConflicts
                 .slice(0, 5)
                 .map((entry) => `${entry.sku}（表格写 ${entry.brand}，当前是 ${entry.expected}）`)
                 .join('；')}
               {plan.brandConflicts.length > 5 ? ' …' : ''}
             </p>
-            <p className="mt-1 text-[11px] text-red-700/70">
+            <p className="mt-1 text-[12px] text-red-700/70">
               请把表格里的品牌列改成当前品牌，或到对应品牌的品牌大厅里导入。
             </p>
           </div>
@@ -3208,7 +3208,7 @@ function ImportPreviewDialog({
 
         {plan.unknownBrands?.length > 0 && (
           <div className="mt-3 rounded-xl bg-amber-50 px-3.5 py-2.5 ring-1 ring-amber-200/60">
-            <p className="text-[11.5px] leading-relaxed text-amber-900/85">
+            <p className="text-[12px] leading-relaxed text-amber-900/85">
               表格里的品牌 {plan.unknownBrands.map((id) => `「${id}」`).join('、')} 不在品牌字典里，
               这些新货号会按弹窗里选的品牌创建。先到 brands 表里补上，或改表格。
             </p>
@@ -3220,7 +3220,7 @@ function ImportPreviewDialog({
             <div className="text-[10px] font-medium tracking-wider text-red-700/80">
               被跳过的行
             </div>
-            <ul className="mt-1 space-y-0.5 text-[11px] leading-relaxed text-red-800/90">
+            <ul className="mt-1 space-y-0.5 text-[12px] leading-relaxed text-red-800/90">
               {errors.slice(0, 8).map((row) => (
                 <li key={row.row}>
                   第 {row.row} 行 · {row.reason}
@@ -3228,7 +3228,7 @@ function ImportPreviewDialog({
               ))}
             </ul>
             {errors.length > 8 && (
-              <p className="mt-1 text-[11px] text-red-700/70">…还有 {errors.length - 8} 行</p>
+              <p className="mt-1 text-[12px] text-red-700/70">…还有 {errors.length - 8} 行</p>
             )}
           </div>
         )}
@@ -3238,7 +3238,7 @@ function ImportPreviewDialog({
           plan.droppedDuplicates > 0 ||
           plan.spellingFixes.length > 0 ||
           s.invalidAsinRows > 0) && (
-          <div className="mt-3 space-y-1 text-[11px] leading-relaxed text-charcoal-light">
+          <div className="mt-3 space-y-1 text-[12px] leading-relaxed text-charcoal-light">
             {plan.conflicts.length > 0 && (
               <p>
                 · 同一变体给了两个不同 ASIN：{plan.conflicts.length} 处 —— 保留表中先出现的那一个
@@ -3267,7 +3267,7 @@ function ImportPreviewDialog({
             <div className="text-[10px] font-medium tracking-wider text-charcoal-light">
               按货号
             </div>
-            <ul className="mt-1.5 max-h-40 space-y-1 overflow-y-auto text-[11px] leading-relaxed">
+            <ul className="mt-1.5 max-h-40 space-y-1 overflow-y-auto text-[12px] leading-relaxed">
               {plan.details.slice(0, 12).map((row) => (
                 <li key={row.sku} className="flex items-baseline gap-1.5">
                   <span
@@ -3291,7 +3291,7 @@ function ImportPreviewDialog({
               ))}
             </ul>
             {plan.details.length > 12 && (
-              <p className="mt-1 text-[11px] text-charcoal-light">…还有 {plan.details.length - 12} 个货号</p>
+              <p className="mt-1 text-[12px] text-charcoal-light">…还有 {plan.details.length - 12} 个货号</p>
             )}
           </div>
         )}
@@ -3303,7 +3303,7 @@ function ImportPreviewDialog({
             onChange={(event) => onHideNewSkusChange(event.target.checked)}
             className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-accent"
           />
-          <span className="text-[11.5px] leading-relaxed text-charcoal-light">
+          <span className="text-[12px] leading-relaxed text-charcoal-light">
             新建货号先设为隐藏（<span className="font-medium text-charcoal">hidden = true</span>
             ）—— 前台看不到，补完图再去列表里取消隐藏。已有货号的状态永不动。
           </span>
@@ -3355,7 +3355,7 @@ function PreviewRow({ tone, label, value, unit = '个', hint }) {
       </span>
       <div className="min-w-0">
         <div className="text-[12.5px] font-medium text-charcoal">{label}</div>
-        <div className="text-[11px] leading-relaxed text-charcoal-light">{hint}</div>
+        <div className="text-[12px] leading-relaxed text-charcoal-light">{hint}</div>
       </div>
     </div>
   )
@@ -3376,7 +3376,7 @@ function ImportResultDialog({ open, stats, onClose }) {
           </span>
           <div className="min-w-0">
             <h2 className="text-[15px] font-semibold leading-snug text-charcoal">导入完成</h2>
-            <p className="mt-1 text-[11.5px] leading-relaxed text-charcoal-light">
+            <p className="mt-1 text-[12px] leading-relaxed text-charcoal-light">
               新建 {stats.created} 个货号 · 合并 {stats.merged} 个货号 · 补填 {asins} 条 ASIN
               {stats.asinsUpdated > 0 && `（更新 ${stats.asinsUpdated} 条原有值）`}
             </p>
@@ -3385,7 +3385,7 @@ function ImportResultDialog({ open, stats, onClose }) {
 
         {stats.variantsWithoutAsin > 0 && (
           <div className="mt-3 rounded-xl bg-amber-50 px-3.5 py-3 ring-1 ring-amber-200/60">
-            <p className="text-[11.5px] leading-relaxed text-amber-900/85">
+            <p className="text-[12px] leading-relaxed text-amber-900/85">
               还有 {stats.variantsWithoutAsin} 个变体没有 ASIN —— 在编辑器里逐个补填，不影响已经建好的颜色/尺码。
             </p>
           </div>
@@ -3396,7 +3396,7 @@ function ImportResultDialog({ open, stats, onClose }) {
             <div className="text-[10px] font-medium tracking-wider text-red-700/80">
               {stats.skipped.length} 个货号没写进去
             </div>
-            <ul className="mt-1 space-y-0.5 text-[11px] leading-relaxed text-red-800/90">
+            <ul className="mt-1 space-y-0.5 text-[12px] leading-relaxed text-red-800/90">
               {stats.skipped.map((row) => (
                 <li key={row.sku}>
                   {row.sku} · {row.error}
@@ -3516,7 +3516,7 @@ export function DealImportPreviewDialog({
   return (
     <Modal open={open} onClose={onCancel} title="Import deals" maxWidth="max-w-lg">
       <div className="px-5 pb-5 pt-5 sm:px-6">
-        <p className="text-[11.5px] leading-relaxed text-charcoal-light">
+        <p className="text-[12px] leading-relaxed text-charcoal-light">
           <span className="font-medium text-charcoal">{fileName}</span> · 按主卖货号 / 货号
           匹配，写入开始/结束时间（补全 00:00:00 与 23:59:59）、秒杀价、原价（可选）
           与折扣率（可选），以及这批商品的归属。
@@ -3545,14 +3545,14 @@ export function DealImportPreviewDialog({
         </div>
 
         {withoutOriginal > 0 && (
-          <p className="mt-2 text-[10.5px] leading-relaxed text-charcoal-light">
+          <p className="mt-2 text-[12px] leading-relaxed text-charcoal-light">
             {withoutOriginal} 行没有原价 —— 前台会只显示秒杀价和折扣率，不显示划线价。
           </p>
         )}
 
         {columnMissing && (
           <div className="mt-3 rounded-xl bg-amber-50 px-3.5 py-3 ring-1 ring-amber-200/60">
-            <p className="text-[11.5px] leading-relaxed text-amber-900/85">
+            <p className="text-[12px] leading-relaxed text-amber-900/85">
               sale_* 列不存在，秒杀信息无法写入。先在 Supabase 跑一次
               supabase/09-deal.sql 再导入。
             </p>
@@ -3568,7 +3568,7 @@ export function DealImportPreviewDialog({
               {targets.missing.map((sku) => (
                 <span
                   key={sku}
-                  className="rounded-full bg-white/70 px-2 py-0.5 text-[10.5px] tabular-nums text-amber-900/80"
+                  className="rounded-full bg-white/70 px-2 py-0.5 text-[12px] tabular-nums text-amber-900/80"
                 >
                   {sku}
                 </span>
@@ -3582,7 +3582,7 @@ export function DealImportPreviewDialog({
             <div className="text-[10px] font-medium tracking-wider text-red-700/80">
               被跳过的行
             </div>
-            <ul className="mt-1 space-y-0.5 text-[11px] leading-relaxed text-red-800/90">
+            <ul className="mt-1 space-y-0.5 text-[12px] leading-relaxed text-red-800/90">
               {plan.problems.map((problem) => (
                 <li key={problem.row}>
                   {problem.row === 0 ? problem.reason : `第 ${problem.row} 行 · ${problem.reason}`}
@@ -3625,7 +3625,7 @@ export function DealImportResultDialog({ open, result, onClose }) {
           </span>
           <div className="min-w-0">
             <h2 className="text-[15px] font-semibold leading-snug text-charcoal">秒杀信息已写入</h2>
-            <p className="mt-1 text-[11.5px] leading-relaxed text-charcoal-light">
+            <p className="mt-1 text-[12px] leading-relaxed text-charcoal-light">
               成功 {result.written} 个货号
               {result.missing?.length ? ` · 未找到 ${result.missing.length} 个` : ''}
               {result.problems?.length ? ` · 跳过 ${result.problems.length} 行` : ''}
@@ -3640,7 +3640,7 @@ export function DealImportResultDialog({ open, result, onClose }) {
               {result.missing.map((sku) => (
                 <span
                   key={sku}
-                  className="rounded-full bg-white/70 px-2 py-0.5 text-[10.5px] tabular-nums text-amber-900/80"
+                  className="rounded-full bg-white/70 px-2 py-0.5 text-[12px] tabular-nums text-amber-900/80"
                 >
                   {sku}
                 </span>
@@ -3752,7 +3752,7 @@ function BatchDealDialog({
   return (
     <Modal open={open} onClose={onClose} title="批量改秒杀" maxWidth="max-w-md">
       <div className="px-5 pb-5 pt-5 sm:px-6">
-        <p className="text-[11.5px] leading-relaxed text-charcoal-light">
+        <p className="text-[12px] leading-relaxed text-charcoal-light">
           给 <span className="font-medium text-charcoal">{count} 件商品</span>
           设置同一个时间窗。只写秒杀那五个字段、这批的归属（外加你填了的置顶
           权重）—— 价格、库存、标签、排序都原样保留。
@@ -3816,7 +3816,7 @@ function BatchDealDialog({
           <button
             type="button"
             onClick={nextWeek}
-            className="rounded-full bg-cream-dark px-2.5 py-1 text-[10.5px] font-medium text-charcoal transition hover:bg-cream-dark/70"
+            className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70"
           >{t('Next 7 days')}</button>
           <span className="text-[10px] text-charcoal-light/70">{t('ends include the whole day (23:59:59)')}</span>
         </div>
@@ -3882,7 +3882,7 @@ function BatchDealDialog({
             type="button"
             onClick={clear}
             disabled={busy}
-            className="mr-auto rounded-full px-2.5 py-2 text-[11.5px] font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-40"
+            className="mr-auto rounded-full px-2.5 py-2 text-[12px] font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-40"
           >{t('Clear deal')}</button>
           <button
             type="button"
@@ -3976,7 +3976,7 @@ function BatchCategoryDialog({ open, products, categories, groups = [], onClose,
             <span className="text-[12px] font-medium text-charcoal">{option.label}</span>
             <span className="text-[10px] tabular-nums text-charcoal-light">{affected} 件</span>
           </span>
-          <span className="mt-0.5 block text-[10.5px] leading-relaxed text-charcoal-light">
+          <span className="mt-0.5 block text-[12px] leading-relaxed text-charcoal-light">
             {option.hint}
           </span>
         </span>
@@ -3996,7 +3996,7 @@ function BatchCategoryDialog({ open, products, categories, groups = [], onClose,
   return (
     <Modal open={open} onClose={onClose} title="批量分类" maxWidth="max-w-md">
       <div className="px-5 pb-5 pt-5 sm:px-6">
-        <p className="text-[11.5px] leading-relaxed text-charcoal-light">
+        <p className="text-[12px] leading-relaxed text-charcoal-light">
           已选 <span className="font-medium text-charcoal">{count} 件商品</span>。
         </p>
 
@@ -4066,7 +4066,7 @@ function BatchCategoryDialog({ open, products, categories, groups = [], onClose,
 
         {/* 即将执行什么：用一句话写死，避免点下去才发现是另一种动作 */}
         {name && mode && (
-          <p className="mt-3 rounded-lg bg-cream-dark/60 px-3 py-2 text-[11px] leading-relaxed text-charcoal">
+          <p className="mt-3 rounded-lg bg-cream-dark/60 px-3 py-2 text-[12px] leading-relaxed text-charcoal">
             将执行：
             {mode === 'replace' && `把 ${count} 件商品的主分类改成「${name}」`}
             {mode === 'fill' && `给 ${fillCount} 件还没有分类的商品补上「${name}」`}
@@ -4075,7 +4075,7 @@ function BatchCategoryDialog({ open, products, categories, groups = [], onClose,
           </p>
         )}
 
-        <p className="mt-3 text-[10.5px] leading-relaxed text-charcoal-light/70">
+        <p className="mt-3 text-[12px] leading-relaxed text-charcoal-light/70">
           分组由分类自动决定，不在这里改 —— 改完分类后，商品的分组会跟着分类走。
         </p>
 

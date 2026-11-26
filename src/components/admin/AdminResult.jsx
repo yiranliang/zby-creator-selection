@@ -140,14 +140,14 @@ export default function AdminResult({ result, code, onReset, showToast }) {
       <div className="rounded-2xl bg-white p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-[11px] font-medium tracking-wider text-charcoal-light">
+            <div className="text-[12px] font-medium tracking-wider text-charcoal-light">
               {t('Creator')}
             </div>
             <div className="mt-1 truncate text-lg font-semibold capitalize text-charcoal">
               {result.ref && result.ref !== 'guest' ? result.ref : '未署名（游客）'}
             </div>
           </div>
-          <div className="shrink-0 rounded-full bg-accent/10 px-3 py-1 text-[11px] font-medium text-accent">
+          <div className="shrink-0 rounded-full bg-accent/10 px-3 py-1 text-[12px] font-medium text-accent">
             {summary}
           </div>
         </div>
@@ -159,7 +159,7 @@ export default function AdminResult({ result, code, onReset, showToast }) {
           </div>
           <div>
             <div className="text-[10px] tracking-wider text-charcoal-light">{t('Code')}</div>
-            <div className="mt-0.5 truncate font-mono text-[11px] text-charcoal/70" title={code}>
+            <div className="mt-0.5 truncate font-mono text-[12px] text-charcoal/70" title={code}>
               {code}
             </div>
           </div>
@@ -173,7 +173,7 @@ export default function AdminResult({ result, code, onReset, showToast }) {
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
           <div className="space-y-1">
             {(result.warnings || []).map((warning) => (
-              <p key={warning} className="text-[11.5px] leading-relaxed text-amber-900/85">
+              <p key={warning} className="text-[12px] leading-relaxed text-amber-900/85">
                 {warning}
               </p>
             ))}
@@ -230,7 +230,7 @@ export default function AdminResult({ result, code, onReset, showToast }) {
                 )}
               </div>
 
-              <div className="mt-0.5 flex items-center gap-1.5 text-[10.5px] text-charcoal-light">
+              <div className="mt-0.5 flex items-center gap-1.5 text-[12px] text-charcoal-light">
                 {showSku && (
                   <>
                     <span className="truncate font-mono text-charcoal/70">{item.sku}</span>
@@ -240,7 +240,7 @@ export default function AdminResult({ result, code, onReset, showToast }) {
                 <span className="shrink-0 font-mono text-charcoal-light/60">{item.id}</span>
               </div>
 
-              <div className="mt-1 flex items-center gap-2 text-[11px] text-charcoal-light">
+              <div className="mt-1 flex items-center gap-2 text-[12px] text-charcoal-light">
                 <span className="truncate">{item.specText}</span>
                 <span className="text-charcoal/20">·</span>
                 <span className="shrink-0 rounded bg-cream-dark px-1.5 py-0.5 font-medium tabular-nums text-charcoal/70">

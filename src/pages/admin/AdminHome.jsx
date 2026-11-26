@@ -28,7 +28,7 @@ export default function AdminHome() {
             </div>
           </div>
           <div className="mt-6 flex items-center justify-between">
-            <span className="text-[11px] text-charcoal-light/75">红人发来码时用这个</span>
+            <span className="text-[12px] text-charcoal-light/75">红人发来码时用这个</span>
             <span
               aria-hidden="true"
               className="flex h-7 w-7 items-center justify-center rounded-full bg-cream-dark text-[13px] text-charcoal/70 transition group-hover:translate-x-0.5 group-hover:bg-charcoal group-hover:text-white"
@@ -51,7 +51,7 @@ export default function AdminHome() {
             </div>
           </div>
           <div className="mt-6 flex items-center justify-between">
-            <span className="text-[11px] text-charcoal-light/75">上新 / 排期从这里进</span>
+            <span className="text-[12px] text-charcoal-light/75">上新 / 排期从这里进</span>
             <span
               aria-hidden="true"
               className="flex h-7 w-7 items-center justify-center rounded-full bg-cream-dark text-[13px] text-charcoal/70 transition group-hover:translate-x-0.5 group-hover:bg-charcoal group-hover:text-white"

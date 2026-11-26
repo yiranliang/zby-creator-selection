@@ -70,7 +70,7 @@ export default function FilterMenu({
         aria-label={ariaLabel || label}
         className={`flex items-center gap-1.5 rounded-full bg-white py-2.5 pl-3 pr-2 text-[12px] ring-1 ring-charcoal/[0.07] transition hover:ring-charcoal/25 ${maxWidth}`}
       >
-        {label && <span className="shrink-0 text-[11px] text-charcoal-light">{label}</span>}
+        {label && <span className="shrink-0 text-[12px] text-charcoal-light">{label}</span>}
         <span className="min-w-0 truncate text-charcoal">{current?.label || '—'}</span>
         <ChevronDown
           className={`h-3 w-3 shrink-0 text-charcoal-light transition ${open ? 'rotate-180' : ''}`}

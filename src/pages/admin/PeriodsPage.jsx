@@ -223,7 +223,7 @@ export default function PeriodsPage() {
           <button
             type="button"
             onClick={clearEnded}
-            className="rounded-full bg-white px-3 py-2 text-[11.5px] font-medium text-charcoal ring-1 ring-charcoal/10 transition hover:ring-charcoal/30"
+            className="rounded-full bg-white px-3 py-2 text-[12px] font-medium text-charcoal ring-1 ring-charcoal/10 transition hover:ring-charcoal/30"
           >
             清理已结束（{counts.ended}）
           </button>
@@ -262,7 +262,7 @@ export default function PeriodsPage() {
             type="button"
             onClick={() => setScope(id)}
             aria-pressed={scope === id}
-            className={`rounded-full px-3 py-2 text-[11.5px] font-medium transition ${
+            className={`rounded-full px-3 py-2 text-[12px] font-medium transition ${
               scope === id
                 ? 'bg-charcoal text-cream'
                 : 'bg-white text-charcoal ring-1 ring-charcoal/10 hover:ring-charcoal/30'
@@ -283,7 +283,7 @@ export default function PeriodsPage() {
         <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-charcoal/[0.07]">
           <table className="w-full min-w-[880px] border-collapse text-left">
             <thead>
-              <tr className="text-[10.5px] uppercase tracking-wider text-charcoal-light">
+              <tr className="text-[12px] uppercase tracking-wider text-charcoal-light">
                 <th className="px-3 py-2 font-medium">货号</th>
                 <th className="px-3 py-2 font-medium">商品</th>
                 <th className="px-3 py-2 font-medium">开始</th>
@@ -300,7 +300,7 @@ export default function PeriodsPage() {
                 const status = statusOf(row)
                 return (
                   <tr key={row.id} className="border-t border-charcoal/[0.06] align-middle">
-                    <td className="px-3 py-2 font-mono text-[11.5px] text-charcoal">{row.sku}</td>
+                    <td className="px-3 py-2 font-mono text-[12px] text-charcoal">{row.sku}</td>
                     <td className="max-w-[16rem] px-3 py-2 text-[12px] text-charcoal-light">
                       <span className="line-clamp-1">{nameBySku[row.sku] || '（目录里没有这个货号）'}</span>
                     </td>
@@ -313,7 +313,7 @@ export default function PeriodsPage() {
                           event.target.value !== toInput(row.sale_start) &&
                           patch(row, { saleStart: event.target.value })
                         }
-                        className="w-[11.5rem] rounded-lg bg-cream px-2 py-1 text-[11.5px] text-charcoal"
+                        className="w-[11.5rem] rounded-lg bg-cream px-2 py-1 text-[12px] text-charcoal"
                       />
                     </td>
                     <td className="px-2 py-1.5">
@@ -325,7 +325,7 @@ export default function PeriodsPage() {
                           event.target.value !== toInput(row.sale_end) &&
                           patch(row, { saleEnd: event.target.value })
                         }
-                        className="w-[11.5rem] rounded-lg bg-cream px-2 py-1 text-[11.5px] text-charcoal"
+                        className="w-[11.5rem] rounded-lg bg-cream px-2 py-1 text-[12px] text-charcoal"
                       />
                     </td>
                     <td className="px-2 py-1.5">
@@ -336,7 +336,7 @@ export default function PeriodsPage() {
                           String(event.target.value) !== String(row.sale_price ?? '') &&
                           patch(row, { salePrice: event.target.value })
                         }
-                        className="w-20 rounded-lg bg-cream px-2 py-1 text-[11.5px] text-charcoal"
+                        className="w-20 rounded-lg bg-cream px-2 py-1 text-[12px] text-charcoal"
                       />
                     </td>
                     <td className="px-2 py-1.5">
@@ -347,7 +347,7 @@ export default function PeriodsPage() {
                           String(event.target.value) !== String(row.original_price ?? '') &&
                           patch(row, { originalPrice: event.target.value })
                         }
-                        className="w-20 rounded-lg bg-cream px-2 py-1 text-[11.5px] text-charcoal"
+                        className="w-20 rounded-lg bg-cream px-2 py-1 text-[12px] text-charcoal"
                       />
                     </td>
                     <td className="whitespace-nowrap px-3 py-2">
@@ -362,7 +362,7 @@ export default function PeriodsPage() {
                             onBlur={(event) => saveDiscount(row, event.target.value)}
                             disabled={busyId === row.id}
                             aria-label={`折扣 ${row.sku}`}
-                            className="w-24 rounded-lg bg-cream px-2 py-1 text-[11.5px] text-charcoal placeholder:text-charcoal-light/40"
+                            className="w-24 rounded-lg bg-cream px-2 py-1 text-[12px] text-charcoal placeholder:text-charcoal-light/40"
                           />
                         )
                       })()}

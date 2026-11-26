@@ -117,7 +117,7 @@ export default function DealImport({ onImported }) {
       <button
         type="button"
         onClick={() => fileRef.current?.click()}
-        className="flex items-center gap-1.5 rounded-full bg-white px-3 py-2 text-[11.5px] font-medium text-charcoal ring-1 ring-charcoal/10 transition hover:ring-charcoal/30"
+        className="flex items-center gap-1.5 rounded-full bg-white px-3 py-2 text-[12px] font-medium text-charcoal ring-1 ring-charcoal/10 transition hover:ring-charcoal/30"
       >
         <Sparkle className="h-3.5 w-3.5" />
         {t('Import Deals')}

@@ -142,7 +142,7 @@ export default function SettingsDialog({
                 {fields.map((field) => (
                   <div key={field.key}>
                     <div className="text-[12px] font-medium text-charcoal/70">{field.title}</div>
-                    <p className="mt-0.5 text-[11px] leading-relaxed text-charcoal/45">
+                    <p className="mt-0.5 text-[12px] leading-relaxed text-charcoal/45">
                       {field.hint}
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -180,7 +180,7 @@ export default function SettingsDialog({
                 ))}
 
                 {status === 'missing' && (
-                  <p className="rounded-lg bg-amber-50 px-2.5 py-2 text-[11px] leading-relaxed text-amber-800 ring-1 ring-amber-200">
+                  <p className="rounded-lg bg-amber-50 px-2.5 py-2 text-[12px] leading-relaxed text-amber-800 ring-1 ring-amber-200">
                     settings 表不存在，改名存不进去。先在 Supabase 跑一次 supabase/12-settings.sql。
                   </p>
                 )}
@@ -190,7 +190,7 @@ export default function SettingsDialog({
             <section className={card}>
               <h3 className={cardTitle}>导航入口</h3>
 
-              <p className="mt-3 text-[11px] font-medium uppercase tracking-[0.12em] text-charcoal/40">特殊入口</p>
+              <p className="mt-3 text-[12px] font-medium uppercase tracking-[0.12em] text-charcoal/40">特殊入口</p>
               <div className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1">
                 {[
                   ...FIXED_TAG_ENTRIES,
@@ -221,7 +221,7 @@ export default function SettingsDialog({
                 })}
               </div>
 
-              <p className="mt-4 text-[11px] font-medium uppercase tracking-[0.12em] text-charcoal/40">分组</p>
+              <p className="mt-4 text-[12px] font-medium uppercase tracking-[0.12em] text-charcoal/40">分组</p>
               <div className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1">
                 {[...new Set(Object.values(categories?.groupsOf || {}).filter(Boolean))].map((title) => {
                   const visible = !hiddenGroupDraft.has(title)
@@ -249,7 +249,7 @@ export default function SettingsDialog({
                 })}
               </div>
 
-              <p className="mt-4 text-[11px] font-medium uppercase tracking-[0.12em] text-charcoal/40">常规分类</p>
+              <p className="mt-4 text-[12px] font-medium uppercase tracking-[0.12em] text-charcoal/40">常规分类</p>
   <div className="mt-1 grid max-h-56 grid-cols-2 gap-x-4 gap-y-1 overflow-y-auto">
                   {Object.keys(categories?.groupsOf || {})
                     .sort((a, b) => a.localeCompare(b))
@@ -437,7 +437,7 @@ export default function SettingsDialog({
             <section className={card}>
               <h3 className={cardTitle}>分类与分组顺序</h3>
               {groupColumnStatus === 'missing' && (
-                <p className="mt-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[11px] leading-relaxed text-amber-800 ring-1 ring-amber-200">
+                <p className="mt-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[12px] leading-relaxed text-amber-800 ring-1 ring-amber-200">
                   分组暂时存不进去：数据库里没有 <code className="font-mono">group_name</code> 列。
                 </p>
               )}

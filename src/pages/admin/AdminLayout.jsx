@@ -102,13 +102,13 @@ export default function AdminLayout() {
           <div className="flex items-center gap-3">
             <a
               href="#/"
-              className="text-[11px] text-charcoal-light transition hover:text-charcoal"
+              className="text-[12px] text-charcoal-light transition hover:text-charcoal"
             >
               {t('← Storefront')}
             </a>
 
             {user?.email && (
-              <span className="hidden max-w-[160px] truncate text-[10.5px] text-charcoal-light/70 sm:inline">
+              <span className="hidden max-w-[160px] truncate text-[12px] text-charcoal-light/70 sm:inline">
                 {user.email}
               </span>
             )}
@@ -120,7 +120,7 @@ export default function AdminLayout() {
               to={pathname.startsWith('/admin/lookup') ? '/admin/brands' : '/admin/lookup'}
               className="mr-1 flex items-center gap-1 rounded-full border border-charcoal/15 bg-white px-3 py-1.5 text-[12px] font-medium text-charcoal transition hover:border-charcoal/35"
             >
-              <Search className="h-3 w-3" />
+              <Search className="h-3.5 w-3.5" />
               {pathname.startsWith('/admin/lookup') ? '品牌大厅' : '查询商品码'}
             </NavLink>
             )}
@@ -129,7 +129,7 @@ export default function AdminLayout() {
               onClick={signOut}
               className="flex items-center gap-1 rounded-full bg-charcoal/[0.06] px-3 py-1.5 text-[12px] font-medium text-charcoal-light transition hover:bg-cream-dark hover:text-charcoal active:scale-95"
             >
-              <LogOut className="h-3 w-3" />
+              <LogOut className="h-3.5 w-3.5" />
               {t('Log out')}
             </button>
           </div>
@@ -165,7 +165,7 @@ export default function AdminLayout() {
                       <NavLink
                         key={tab.to}
                         to={tab.to}
-                        className={`relative z-10 rounded-full px-4 py-1.5 text-[11.5px] font-medium transition ${
+                        className={`relative z-10 rounded-full px-4 py-1.5 text-[12px] font-medium transition ${
                           active ? 'text-white' : 'text-charcoal/70 hover:text-charcoal'
                         }`}
                       >
@@ -176,7 +176,7 @@ export default function AdminLayout() {
                 </div>
                 <Link
                   to="/admin/brands"
-                  className="rounded-full bg-white px-3 py-1.5 text-[11.5px] font-medium text-charcoal ring-1 ring-charcoal/15 transition hover:ring-charcoal/35"
+                  className="rounded-full bg-white px-3 py-1.5 text-[12px] font-medium text-charcoal ring-1 ring-charcoal/15 transition hover:ring-charcoal/35"
                 >
                   切换品牌
                 </Link>

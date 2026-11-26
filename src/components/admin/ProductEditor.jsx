@@ -1004,7 +1004,7 @@ export default function ProductEditor({
           <div className="lg:grid lg:grid-cols-[minmax(0,250px)_minmax(0,1fr)] lg:items-start lg:gap-6 xl:gap-8">
           {/* ── Image ── */}
           <div className="mt-6 lg:mt-0 lg:sticky lg:top-0">
-            <div className="text-[11px] font-medium tracking-wider text-charcoal-light">{t('Main image')}</div>
+            <div className="text-[12px] font-medium tracking-wider text-charcoal-light">{t('Main image')}</div>
 
             <div className="mt-2 flex gap-3 lg:flex-col">
               {/* Admin thumbnails deliberately keep `contain` while the
@@ -1117,16 +1117,16 @@ export default function ProductEditor({
                       rel="noopener noreferrer"
                       title={`${amazonListing.asin}${amazonListing.label ? ` · ${amazonListing.label}` : ''} — opens amazon.com in a new tab`}
                       aria-label={`View ${amazonListing.asin} on Amazon — opens in a new tab`}
-                      className="group inline-flex max-w-full items-center gap-1 text-[11.5px] text-charcoal-light underline-offset-2 transition hover:text-charcoal hover:underline"
+                      className="group inline-flex max-w-full items-center gap-1 text-[12px] text-charcoal-light underline-offset-2 transition hover:text-charcoal hover:underline"
                     >
                       <span className="whitespace-nowrap">{t('View on Amazon')}</span>
-                      <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                     </a>
                   ) : (
-                    <span className="text-[11.5px] text-charcoal-light/50">{t('View on Amazon')}</span>
+                    <span className="text-[12px] text-charcoal-light/50">{t('View on Amazon')}</span>
                   )}
 
-                  <p className="text-[11.5px] text-charcoal-light">
+                  <p className="text-[12px] text-charcoal-light">
                     {previewCounts.colours} {t('colors')} · {previewCounts.sizes} {t('sizes')}
                   </p>
 
@@ -1160,11 +1160,11 @@ export default function ProductEditor({
                       onClick={() => patch('image', '')}
                       className="flex shrink-0 items-center gap-1 rounded-full bg-cream-dark px-2.5 py-1 text-[10px] font-medium text-charcoal/70 transition hover:text-charcoal"
                     >
-                      <Trash className="h-2.5 w-2.5" />{t('Clear')}</button>
+                      <Trash className="h-3.5 w-3.5" />{t('Clear')}</button>
                   </div>
                 )}
 
-                {imageError && <p className="text-[11px] text-red-500">{imageError}</p>}
+                {imageError && <p className="text-[12px] text-red-500">{imageError}</p>}
               </div>
             </div>
           </div>
@@ -1211,7 +1211,7 @@ export default function ProductEditor({
                   <div className="mb-3">
                     <label
                       htmlFor="product-brand"
-                      className="mb-1 block text-[10.5px] font-medium uppercase tracking-wider text-charcoal-light"
+                      className="mb-1 block text-[12px] font-medium uppercase tracking-wider text-charcoal-light"
                     >
                       品牌
                     </label>
@@ -1286,7 +1286,7 @@ export default function ProductEditor({
                     </select>
 
                     {/* 分组由分类自动决定：纯文本，和选择器底部对齐 */}
-                    <span className="shrink-0 pb-2 text-[11px] leading-none text-charcoal-light">
+                    <span className="shrink-0 pb-2 text-[12px] leading-none text-charcoal-light">
                       分组：{draftGroup || '未分组'}
                     </span>
                   </div>
@@ -1299,12 +1299,12 @@ export default function ProductEditor({
               hint=""
             >
               {(draft.extraCategories || []).length === 0 && !extraPickerOpen ? (
-                <p className="text-[11.5px] leading-relaxed text-charcoal-light/60">
+                <p className="text-[12px] leading-relaxed text-charcoal-light/60">
 
                   <button
                     type="button"
                     onClick={() => setExtraPickerOpen(true)}
-                    className="ml-2 text-[11.5px] text-charcoal/60 underline underline-offset-2 transition hover:text-charcoal"
+                    className="ml-2 text-[12px] text-charcoal/60 underline underline-offset-2 transition hover:text-charcoal"
                   >
                     添加
                   </button>
@@ -1314,7 +1314,7 @@ export default function ProductEditor({
                   {(draft.extraCategories || []).map((name) => (
                     <span
                       key={name}
-                      className="inline-flex items-center gap-1 rounded-full bg-cream-dark px-2.5 py-1 text-[11.5px] text-charcoal ring-1 ring-charcoal/20"
+                      className="inline-flex items-center gap-1 rounded-full bg-cream-dark px-2.5 py-1 text-[12px] text-charcoal ring-1 ring-charcoal/20"
                     >
                       {name}
                       <button
@@ -1328,7 +1328,7 @@ export default function ProductEditor({
                         aria-label={`移除 ${name}`}
                         className="text-charcoal-light transition hover:text-charcoal"
                       >
-                        <Close className="h-2.5 w-2.5" />
+                        <Close className="h-3.5 w-3.5" />
                       </button>
                     </span>
                   ))}
@@ -1429,7 +1429,7 @@ export default function ProductEditor({
                             aria-pressed={exact}
                             title={`${tpl.text} — ${tpl.label}. Fills the text and the colour; edit the text afterwards and the colour stays.`}
                             style={badgeStyle(tpl.value) || undefined}
-                            className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+                            className={`rounded-full px-2.5 py-1 text-[12px] font-medium transition ${
                               exact
                                 ? 'ring-2 ring-charcoal/70 ring-offset-1'
                                 : colourOnly
@@ -1484,14 +1484,14 @@ export default function ProductEditor({
                         <button
                           type="button"
                           onClick={() => applyNewTag(false)}
-                          className="rounded-full bg-charcoal px-3 py-1.5 text-[11px] font-medium text-cream transition hover:bg-charcoal/85"
+                          className="rounded-full bg-charcoal px-3 py-1.5 text-[12px] font-medium text-cream transition hover:bg-charcoal/85"
                         >
                           添加
                         </button>
                         <button
                           type="button"
                           onClick={() => applyNewTag(true)}
-                          className="rounded-full bg-white px-3 py-1.5 text-[11px] font-medium text-charcoal ring-1 ring-charcoal/15 transition hover:ring-charcoal/35"
+                          className="rounded-full bg-white px-3 py-1.5 text-[12px] font-medium text-charcoal ring-1 ring-charcoal/15 transition hover:ring-charcoal/35"
                         >
                           保存为模板
                         </button>
@@ -1550,7 +1550,7 @@ export default function ProductEditor({
                 <div className="text-[12px] font-medium text-charcoal">
                   {draft.hidden ? '前台已隐藏' : '前台可见'}
                 </div>
-                <p className="mt-0.5 text-[10.5px] leading-relaxed text-charcoal-light">
+                <p className="mt-0.5 text-[12px] leading-relaxed text-charcoal-light">
                   {draft.hidden
                     ? '红人看不到它；已经引用了它的选品码照样能解出来。'
                     : ''}
@@ -1579,18 +1579,18 @@ export default function ProductEditor({
           <div className="mt-6">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-[11px] font-medium tracking-wider text-charcoal-light">{t('Options')}</div>
+                <div className="text-[12px] font-medium tracking-wider text-charcoal-light">{t('Options')}</div>
               </div>
               <button
                 type="button"
                 onClick={addSpecType}
-                className="flex items-center gap-1 rounded-full bg-cream-dark px-3 py-1.5 text-[11px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95"
+                className="flex items-center gap-1 rounded-full bg-cream-dark px-3 py-1.5 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95"
               >
-                <Plus className="h-3 w-3" />{t('Group')}</button>
+                <Plus className="h-3.5 w-3.5" />{t('Group')}</button>
             </div>
 
             {/* 颜色图可以直接拖成主图 —— 不说的话没人会去试。 */}
-            <p className="mt-2 text-[11px] leading-relaxed text-charcoal/45">
+            <p className="mt-2 text-[12px] leading-relaxed text-charcoal/45">
               
             </p>
 
@@ -1678,7 +1678,7 @@ export default function ProductEditor({
                     </div>
 
                     {colourGroup && (
-                      <p className="mt-2 text-[11px] leading-relaxed text-charcoal/45">{t('Optional image URL per colour. Leave blank to use the main image.')}</p>
+                      <p className="mt-2 text-[12px] leading-relaxed text-charcoal/45">{t('Optional image URL per colour. Leave blank to use the main image.')}</p>
                     )}
 
                     {/* Colour options get a URL field + live thumbnail; every
@@ -1744,7 +1744,7 @@ export default function ProductEditor({
                                     onChange={(e) => setOption(gi, oi, e.target.value)}
                                     placeholder="Oatmeal"
                                     aria-label={`${group.type || 'Option'} value ${oi + 1}`}
-                                    className="min-w-0 flex-1 bg-transparent text-[11px] text-charcoal placeholder:text-charcoal-light/50 focus:outline-none"
+                                    className="min-w-0 flex-1 bg-transparent text-[12px] text-charcoal placeholder:text-charcoal-light/50 focus:outline-none"
                                   />
 
                                   {/* The same action as the drag, without the
@@ -1758,7 +1758,7 @@ export default function ProductEditor({
                                     title="Use this photo as the main image"
                                     className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-charcoal-light/50 transition hover:bg-white hover:text-accent"
                                   >
-                                    <ArrowToTop className="h-3 w-3" />
+                                    <ArrowToTop className="h-3.5 w-3.5" />
                                   </button>
 
                                   <button
@@ -1790,7 +1790,7 @@ export default function ProductEditor({
                           onClick={() => addOption(gi)}
                           className="flex items-center justify-center gap-0.5 rounded-lg border border-dashed border-charcoal/20 px-2.5 py-2 text-[12px] text-charcoal/60 transition hover:border-charcoal/40 hover:text-charcoal"
                         >
-                          <Plus className="h-2.5 w-2.5" />{t('Add colour')}</button>
+                          <Plus className="h-3.5 w-3.5" />{t('Add colour')}</button>
                       </div>
                     ) : (
                       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -1812,7 +1812,7 @@ export default function ProductEditor({
                                 placeholder="M"
                                 aria-label={`${group.type || 'Option'} value ${oi + 1}`}
                                 title="点这里改名；改成已有的尺码（2XL → XXL）会合并两者的 ASIN"
-                                className="w-[64px] bg-transparent text-[11px] text-charcoal placeholder:text-charcoal-light/50 focus:outline-none"
+                                className="w-[64px] bg-transparent text-[12px] text-charcoal placeholder:text-charcoal-light/50 focus:outline-none"
                               />
                               <button
                                 type="button"
@@ -1833,7 +1833,7 @@ export default function ProductEditor({
                           onClick={() => addOption(gi)}
                           className="flex items-center gap-0.5 rounded-full border border-dashed border-charcoal/20 px-2.5 py-1 text-[12px] text-charcoal/60 transition hover:border-charcoal/40 hover:text-charcoal"
                         >
-                          <Plus className="h-2.5 w-2.5" />{t('Add')}</button>
+                          <Plus className="h-3.5 w-3.5" />{t('Add')}</button>
                       </div>
                     )}
 
@@ -1843,7 +1843,7 @@ export default function ProductEditor({
             </div>
 
             {variantCount > 0 && (
-              <p className="mt-2 text-[11px] text-charcoal/55">
+              <p className="mt-2 text-[12px] text-charcoal/55">
                 {variantCount} colour {variantCount === 1 ? 'photo' : 'photos'} set · these
                 swap on the storefront when a creator picks that colour.
               </p>
@@ -1931,7 +1931,7 @@ export default function ProductEditor({
               {loadError ? (
                 <div className="mt-10 rounded-2xl bg-red-50 px-4 py-4 text-center ring-1 ring-red-100">
                   <p className="text-[12.5px] font-medium text-red-600">加载完整数据失败</p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-red-500/90">{loadError}</p>
+                  <p className="mt-1 text-[12px] leading-relaxed text-red-500/90">{loadError}</p>
                   <button
                     type="button"
                     onClick={() => onReload?.()}
@@ -1952,7 +1952,7 @@ export default function ProductEditor({
                       <div className="h-9 w-2/3 rounded-lg bg-cream-dark" />
                     </div>
                   </div>
-                  <p className="mt-5 text-center text-[11.5px] text-charcoal-light">
+                  <p className="mt-5 text-center text-[12px] text-charcoal-light">
                     正在加载完整数据…
                   </p>
                 </div>
@@ -2022,7 +2022,7 @@ export default function ProductEditor({
                 <p className="mt-1 text-[12px] leading-relaxed text-charcoal/60">
                   保存后生效；取消不会改动任何数据。
                 </p>
-                <ul className="mt-3 max-h-32 space-y-0.5 overflow-y-auto rounded-lg bg-cream-dark/60 px-2.5 py-2 text-[10.5px] leading-relaxed text-charcoal-light">
+                <ul className="mt-3 max-h-32 space-y-0.5 overflow-y-auto rounded-lg bg-cream-dark/60 px-2.5 py-2 text-[12px] leading-relaxed text-charcoal-light">
                   {optionPrompt.keys.map((key) => (
                     <li key={key} className="truncate">
                       {key.split('|').filter(Boolean).join(' / ')}
@@ -2048,7 +2048,7 @@ export default function ProductEditor({
                     {optionPrompt.conflicts.map((conflict) => (
                       <div
                         key={conflict.from}
-                        className="rounded-lg bg-cream-dark/60 px-2.5 py-2 text-[10.5px] leading-relaxed text-charcoal-light"
+                        className="rounded-lg bg-cream-dark/60 px-2.5 py-2 text-[12px] leading-relaxed text-charcoal-light"
                       >
                         <div className="font-medium text-charcoal">
                           {conflict.from.split('|').filter(Boolean).join(' / ')}
@@ -2068,7 +2068,7 @@ export default function ProductEditor({
                       ].map((choice) => (
                         <label
                           key={choice.id}
-                          className="flex cursor-pointer items-center gap-1.5 text-[11px] text-charcoal"
+                          className="flex cursor-pointer items-center gap-1.5 text-[12px] text-charcoal"
                         >
                           <input
                             type="radio"
@@ -2241,7 +2241,7 @@ function TeaserSection({ isTeaser, onChange, columnMissing }) {
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-medium tracking-wider text-charcoal-light">{t('Coming Soon (Teaser)')}</span>
+            <span className="text-[12px] font-medium tracking-wider text-charcoal-light">{t('Coming Soon (Teaser)')}</span>
             {isTeaser && (
               <span className="rounded-full bg-charcoal px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-cream">开启中</span>
             )}
@@ -2374,7 +2374,7 @@ function DealSection({
           aria-expanded={open}
           className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
         >
-          <span className="text-[11px] font-medium tracking-wider text-charcoal-light">{t('Limited Deal')}</span>
+          <span className="text-[12px] font-medium tracking-wider text-charcoal-light">{t('Limited Deal')}</span>
           <span className={`text-[10px] font-medium ${tone.tone}`}>{tone.label}</span>
           {armed && (
             <span
@@ -2414,12 +2414,12 @@ function DealSection({
       </div>
 
       {!open && !armed && (
-        <p className="px-3 pb-2.5 text-[11px] leading-relaxed text-charcoal/45"></p>
+        <p className="px-3 pb-2.5 text-[12px] leading-relaxed text-charcoal/45"></p>
       )}
 
       {/* 多档期提示：编辑器只显示"最早开始的那一档"，其余在档期页。 */}
       {slotCount > 1 && (
-        <p className="px-3 pb-2.5 text-[11px] leading-relaxed text-charcoal/45">
+        <p className="px-3 pb-2.5 text-[12px] leading-relaxed text-charcoal/45">
           这件商品共有 <strong className="text-charcoal">{slotCount}</strong> 个档期，
           这里显示的是最早开始的那一档 ·
           <a
@@ -2546,7 +2546,7 @@ function AccSection({ hasAcc, accId, onChange, columnMissing }) {
           aria-expanded={open}
           className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
         >
-          <span className="text-[11px] font-medium tracking-wider text-charcoal-light">{t('Amazon Creator Connections')}</span>
+          <span className="text-[12px] font-medium tracking-wider text-charcoal-light">{t('Amazon Creator Connections')}</span>
           <span
             className={`text-[10px] font-medium ${hasAcc ? 'text-amber-700' : 'text-charcoal-light'}`}
           >
@@ -2581,7 +2581,7 @@ function AccSection({ hasAcc, accId, onChange, columnMissing }) {
       </div>
 
       {!open && !hasAcc && (
-        <p className="px-3 pb-2.5 text-[11px] leading-relaxed text-charcoal/45"></p>
+        <p className="px-3 pb-2.5 text-[12px] leading-relaxed text-charcoal/45"></p>
       )}
 
       {open && (
@@ -2598,7 +2598,7 @@ function AccSection({ hasAcc, accId, onChange, columnMissing }) {
             />
           </label>
 
-          <p className="text-[11px] leading-relaxed text-charcoal/45">
+          <p className="text-[12px] leading-relaxed text-charcoal/45">
             详情页会显示这个 ID，旁边有一个
             <span className="font-medium text-charcoal/70">{t('Copy ID')}</span> 按钮。
             关掉开关会把卡片一起隐藏，但 ID 会留着 —— 别处没有存它的地方。
@@ -2638,7 +2638,7 @@ function StockSection({ product, soldOut, onChange }) {
         className="flex w-full items-center justify-between gap-2 rounded-xl bg-white px-3 py-2.5 text-left ring-1 ring-charcoal/5 transition hover:ring-charcoal/15"
       >
         <span className="flex min-w-0 items-center gap-2">
-          <span className="text-[11px] font-medium tracking-wider text-charcoal-light">{t('Stock')}</span>
+          <span className="text-[12px] font-medium tracking-wider text-charcoal-light">{t('Stock')}</span>
           <span
             className={`truncate rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
               summary.soldOut ? 'bg-red-50 text-red-500' : 'bg-cream-dark text-charcoal-light'
@@ -2660,7 +2660,7 @@ function StockSection({ product, soldOut, onChange }) {
             <p className="text-[12px] text-charcoal/60">{t('Add a colour or a size above first — there is nothing to mark yet.')}</p>
           ) : (
             <>
-              <p className="text-[11px] leading-relaxed text-charcoal/45">勾掉断货的组合。这些组合仍留在前台，只是变灰、不可选 —— 其余组合照常可买。点颜色名或尺码名可以整行切换。</p>
+              <p className="text-[12px] leading-relaxed text-charcoal/45">勾掉断货的组合。这些组合仍留在前台，只是变灰、不可选 —— 其余组合照常可买。点颜色名或尺码名可以整行切换。</p>
 
               {/* One axis only — a single row of chips, not a 1 × N table */}
               {!colours.length || !sizes.length ? (
@@ -2739,7 +2739,7 @@ function StockSection({ product, soldOut, onChange }) {
                                       : 'bg-cream-dark/70 hover:bg-cream-dark'
                                   }`}
                                 >
-                                  {gone && <Check className="h-2.5 w-2.5" />}
+                                  {gone && <Check className="h-3.5 w-3.5" />}
                                 </button>
                               </td>
                             )
@@ -2752,7 +2752,7 @@ function StockSection({ product, soldOut, onChange }) {
               )}
 
               <div className="mt-2.5 flex items-center justify-between">
-                <span className="text-[11px] text-charcoal/55/70">
+                <span className="text-[12px] text-charcoal/55/70">
                   {combos.length} {combos.length === 1 ? 'combination' : 'combinations'}
                 </span>
                 <button
@@ -2835,7 +2835,7 @@ function AsinSection({ savedSku, draftSku, ready, rows, extras, missing, renames
     >
       <div className="flex items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-2">
-          <span className="text-[11px] font-medium tracking-wider text-charcoal-light">{t('ASINs')}</span>
+          <span className="text-[12px] font-medium tracking-wider text-charcoal-light">{t('ASINs')}</span>
           {state === 'ready' ? (
             <span
               className={`truncate rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
@@ -2845,7 +2845,7 @@ function AsinSection({ savedSku, draftSku, ready, rows, extras, missing, renames
               {missing ? `缺 ${missing} 个` : `已填 ${filled} / ${rows.length}`}
             </span>
           ) : (
-            <span className="truncate text-[11px] text-charcoal/55">
+            <span className="truncate text-[12px] text-charcoal/55">
               {state === 'unavailable'
                 ? 'could not be loaded'
                 : state === 'nosku'
@@ -2879,7 +2879,7 @@ function AsinSection({ savedSku, draftSku, ready, rows, extras, missing, renames
               {missing > 0 && (
                 <p
                   data-missing-asin-note="true"
-                  className="mt-2 flex items-start gap-1.5 rounded-lg bg-red-50 px-2 py-1.5 text-[10.5px] leading-relaxed text-red-600 ring-1 ring-red-100"
+                  className="mt-2 flex items-start gap-1.5 rounded-lg bg-red-50 px-2 py-1.5 text-[12px] leading-relaxed text-red-600 ring-1 ring-red-100"
                 >
                   <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" />
                   <span>
@@ -2925,7 +2925,7 @@ function AsinSection({ savedSku, draftSku, ready, rows, extras, missing, renames
                       className="flex items-center gap-2"
                     >
                       <span
-                        className="flex w-[38%] shrink-0 items-center gap-1 text-[11px] text-charcoal"
+                        className="flex w-[38%] shrink-0 items-center gap-1 text-[12px] text-charcoal"
                         title={row.label}
                       >
                         <span className="truncate">{row.label}</span>
@@ -2951,7 +2951,7 @@ function AsinSection({ savedSku, draftSku, ready, rows, extras, missing, renames
                         aria-label={`ASIN for ${row.label}`}
                         aria-invalid={bad ? 'true' : undefined}
                         spellCheck="false"
-                        className={`min-w-0 flex-1 rounded-lg px-2 py-1 font-mono text-[11px] uppercase tracking-tight placeholder:normal-case focus:outline-none focus:ring-1 ${
+                        className={`min-w-0 flex-1 rounded-lg px-2 py-1 font-mono text-[12px] uppercase tracking-tight placeholder:normal-case focus:outline-none focus:ring-1 ${
                           bad
                             ? 'bg-red-50 text-red-600 ring-1 ring-red-300 focus:ring-red-400'
                             : 'bg-cream-dark text-charcoal focus:ring-accent'
@@ -2973,7 +2973,7 @@ function AsinSection({ savedSku, draftSku, ready, rows, extras, missing, renames
 
               {extras.length > 0 && (
                 <div className="mt-3 border-t border-charcoal/20 pt-2">
-                  <p className="text-[11px] leading-relaxed text-charcoal/45">这些已经不在上面的规格里了 —— 删掉颜色之后，它的旧 ASIN 会留在这里。保存时会保留，所以在你补好替代行之前不会丢；点清除才会真的删掉。</p>
+                  <p className="text-[12px] leading-relaxed text-charcoal/45">这些已经不在上面的规格里了 —— 删掉颜色之后，它的旧 ASIN 会留在这里。保存时会保留，所以在你补好替代行之前不会丢；点清除才会真的删掉。</p>
                   <div className="mt-1.5 space-y-1">
                     {extras.map((row) => (
                       <div key={row.key} className="flex items-center gap-2">
@@ -2983,7 +2983,7 @@ function AsinSection({ savedSku, draftSku, ready, rows, extras, missing, renames
                         >
                           {row.label}
                         </span>
-                        <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-charcoal/60">
+                        <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-charcoal/60">
                           {row.asin}
                         </span>
                         <button
@@ -2992,7 +2992,7 @@ function AsinSection({ savedSku, draftSku, ready, rows, extras, missing, renames
                           aria-label={`Clear ASIN for ${row.label}`}
                           className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-charcoal-light/50 transition hover:bg-red-50 hover:text-red-500"
                         >
-                          <Close className="h-2.5 w-2.5" />
+                          <Close className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     ))}
@@ -3006,7 +3006,7 @@ function AsinSection({ savedSku, draftSku, ready, rows, extras, missing, renames
                     Saving moves these ASINs to {draftSku}
                   </span>
                 ) : (
-                  <span className="text-[11px] text-charcoal/55/70">{t('Saved with the product — one save writes both tables.')}</span>
+                  <span className="text-[12px] text-charcoal/55/70">{t('Saved with the product — one save writes both tables.')}</span>
                 )}
               </div>
             </>
@@ -3036,7 +3036,7 @@ function zhStockSummary(text) {
 function Field({ label, hint, children }) {
   return (
     <label className="block">
-      <span className="mb-1.5 flex items-baseline gap-1.5 text-[11px] font-medium tracking-wider text-charcoal-light">
+      <span className="mb-1.5 flex items-baseline gap-1.5 text-[12px] font-medium tracking-wider text-charcoal-light">
         {t(label)}
         {hint && (
           <span className="font-normal tracking-normal text-charcoal-light/60">{t(hint)}</span>

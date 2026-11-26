@@ -26,7 +26,7 @@ export default function AdminQuery({ onQuery, loading, error }) {
       <form onSubmit={handleSubmit} className="space-y-3">
         <label
           htmlFor="code-input"
-          className="block text-[11px] font-medium tracking-wider text-charcoal-light"
+          className="block text-[12px] font-medium tracking-wider text-charcoal-light"
         >
           {t('Selection code')}
         </label>
@@ -79,7 +79,7 @@ export default function AdminQuery({ onQuery, loading, error }) {
       </form>
 
       <div className="mt-6 rounded-2xl bg-white/60 p-4">
-        <div className="text-[11px] font-medium tracking-wider text-charcoal-light">
+        <div className="text-[12px] font-medium tracking-wider text-charcoal-light">
           怎么用
         </div>
         <ol className="mt-2 space-y-1.5 text-[12px] leading-relaxed text-charcoal/70">

@@ -11,12 +11,12 @@ export default function AdminNotFound() {
   return (
     <div className="rounded-2xl bg-white px-5 py-10 text-center ring-1 ring-charcoal/[0.07]">
       <p className="text-[13px] font-medium text-charcoal">{t('Page not found')}</p>
-      <p className="mt-1.5 text-[11.5px] leading-relaxed text-charcoal-light">
+      <p className="mt-1.5 text-[12px] leading-relaxed text-charcoal-light">
         {t('This admin URL doesn’t exist. It may have been renamed.')}
       </p>
       <Link
         to="/admin"
-        className="mt-5 inline-block rounded-full bg-charcoal px-4 py-2 text-[11.5px] font-medium text-cream transition hover:bg-charcoal/85"
+        className="mt-5 inline-block rounded-full bg-charcoal px-4 py-2 text-[12px] font-medium text-cream transition hover:bg-charcoal/85"
       >
         {t('Back to Lookup')}
       </Link>

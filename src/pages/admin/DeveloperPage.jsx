@@ -71,7 +71,7 @@ export default function DeveloperPage() {
       <div className="rounded-2xl bg-white p-4">
         <label
           htmlFor="dev-code"
-          className="block text-[11px] font-medium tracking-wider text-charcoal-light"
+          className="block text-[12px] font-medium tracking-wider text-charcoal-light"
         >
           {t('Selection code')}
         </label>
@@ -131,30 +131,30 @@ export default function DeveloperPage() {
       {output && (
         <div className="mt-4 animate-fade-in">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-[11px] font-medium tracking-wider text-charcoal-light">
+            <span className="text-[12px] font-medium tracking-wider text-charcoal-light">
               {t('Decoded JSON')}
             </span>
             <div className="flex gap-1.5">
               <button
                 type="button"
                 onClick={handleCopy}
-                className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-medium text-charcoal ring-1 ring-charcoal/10 transition hover:ring-charcoal/25"
+                className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12px] font-medium text-charcoal ring-1 ring-charcoal/10 transition hover:ring-charcoal/25"
               >
-                <Copy className="h-3 w-3" />
+                <Copy className="h-3.5 w-3.5" />
                 {t('Copy')}
               </button>
               <button
                 type="button"
                 onClick={handleDownload}
-                className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-medium text-charcoal ring-1 ring-charcoal/10 transition hover:ring-charcoal/25"
+                className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12px] font-medium text-charcoal ring-1 ring-charcoal/10 transition hover:ring-charcoal/25"
               >
-                <Download className="h-3 w-3" />
+                <Download className="h-3.5 w-3.5" />
                 {t('Download')}
               </button>
             </div>
           </div>
 
-          <pre className="no-scrollbar max-h-[420px] overflow-auto rounded-2xl bg-charcoal p-4 font-mono text-[11.5px] leading-relaxed text-cream/90">
+          <pre className="no-scrollbar max-h-[420px] overflow-auto rounded-2xl bg-charcoal p-4 font-mono text-[12px] leading-relaxed text-cream/90">
             {json}
           </pre>
         </div>
@@ -163,10 +163,10 @@ export default function DeveloperPage() {
       {/* Reference */}
       <div className="mt-7 space-y-3">
         <div className="rounded-2xl bg-white/60 p-4">
-          <div className="text-[11px] font-medium tracking-wider text-charcoal-light">
+          <div className="text-[12px] font-medium tracking-wider text-charcoal-light">
             浏览器控制台
           </div>
-          <pre className="mt-2 overflow-x-auto rounded-xl bg-charcoal/95 p-3 font-mono text-[11px] leading-relaxed text-cream/90">
+          <pre className="mt-2 overflow-x-auto rounded-xl bg-charcoal/95 p-3 font-mono text-[12px] leading-relaxed text-cream/90">
 {`SAODIMALLSU.decode('${CODE_PREFIX}-xxxxx')
 SAODIMALLSU.encode('luna', { p001: 2, p005: 1 }, { p001: { Colour: 'Oatmeal', Size: 'M' } })
 SAODIMALLSU.products()`}
@@ -174,23 +174,23 @@ SAODIMALLSU.products()`}
         </div>
 
         <div className="rounded-2xl bg-white/60 p-4">
-          <div className="text-[11px] font-medium tracking-wider text-charcoal-light">
+          <div className="text-[12px] font-medium tracking-wider text-charcoal-light">
             在脚本里调用
           </div>
-          <pre className="mt-2 overflow-x-auto rounded-xl bg-charcoal/95 p-3 font-mono text-[11px] leading-relaxed text-cream/90">
+          <pre className="mt-2 overflow-x-auto rounded-xl bg-charcoal/95 p-3 font-mono text-[12px] leading-relaxed text-cream/90">
 {`node scripts/decode.mjs ${CODE_PREFIX}-xxxxx
 node scripts/decode.mjs ${CODE_PREFIX}-xxxxx --json > order.json`}
           </pre>
         </div>
 
         <div className="rounded-2xl bg-white/60 p-4">
-          <div className="text-[11px] font-medium tracking-wider text-charcoal-light">
+          <div className="text-[12px] font-medium tracking-wider text-charcoal-light">
             数据结构（v7）
           </div>
-          <p className="mt-2 font-mono text-[11px] leading-relaxed text-charcoal/70">
+          <p className="mt-2 font-mono text-[12px] leading-relaxed text-charcoal/70">
             7.&#123;ref&#125;.&#123;ids&#125;.&#123;radix&#125;.&#123;specs&#125;.&#123;qty&#125;.&#123;ts&#125;.&#123;fp&#125;
           </p>
-          <ul className="mt-2 space-y-1 text-[11.5px] leading-relaxed text-charcoal/70">
+          <ul className="mt-2 space-y-1 text-[12px] leading-relaxed text-charcoal/70">
             <li>
               <b>ids</b> —— 一串 base62 数字，前面一个字母表示压缩方式：
               <code>r</code> 区间、<code>b</code> 位图、<code>s</code> 连续（重复）、
@@ -216,11 +216,11 @@ node scripts/decode.mjs ${CODE_PREFIX}-xxxxx --json > order.json`}
               后台会给出提示，而不是硬按旧下标去猜
             </li>
           </ul>
-          <p className="mt-2 text-[11px] leading-relaxed text-charcoal-light">
+          <p className="mt-2 text-[12px] leading-relaxed text-charcoal-light">
             载荷就是一段以 {CODE_PREFIX}- 开头的 base62 文本 —— 没有 base64、没有密钥、
             不联网、不查库。v1–v6 的老码（base64）仍然能解。
           </p>
-          <p className="mt-2 text-[11px] leading-relaxed text-charcoal-light">
+          <p className="mt-2 text-[12px] leading-relaxed text-charcoal-light">
             前缀是品牌名（当前 {CODE_PREFIX}）：粘贴别家品牌的码会被直接判为
             Invalid brand prefix —— 两个库的货号是各自独立的，硬解出来的清单
             看着正常、实际是错的。历史前缀仍然认，老码不会失效。

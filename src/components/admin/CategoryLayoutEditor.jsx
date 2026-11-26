@@ -78,7 +78,7 @@ export default function CategoryLayoutEditor({ model }) {
           data-edit-action="save"
           onClick={commitEdit}
           disabled={busy}
-          className="ds-btn ds-btn-primary h-7 shrink-0 px-2 text-[11px]"
+          className="ds-btn ds-btn-primary h-7 shrink-0 px-2 text-[12px]"
         >
           保存
         </button>
@@ -86,7 +86,7 @@ export default function CategoryLayoutEditor({ model }) {
           type="button"
           data-edit-action="cancel"
           onClick={() => setEditing(null)}
-          className="shrink-0 rounded-md border border-charcoal/15 bg-white px-2 py-1 text-[11px] text-charcoal/70"
+          className="shrink-0 rounded-md border border-charcoal/15 bg-white px-2 py-1 text-[12px] text-charcoal/70"
         >
           取消
         </button>
@@ -104,7 +104,7 @@ export default function CategoryLayoutEditor({ model }) {
           value={model.groupsOf?.[name] || ''}
           onChange={(event) => model.setCategoryGroup(name, event.target.value)}
           aria-label={`把 ${name} 移到分组`}
-          className="max-w-[86px] rounded border border-charcoal/15 bg-white px-1 py-0.5 text-[11px] text-charcoal/70"
+          className="max-w-[86px] rounded border border-charcoal/15 bg-white px-1 py-0.5 text-[12px] text-charcoal/70"
         >
           <option value="">未分组</option>
           {groupTitles.map((title) => (
@@ -146,14 +146,14 @@ export default function CategoryLayoutEditor({ model }) {
         aria-label={`删除 ${name}`}
         className="flex h-7 w-7 items-center justify-center rounded text-charcoal-light transition hover:bg-red-50 hover:text-red-500"
       >
-        <Trash className="h-3 w-3" />
+        <Trash className="h-3.5 w-3.5" />
       </button>
     </span>
   )
 
   return (
     <div className="border-t border-charcoal/20 pt-5">
-      <p className="text-[10.5px] leading-relaxed text-charcoal-light/80">
+      <p className="text-[12px] leading-relaxed text-charcoal-light/80">
         
       </p>
 
@@ -210,7 +210,7 @@ export default function CategoryLayoutEditor({ model }) {
                       aria-label={`在 ${title} 下新增分类`}
                       className="mt-1 flex h-6 w-6 items-center justify-center rounded-full border border-charcoal/20 text-charcoal/60 transition hover:border-charcoal/40 hover:text-charcoal"
                     >
-                      <Plus className="h-3 w-3" />
+                      <Plus className="h-3.5 w-3.5" />
                     </button>
                   ) : (
                   <div className="mt-1 flex gap-1.5">
@@ -222,7 +222,7 @@ export default function CategoryLayoutEditor({ model }) {
                       }
                       placeholder="新增分类"
                       aria-label={`在 ${title} 下新增分类`}
-                      className="min-w-0 flex-1 rounded-full bg-cream-dark/70 px-3 py-1 text-[11px] text-charcoal placeholder:text-charcoal-light/55 focus:outline-none focus:ring-1 focus:ring-accent"
+                      className="min-w-0 flex-1 rounded-full bg-cream-dark/70 px-3 py-1 text-[12px] text-charcoal placeholder:text-charcoal-light/55 focus:outline-none focus:ring-1 focus:ring-accent"
                     />
                     <button
                       type="button"
@@ -232,9 +232,9 @@ export default function CategoryLayoutEditor({ model }) {
                         await model.addCategory?.(name, title)
                         setNewCategory((current) => ({ ...current, [title]: '' }))
                       }}
-                      className="flex shrink-0 items-center gap-1 rounded-full bg-charcoal px-2.5 py-1 text-[10.5px] font-medium text-cream transition hover:bg-charcoal/85"
+                      className="flex shrink-0 items-center gap-1 rounded-full bg-charcoal px-2.5 py-1 text-[12px] font-medium text-cream transition hover:bg-charcoal/85"
                     >
-                      <Plus className="h-2.5 w-2.5" />
+                      <Plus className="h-3.5 w-3.5" />
                       添加
                     </button>
                   </div>
@@ -306,7 +306,7 @@ export default function CategoryLayoutEditor({ model }) {
               onChange={(event) => setNewGroup(event.target.value)}
               placeholder="新增分组，如 Knitwear"
               aria-label="新增分组"
-              className="min-w-0 flex-1 rounded-full bg-cream-dark/70 px-3 py-1.5 text-[11.5px] text-charcoal placeholder:text-charcoal-light/55 focus:outline-none focus:ring-1 focus:ring-accent"
+              className="min-w-0 flex-1 rounded-full bg-cream-dark/70 px-3 py-1.5 text-[12px] text-charcoal placeholder:text-charcoal-light/55 focus:outline-none focus:ring-1 focus:ring-accent"
             />
             <button
               type="button"
@@ -316,9 +316,9 @@ export default function CategoryLayoutEditor({ model }) {
                 await model.addGroup?.(name)
                 setNewGroup('')
               }}
-              className="flex shrink-0 items-center gap-1 rounded-full bg-charcoal px-3 py-1.5 text-[11px] font-medium text-cream transition hover:bg-charcoal/85"
+              className="flex shrink-0 items-center gap-1 rounded-full bg-charcoal px-3 py-1.5 text-[12px] font-medium text-cream transition hover:bg-charcoal/85"
             >
-              <Plus className="h-3 w-3" />
+              <Plus className="h-3.5 w-3.5" />
               添加分组
             </button>
           </div>

@@ -74,7 +74,7 @@ function NotAllowed({ email }) {
       </p>
       <p className="mt-2">
         Ask an owner to add it to{' '}
-        <span className="font-mono text-[11px]">public.admin_users</span>
+        <span className="font-mono text-[12px]">public.admin_users</span>
       </p>
 
       <button
@@ -154,7 +154,7 @@ export function AccessGate({ error: initialError = '' }) {
           <form onSubmit={handleSubmit} className="mt-7" noValidate>
             <label
               htmlFor="access-email"
-              className="block text-[11px] font-medium uppercase tracking-[0.12em] text-charcoal-light"
+              className="block text-[12px] font-medium uppercase tracking-[0.12em] text-charcoal-light"
             >
               Email
             </label>
@@ -178,7 +178,7 @@ export function AccessGate({ error: initialError = '' }) {
 
             <label
               htmlFor="access-password"
-              className="mt-3.5 block text-[11px] font-medium uppercase tracking-[0.12em] text-charcoal-light"
+              className="mt-3.5 block text-[12px] font-medium uppercase tracking-[0.12em] text-charcoal-light"
             >
               Password
             </label>
@@ -204,7 +204,7 @@ export function AccessGate({ error: initialError = '' }) {
                 <p
                   id="access-gate-error"
                   role="alert"
-                  className="flex items-start gap-1.5 text-[11.5px] font-medium leading-4 text-red-600"
+                  className="flex items-start gap-1.5 text-[12px] font-medium leading-4 text-red-600"
                 >
                   <span aria-hidden="true">⚠</span>
                   {error}
@@ -221,14 +221,14 @@ export function AccessGate({ error: initialError = '' }) {
             </button>
           </form>
 
-          <p className="mt-5 text-center text-[10.5px] leading-relaxed text-charcoal-light/70">
+          <p className="mt-5 text-center text-[12px] leading-relaxed text-charcoal-light/70">
             Your sign-in is remembered in this tab only.
           </p>
 
           <div className="mt-6 text-center">
             <a
               href="#/"
-              className="text-[11px] text-charcoal-light underline-offset-4 transition hover:text-charcoal hover:underline"
+              className="text-[12px] text-charcoal-light underline-offset-4 transition hover:text-charcoal hover:underline"
             >
               ← Back to storefront
             </a>
