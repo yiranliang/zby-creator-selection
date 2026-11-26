@@ -12,6 +12,8 @@ import ProductDetail from '../components/ProductDetail.jsx'
 import FeaturedSection from '../components/FeaturedSection.jsx'
 import CartDrawer from '../components/CartDrawer.jsx'
 import BottomBar from '../components/BottomBar.jsx'
+import PullToRefresh from '../components/PullToRefresh.jsx'
+import { refresh as refreshCatalogue } from '../store/productStore.js'
 import CodeModal from '../components/CodeModal.jsx'
 import Toast from '../components/Toast.jsx'
 import StaffAccess from '../components/StaffAccess.jsx'
@@ -1730,6 +1732,8 @@ const visible = useMemo(() => {
             Surprise Me
           </button>
         </div>
+
+        <PullToRefresh onRefresh={refreshCatalogue} />
 
       <BottomBar
         styles={visible.styles}

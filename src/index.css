@@ -486,3 +486,19 @@
 .ds-veil-in {
   animation: ds-veil-in 170ms ease-out;
 }
+
+/* 购物车角标：数量变化时弹一下（只动 transform/opacity） */
+@keyframes ds-badge-pop {
+  0% { transform: scale(0.7); opacity: 0.4; }
+  55% { transform: scale(1.18); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.ds-badge-pop {
+  animation: ds-badge-pop 320ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* 下拉刷新：顶部指示条 */
+.ds-ptr-bar {
+  transition: height 180ms ease, opacity 180ms ease;
+}

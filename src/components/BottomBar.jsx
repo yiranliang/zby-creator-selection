@@ -42,9 +42,9 @@ function BottomBar({ styles, variants, units, onOpenCart, onGenerate }) {
             aria-label="View your selection"
           >
             <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cream-dark text-charcoal">
-              <span className="text-[13px] font-semibold tabular-nums">{styles}</span>
+              <span key={`count-${styles}`} className="ds-badge-pop text-[13px] font-semibold tabular-nums">{styles}</span>
               {units > styles && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 text-[9px] font-semibold text-white">
+                <span key={`badge-${units}`} className="ds-badge-pop absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 text-[9px] font-semibold text-white">
                   {units}
                 </span>
               )}
