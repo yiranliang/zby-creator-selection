@@ -132,19 +132,34 @@ export default function FeaturedSection({
               >
                 Items
               </label>
-              <input
-                id="featured-size"
-                type="range"
-                min={sizeMin}
-                max={sizeMax}
-                step={sizeStep}
-                value={size}
-                onChange={(event) => onSizeChange(Number(event.target.value))}
-                aria-label="How many featured products to show"
-                /* 已选段的比例交给 CSS 画（原生 range 拿不到这个值）。 */
-                style={{ '--range-pct': `${((size - sizeMin) / (sizeMax - sizeMin)) * 100}%` }}
-                className="range-slider w-24 sm:w-32"
-              />
+              <span className="relative inline-flex flex-col">
+                <input
+                  id="featured-size"
+                  type="range"
+                  min={sizeMin}
+                  max={sizeMax}
+                  step={sizeStep}
+                  value={size}
+                  onChange={(event) => onSizeChange(Number(event.target.value))}
+                  aria-label="How many featured products to show"
+                  style={{ '--range-pct': `${((size - sizeMin) / (sizeMax - sizeMin)) * 100}%` }}
+                  className="range-slider w-24 sm:w-32"
+                />
+                {/* Notch 刻度：与滑轨等宽，等距排列 */}
+                <span aria-hidden="true" className="mt-1 flex w-24 justify-between px-[2px] sm:w-32">
+                  {Array.from({ length: Math.round((sizeMax - sizeMin) / sizeStep) + 1 }).map((_, index) => {
+                    const value = sizeMin + index * sizeStep
+                    return (
+                      <span
+                        key={index}
+                        className={`h-1 w-px transition-colors ${
+                          value <= size ? 'bg-charcoal/45' : 'bg-charcoal/15'
+                        }`}
+                      />
+                    )
+                  })}
+                </span>
+              </span>
               <span className="w-6 text-right text-[11.5px] font-semibold tabular-nums text-charcoal">
                 {size}
               </span>

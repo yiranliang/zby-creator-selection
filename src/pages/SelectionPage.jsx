@@ -837,18 +837,26 @@ const visibleProducts = pageRows
     [catalogue],
   )
 
-  /* ── cart lines for the preview drawer ── */
+  /* ── cart lines for the preview drawer ──
+   * 索引只有 id/名称/价格这类轻字段，**没有图片**；缩略图必须用完整行数据。 */
+  const cartProductIds = useMemo(() => lines.map((line) => line.productId), [lines])
+  const { rows: cartRows } = useProductRows(cartProductIds)
+  const cartRowById = useMemo(
+    () => new Map((cartRows || []).map((row) => [String(row.id), row])),
+    [cartRows],
+  )
+
   const cartItems = useMemo(
     () =>
       lines
-        .filter((line) => byId.has(line.productId))
         .map((line) => ({
           key: line.key,
           qty: line.qty,
           specs: line.specs,
-          product: byId.get(line.productId),
-        })),
-    [lines, byId],
+          product: cartRowById.get(String(line.productId)) || byId.get(String(line.productId)),
+        }))
+        .filter((item) => item.product),
+    [lines, cartRowById, byId],
   )
 
 const unitsInBrandScope = useMemo(() => {
