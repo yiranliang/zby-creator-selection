@@ -87,28 +87,14 @@ export default function FeaturedSection({
       className="mb-10 w-full px-5 sm:mb-14 sm:px-8"
     >
       {onShuffle && (
-        /* 吸附轨道：高度 0、不占位，作为 `<section>` 的直接子元素 —— 这就是
-         * "只在推荐区内吸附"的关键（sticky 的边界是它的父级）。
-         * `pointer-events-none` 让这条看不见的轨道不吃点击，按钮自己恢复。 */
-        <div
-          style={{ top: 'var(--site-nav-h, 0px)' }}
-          className="pointer-events-none sticky z-30 flex h-0 items-start justify-end pr-0.5 sm:pr-1"
-        >
+        <div className="mb-2 flex justify-end">
           <button
             type="button"
             onClick={onShuffle}
             data-shuffle
-            Surprise Me
-            /* `shrink-0` + `items-start`（在外层轨道上）是关键：轨道是 `h-0` 的，
-             * 默认 `items-stretch` 会把按钮压成 0 高、看起来像一条扁片。 */
-            className={`pointer-events-auto inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full transition-all duration-200 hover:bg-charcoal hover:text-cream active:scale-95 ${
-              compact
-                ? 'h-10 w-10 bg-white/95 text-charcoal shadow-lg shadow-charcoal/25 ring-1 ring-charcoal/10 backdrop-blur-md'
-                : 'px-4 py-2 text-[11.5px] font-semibold text-charcoal bg-charcoal/[0.06] ring-1 ring-charcoal/10'
-            }`}
+            className="inline-flex shrink-0 items-center justify-center rounded-full bg-charcoal/[0.06] px-4 py-2 text-[11.5px] font-semibold text-charcoal ring-1 ring-charcoal/10 transition hover:bg-charcoal hover:text-cream active:scale-95"
           >
-            {/* 吸顶时只留图标：按钮收成一枚 36px 的小圆点，几乎不挡商品。 */}
-            {!compact && <span>Shuffle</span>}
+            Shuffle
           </button>
         </div>
       )}

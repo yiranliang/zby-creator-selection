@@ -613,16 +613,6 @@ export default function SiteNav({
             )
           })()}
 
-        <button
-          type="button"
-          onClick={() => select(FEATURED_VIEW)}
-          aria-pressed={active === FEATURED_VIEW}
-          className={`order-0 inline-flex items-center py-2 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors ${
-            active === FEATURED_VIEW ? 'text-charcoal' : 'text-charcoal-light hover:text-charcoal'
-          }`}
-        >
-          SURPRISE ME
-        </button>
 
         {navTags.map((item) => {
           const value = `tag:${item.name}`
