@@ -335,3 +335,102 @@
   }
 
 }
+
+/* ══════════════════════════════════════════════════════════════
+   Design System 组件类
+   ──────────────────
+   只放"跨页面重复出现"的基础件：按钮、输入框、卡片容器。
+   颜色/圆角/阴影全部走 tokens（--c-*、--ds-*），不要在页面里写死。
+   ══════════════════════════════════════════════════════════════ */
+@layer components {
+  .ds-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 16px;
+    border-radius: var(--ds-radius);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    cursor: pointer;
+  }
+
+  .ds-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .ds-btn-primary {
+    background: rgb(var(--c-accent));
+    color: #fff;
+  }
+
+  .ds-btn-primary:hover:not(:disabled) {
+    background: rgb(var(--c-accent-dark));
+  }
+
+  .ds-btn-secondary {
+    background: #fff;
+    color: rgb(var(--c-charcoal));
+    border: 1px solid rgb(var(--c-border));
+  }
+
+  .ds-btn-secondary:hover:not(:disabled) {
+    background: rgb(var(--c-cream-dark));
+  }
+
+  .ds-btn-text {
+    background: transparent;
+    color: rgb(var(--c-charcoal-light));
+  }
+
+  .ds-btn-text:hover:not(:disabled) {
+    color: rgb(var(--c-charcoal));
+  }
+
+  .ds-btn-danger {
+    background: transparent;
+    color: rgb(var(--c-danger));
+    border: 1px solid rgb(var(--c-danger) / 0.35);
+  }
+
+  .ds-btn-danger:hover:not(:disabled) {
+    background: rgb(var(--c-danger) / 0.08);
+  }
+
+  .ds-input {
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid rgb(var(--c-border));
+    border-radius: var(--ds-radius);
+    background: #fff;
+    font-size: 13px;
+    color: rgb(var(--c-charcoal));
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .ds-input::placeholder {
+    color: rgb(var(--c-muted));
+  }
+
+  .ds-input:focus {
+    outline: none;
+    border-color: rgb(var(--c-accent));
+    box-shadow: 0 0 0 3px rgb(var(--c-accent) / 0.12);
+  }
+
+  .ds-input:disabled {
+    background: rgb(var(--c-cream-dark));
+    color: rgb(var(--c-muted));
+  }
+
+  .ds-card {
+    background: #fff;
+    border: 1px solid rgb(var(--c-border));
+    border-radius: var(--ds-radius-lg);
+  }
+}

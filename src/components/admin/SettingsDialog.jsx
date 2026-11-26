@@ -157,13 +157,13 @@ export default function SettingsDialog({
                         maxLength={field.maxLength}
                         placeholder={field.placeholder}
                         aria-label={field.title}
-                        className="min-w-0 flex-1 rounded-lg border border-charcoal/15 px-3 py-2 text-[13px] text-charcoal placeholder:text-charcoal/40 focus:outline-none focus:ring-1 focus:ring-charcoal/25"
+                        className="ds-input min-w-0 flex-1"
                       />
                       <button
                         type="button"
                         onClick={field.save}
                         disabled={field.busy || field.normalise(field.draft) === field.saved}
-                        className="shrink-0 rounded-full bg-charcoal px-3.5 py-2 text-[12px] font-medium text-white transition hover:bg-charcoal/85 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="ds-btn ds-btn-primary shrink-0"
                       >
                         {field.busy ? '保存中…' : '改名'}
                       </button>
@@ -171,7 +171,7 @@ export default function SettingsDialog({
                         type="button"
                         onClick={field.reset}
                         disabled={field.busy || field.resetDisabled}
-                        className="shrink-0 rounded-full border border-charcoal/20 px-3 py-2 text-[12px] font-medium text-charcoal transition hover:border-charcoal/40 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="ds-btn ds-btn-secondary shrink-0"
                       >
                         恢复默认
                       </button>
@@ -282,7 +282,7 @@ export default function SettingsDialog({
                   <button
                     type="button"
                     onClick={() => setHiddenCategories([...hiddenDraft])}
-                    className="rounded-full bg-charcoal px-3 py-1.5 text-[12px] font-medium text-white"
+                    className="ds-btn ds-btn-primary"
                   >
                     保存显示设置
                   </button>
@@ -296,7 +296,7 @@ export default function SettingsDialog({
                     setHiddenTags([...hiddenTagDraft])
                     setHiddenGroups([...hiddenGroupDraft])
                   }}
-                  className="rounded-full bg-charcoal px-4 py-1.5 text-[12px] font-medium text-white"
+                  className="ds-btn ds-btn-primary"
                 >
                   保存
                 </button>
@@ -318,7 +318,7 @@ export default function SettingsDialog({
                   max="200"
                   value={limitDraft}
                   onChange={(event) => setLimitDraft(event.target.value)}
-                  className="w-24 rounded-md border border-charcoal/20 px-2 py-1.5 text-[13px] tabular-nums text-charcoal"
+                  className="ds-input w-24 tabular-nums"
                 />
                 <span className="text-[12px] text-charcoal/60">件</span>
                 <button
@@ -350,7 +350,7 @@ export default function SettingsDialog({
                     defaultValue={brandLimit.maxItems ?? ''}
                     placeholder="不限"
                     onChange={(event) => setDraftLimit(event.target.value)}
-                    className="w-24 rounded-md border border-charcoal/20 px-2 py-1.5 text-[13px] tabular-nums text-charcoal"
+                    className="ds-input w-24 tabular-nums"
                   />
                   <span className="text-[12px] text-charcoal/60">件（留空 = 不限）</span>
                   <button
