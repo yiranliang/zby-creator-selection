@@ -6,7 +6,7 @@ import { useState } from 'react'
  * 高度固定（桌面 24px / 手机 22px）、宽度自适应，`object-contain` 保证
  * 不拉伸不裁切；外部不再加边框或阴影，让 logo 自己承担视觉重量。
  */
-export default function BrandMark({ brand, active = false, className = '' }) {
+export default function BrandMark({ brand, active = false, className = '', variant = 'row' }) {
   const [failed, setFailed] = useState(false)
   const src = brand?.logoUrl || `/brands/${brand?.id}.png`
   const showImage = Boolean(brand?.logoUrl || brand?.id) && !failed
@@ -19,9 +19,11 @@ export default function BrandMark({ brand, active = false, className = '' }) {
           alt={brand?.name || ''}
           title={brand?.name || ''}
           onError={() => setFailed(true)}
-          className={`h-6 w-auto max-w-[96px] shrink-0 object-contain transition sm:h-7 ${
-            active ? 'opacity-100' : 'opacity-70 hover:opacity-100'
-          }`}
+          className={`shrink-0 object-contain transition ${
+            variant === 'menu'
+              ? 'h-5 w-20 object-left'
+              : 'h-6 w-auto max-w-[96px] sm:h-7'
+          } ${active ? 'opacity-100' : 'opacity-70 hover:opacity-100'}`}
         />
       ) : (
         <span
