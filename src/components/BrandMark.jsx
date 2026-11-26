@@ -12,25 +12,26 @@ export default function BrandMark({ brand, active = false, className = '' }) {
   const showImage = Boolean(brand?.logoUrl || brand?.id) && !failed
 
   return (
-    <span className={`inline-flex items-center gap-2 ${className}`}>
-      {showImage && (
+    <span className={`inline-flex items-center ${className}`}>
+      {showImage ? (
         <img
           src={src}
-          alt=""
-          aria-hidden="true"
+          alt={brand?.name || ''}
+          title={brand?.name || ''}
           onError={() => setFailed(true)}
-          className={`h-[22px] w-auto shrink-0 object-contain sm:h-[24px] ${
-            active ? 'opacity-100' : 'opacity-70'
+          className={`h-6 w-auto max-w-[96px] shrink-0 object-contain transition sm:h-7 ${
+            active ? 'opacity-100' : 'opacity-70 hover:opacity-100'
           }`}
         />
+      ) : (
+        <span
+          className={`whitespace-nowrap text-[12px] font-medium uppercase tracking-[0.1em] transition ${
+            active ? 'text-accent' : 'text-charcoal/55'
+          }`}
+        >
+          {brand?.name || brand?.id}
+        </span>
       )}
-      <span
-        className={`whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.1em] transition ${
-          active ? 'text-accent' : 'text-charcoal/50'
-        }`}
-      >
-        {brand?.name || brand?.id}
-      </span>
     </span>
   )
 }
