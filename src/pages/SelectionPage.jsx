@@ -140,14 +140,18 @@ const [brandIds, setBrandIds] = useState(
 const selectBrand = useCallback((next) => {
   const ids = Array.isArray(next) ? next.filter(Boolean) : []
   setBrandIds(ids)
-  if (typeof window !== 'undefined') {
-    /* 从全品牌页点进某个品牌 → 带 from=all：这一趟可以返回品牌分区；
-     * BD 直接发来的 ?brand=ccb 没有这个参数，就是品牌专场，不提供返回。 */
-    const enterFromAll = brandIds.length === 0 && ids.length > 0
-    let next = withBrandParam(window.location.href, ids)
-    if (enterFromAll) next += (next.includes('?') ? '&' : '?') + 'from=all'
-    window.history.replaceState(null, '', next)
-  }
+  if (typeof window === 'undefined') return
+
+  /* 从全品牌页点进品牌 → 带 from=all（这一趟可返回）；BD 直接发的链接不带。
+   * 用 URL 对象重建查询串：旧实现往字符串末尾拼 &from=all，来回切换会叠加。 */
+  const currentIds = parseBrandParam(window.location.search).ids
+  const enterFromAll = currentIds.length === 0 && ids.length > 0
+
+  const url = new URL(withBrandParam(window.location.href, ids), window.location.origin)
+  url.searchParams.delete('from')
+  if (enterFromAll) url.searchParams.set('from', 'all')
+
+  window.history.replaceState(null, '', url.pathname + url.search)
 }, [])
 
 useEffect(() => {
