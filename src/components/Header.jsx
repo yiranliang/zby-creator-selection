@@ -163,41 +163,6 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
             </div>
           </button>
 
-          {/* 品牌 logo：ZBY Group 右侧，只放图，点图即过滤（PC） */}
-
-          {brands.length > 1 && brandIds.length === 0 && (
-            <div className="ml-1 hidden min-w-0 flex-1 items-center justify-center gap-5 overflow-x-auto lg:flex">
-              {brandIds.length === 1 && (
-                <button
-                  type="button"
-                  onClick={() => onBrandChange?.([])}
-                  className="shrink-0 text-[11px] font-medium tracking-[0.08em] text-charcoal/55 transition hover:text-charcoal"
-                >
-                  All brands
-                </button>
-              )}
-              {brands
-                .filter((brand) => brandIds.length !== 1 || brand.id === brandIds[0])
-                .map((brand) => {
-                  const active = brandIds.includes(brand.id)
-                  return (
-                    <button
-                      key={brand.id}
-                      type="button"
-                      onClick={() => onBrandChange?.([brand.id])}
-                      aria-pressed={active}
-                      title={brand.name}
-                      className={`shrink-0 transition ${active ? 'opacity-100' : 'opacity-40 hover:opacity-75'}`}
-                    >
-                      <span className="whitespace-nowrap text-[12px] font-medium tracking-[0.08em] text-charcoal/70">
-                        {brand.name}
-                      </span>
-                    </button>
-                  )
-                })}
-            </div>
-          )}
-
           {/* 搜索：与品牌同一行，靠最右（手机端在抽屉里） */}
           {search && <div className="ml-auto shrink-0 pl-2 hidden lg:block">{search}</div>}
 
@@ -215,6 +180,40 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
         <div className="absolute right-3 top-1.5 flex items-center gap-4 lg:static lg:h-10 lg:w-full lg:justify-center lg:gap-5 lg:overflow-visible lg:border-t lg:border-charcoal/[0.05] lg:px-5 lg:py-0 sm:lg:px-8">
           {children}
         </div>
+
+        {/* 品牌快捷区：ALL BRANDS + 全部品牌，可横向滚动 */}
+        {brands.length > 1 && (
+          <div className="flex w-full items-center gap-5 overflow-x-auto border-t border-charcoal/[0.05] px-5 py-2 lg:px-8">
+            <button
+              type="button"
+              onClick={() => onBrandChange?.([])}
+              aria-pressed={brandIds.length === 0}
+              className={`shrink-0 whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.12em] transition ${
+                brandIds.length === 0 ? 'text-charcoal' : 'text-charcoal/45 hover:text-charcoal'
+              }`}
+            >
+              All brands
+            </button>
+
+            {brands.map((brand) => {
+              const active = brandIds.includes(brand.id)
+              return (
+                <button
+                  key={brand.id}
+                  type="button"
+                  onClick={() => onBrandChange?.([brand.id])}
+                  aria-pressed={active}
+                  title={brand.name}
+                  className={`shrink-0 whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.12em] transition ${
+                    active ? 'text-accent' : 'text-charcoal/45 hover:text-charcoal'
+                  }`}
+                >
+                  {brand.name}
+                </button>
+              )
+            })}
+          </div>
+        )}
       </header>
 
       {/* ── Hero：普通流，滚走 ── */}

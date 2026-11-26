@@ -546,8 +546,9 @@ export default function SiteNav({
         {openGroupMenu &&
           (() => {
             const isSale = openGroupMenu === 'sale'
+            const isBrands = openGroupMenu === 'brands'
             const active = isSale ? null : NAV_CATEGORY_MENUS.find((entry) => entry.id === openGroupMenu)
-            if (!isSale && !active) return null
+            if (!isSale && !isBrands && !active) return null
             return (
               <>
                 <div
@@ -560,7 +561,28 @@ export default function SiteNav({
                   onMouseLeave={() => setOpenGroupMenu(null)}
                 >
                   <div className="mx-auto w-full max-w-[88rem] px-5 py-7 sm:px-8">
-                    {isSale ? (
+                    {isBrands ? (
+                      <div className="grid grid-cols-2 gap-x-8 gap-y-2 sm:grid-cols-3 lg:grid-cols-4">
+                        {brands.map((brand) => {
+                          const activeBrand = (brandIds || []).includes(brand.id)
+                          return (
+                            <button
+                              key={brand.id}
+                              type="button"
+                              onClick={() => {
+                                onBrandChange?.([brand.id])
+                                setOpenGroupMenu(null)
+                              }}
+                              className={`py-2 text-left text-[13px] uppercase tracking-[0.06em] transition hover:opacity-70 ${
+                                activeBrand ? 'text-accent' : 'text-charcoal'
+                              }`}
+                            >
+                              {brand.name}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    ) : isSale ? (
                       <div className="grid grid-cols-2 gap-x-16 gap-y-2 sm:grid-cols-4">
                         {[
                           ...STATE_OPTIONS.map((option) => ({
@@ -631,6 +653,20 @@ export default function SiteNav({
             </button>
           )
         })}
+
+        <button
+          type="button"
+          onMouseEnter={() => setOpenGroupMenu('brands')}
+          onClick={() => setOpenGroupMenu(openGroupMenu === 'brands' ? null : 'brands')}
+          aria-haspopup="true"
+          aria-expanded={openGroupMenu === 'brands'}
+          className={`order-12 inline-flex items-center gap-1 py-2 text-[13px] font-medium uppercase tracking-[0.08em] transition-colors ${
+            openGroupMenu === 'brands' ? 'text-charcoal' : 'text-charcoal-light hover:text-charcoal'
+          }`}
+        >
+          Brands
+          <span aria-hidden="true" className="text-[12px]">▾</span>
+        </button>
 
         {[...visibleTags]
           .sort(
