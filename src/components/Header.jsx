@@ -159,6 +159,9 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
                 <div className="text-[15px] font-semibold tracking-[0.04em] text-charcoal sm:text-base">
                   {displayName}
                 </div>
+                <div className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-charcoal-light/70">
+                  Creator Selection
+                </div>
               </div>
             )}
           </button>
