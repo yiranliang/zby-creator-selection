@@ -254,7 +254,7 @@ export default function SiteNav({
   const saleActive = active === DEALS_TAB || active === CAMPAIGN_TAB
 
   const menuClass = (on, accent = false) =>
-    `inline-flex items-center gap-1 py-2 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors ${
+    `inline-flex items-center gap-1 py-2 text-[13px] font-medium uppercase tracking-[0.08em] transition-colors ${
       accent
         ? on
           ? 'text-red-700 underline decoration-2 underline-offset-[10px]'
@@ -530,7 +530,7 @@ export default function SiteNav({
                 }}
                 aria-haspopup="true"
                 aria-expanded={open}
-                className={`inline-flex items-center gap-1 py-2 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors ${
+                className={`inline-flex items-center gap-1 py-2 text-[13px] font-medium uppercase tracking-[0.08em] transition-colors ${
                   open ? 'text-charcoal' : 'text-charcoal-light hover:text-charcoal'
                 }`}
               >
@@ -623,7 +623,7 @@ export default function SiteNav({
               type="button"
               onClick={() => select(value)}
               aria-pressed={on}
-              className={`inline-flex items-center py-2 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors ${
+              className={`inline-flex items-center py-2 text-[13px] font-medium uppercase tracking-[0.08em] transition-colors ${
                 on ? 'text-charcoal' : 'text-charcoal-light hover:text-charcoal'
               }`}
             >

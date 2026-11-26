@@ -88,9 +88,9 @@ export default function FeaturedSection({
     >
 
       <div ref={headRef} className="mb-4 sm:mb-5">
-        <h2 className="text-2xl font-bold leading-tight tracking-tight text-charcoal sm:text-3xl">
+        <h2 className="text-[26px] font-semibold leading-tight tracking-tight text-charcoal">
         <div className="flex items-start justify-between gap-3">
-        <h2 className="text-2xl font-bold leading-tight tracking-tight text-charcoal sm:text-3xl">
+        <h2 className="text-[26px] font-semibold leading-tight tracking-tight text-charcoal">
           Featured <span className="text-accent">for You</span>
         </h2>
 
