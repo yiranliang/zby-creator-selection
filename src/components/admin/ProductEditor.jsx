@@ -1357,7 +1357,7 @@ export default function ProductEditor({
                 {/* 标签开关：关掉 = 这件商品没有标签（保存时写空串）。 */}
                 <div className="flex items-center justify-between gap-3 rounded-xl bg-white p-3 ring-1 ring-charcoal/5">
                   <div className="min-w-0">
-                    <div className="text-[12px] font-medium text-charcoal/70">标签</div>
+                    <div className="text-[12px] font-medium text-charcoal">标签</div>
                     
                   </div>
                   <button
