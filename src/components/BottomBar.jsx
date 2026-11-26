@@ -1,5 +1,5 @@
-import { memo } from 'react'
-import { Sparkle, ChevronUp } from './icons.jsx'
+import { memo, useState } from 'react'
+import { Sparkle, ChevronUp, ChevronDown, Bag } from './icons.jsx'
 
 /**
  * Sticky bottom bar
@@ -17,6 +17,8 @@ import { Sparkle, ChevronUp } from './icons.jsx'
  * differ, so a simple one-of-each selection still reads "1 style · 1 item".
  */
 function BottomBar({ styles, variants, units, onOpenCart, onGenerate }) {
+  /* 折叠：只留一枚圆形按钮 + 角标气泡，展开还是原来的长条 */
+  const [collapsed, setCollapsed] = useState(false)
   const empty = variants === 0
 
   const detail = empty
@@ -29,8 +31,40 @@ function BottomBar({ styles, variants, units, onOpenCart, onGenerate }) {
         .filter(Boolean)
         .join(' · ')
 
+  if (collapsed) {
+    return (
+      <div className="fixed bottom-4 right-4 z-40 sm:bottom-6 sm:right-6">
+        <button
+          type="button"
+          onClick={() => setCollapsed(false)}
+          aria-label={`Open selection (${units})`}
+          className="relative flex h-12 w-12 items-center justify-center rounded-full border border-charcoal/20 bg-white text-charcoal shadow-lg shadow-charcoal/10 transition active:scale-95"
+        >
+          <Bag className="h-5 w-5" />
+          {!empty && (
+            <span
+              key={`collapsed-${units}`}
+              className="ds-badge-pop absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-accent px-1 text-[11px] font-semibold tabular-nums text-white ring-2 ring-white"
+            >
+              {units}
+            </span>
+          )}
+        </button>
+      </div>
+    )
+  }
+
   return (
-    <div className="fixed bottom-4 right-4 z-40 sm:bottom-6 sm:right-6">
+    <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2 sm:bottom-6 sm:right-6">
+
+      <button
+        type="button"
+        onClick={() => setCollapsed(true)}
+        aria-label="Collapse selection"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-charcoal/20 bg-white text-charcoal/60 shadow-sm transition hover:text-charcoal active:scale-95"
+      >
+        <ChevronDown className="h-4 w-4" />
+      </button>
 
       <div className="overflow-hidden rounded-full border border-charcoal/20 bg-white shadow-lg shadow-charcoal/10">
         <div className="flex w-full items-center justify-between gap-3 gap-2 px-2 py-1.5 sm:px-3">
