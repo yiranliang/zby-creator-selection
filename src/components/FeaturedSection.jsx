@@ -86,22 +86,25 @@ export default function FeaturedSection({
       data-featured
       className="mb-10 w-full px-5 sm:mb-14 sm:px-8"
     >
-      {onShuffle && (
-        <div className="mb-2 flex justify-end">
+
+      <div ref={headRef} className="mb-4 sm:mb-5">
+        <h2 className="text-2xl font-bold leading-tight tracking-tight text-charcoal sm:text-3xl">
+        <div className="flex items-start justify-between gap-3">
+        <h2 className="text-2xl font-bold leading-tight tracking-tight text-charcoal sm:text-3xl">
+          Featured <span className="text-accent">for You</span>
+        </h2>
+
+        {onShuffle && (
           <button
             type="button"
             onClick={onShuffle}
             data-shuffle
-            className="inline-flex shrink-0 items-center justify-center rounded-full bg-charcoal/[0.06] px-4 py-2 text-[11.5px] font-semibold text-charcoal ring-1 ring-charcoal/10 transition hover:bg-charcoal hover:text-cream active:scale-95"
+            className="mt-1 shrink-0 rounded-full bg-charcoal/[0.06] px-4 py-2 text-[11.5px] font-semibold text-charcoal ring-1 ring-charcoal/10 transition hover:bg-charcoal hover:text-cream active:scale-95"
           >
             Shuffle
           </button>
+        )}
         </div>
-      )}
-
-      <div ref={headRef} className="mb-4 sm:mb-5">
-        <h2 className="text-2xl font-bold leading-tight tracking-tight text-charcoal sm:text-3xl">
-          Featured <span className="text-accent">for You</span>
         </h2>
 
         <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
