@@ -324,7 +324,22 @@ export default function ProductDetail({
     if (teaser || !complete || soldOutNow) return
     setBeat(true)
     setTimeout(() => setBeat(false), 420)
-    onAdd(product, spec)
+    /* 告诉页面「这件刚从哪个位置加进去了」，用于飞入购物车动画 */
+  try {
+    const anchor = document.querySelector('[data-detail-add]')
+    window.dispatchEvent(
+      new CustomEvent('sdm:added', {
+        detail: {
+          image: product?.image || '',
+          rect: anchor ? anchor.getBoundingClientRect() : null,
+        },
+      }),
+    )
+  } catch {
+    /* 事件是纯装饰，失败不影响加购 */
+  }
+
+  onAdd(product, spec)
     /* 加购成功后自动收起弹层，回到列表。留 ~180ms 让 beat 动画和父组件
      * 的 Toast 先出现一帧，再关 —— 直接 `onClose()` 会在动画起步前就卸载，
      * 反馈一闪而过。Coming Soon / 未选全 / 售罄 在上面已经 return，不会走到

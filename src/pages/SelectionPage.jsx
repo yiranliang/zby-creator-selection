@@ -14,6 +14,7 @@ import { Sparkle } from '../components/icons.jsx'
 import CartDrawer from '../components/CartDrawer.jsx'
 import BottomBar from '../components/BottomBar.jsx'
 import PullToRefresh from '../components/PullToRefresh.jsx'
+import FlyingToCart from '../components/FlyingToCart.jsx'
 import { refresh as refreshCatalogue } from '../store/productStore.js'
 import CodeModal from '../components/CodeModal.jsx'
 import Toast from '../components/Toast.jsx'
@@ -1004,6 +1005,20 @@ const visible = useMemo(() => {
   }, [add, atCap, getQty, maxItems, removeAll, showToast])
 
   /** Sheet: add the combination currently in the pickers */
+  /* 加购飞入动画：详情按钮广播 sdm:added，这里负责定位与播放 */
+  const [fly, setFly] = useState(null)
+  useEffect(() => {
+    const onAdded = (event) => {
+      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+      const target = document.querySelector('[data-cart-target]')
+      const from = event?.detail?.rect
+      if (!target || !from) return
+      setFly({ from, to: target.getBoundingClientRect(), image: event?.detail?.image || "" })
+    }
+    window.addEventListener('sdm:added', onAdded)
+    return () => window.removeEventListener('sdm:added', onAdded)
+  }, [])
+
   const handleAddFromDetail = (product, specs) => {
     /* 详情页是加购的主入口，所以拦截也在这里：到上限就只弹提示，不写状态。 */
     if (atCap) {
@@ -1011,8 +1026,7 @@ const visible = useMemo(() => {
       return
     }
     add(product, specs)
-    const label = Object.values(specs).filter(Boolean).join(' / ')
-    showToast(label ? `Added ${product.name} · ${label}` : `Added ${product.name}`, 'success')
+    showToast('Added to Your Selection ✓', 'success')
   }
 
   /** Open the sheet from the cart */
@@ -1719,6 +1733,8 @@ const visible = useMemo(() => {
           </div>
         </div>
       </main>
+
+      <FlyingToCart fly={fly} onDone={() => setFly(null)} />
 
         {/* Surprise Me：次级入口，购物车抽屉打开时让位 */}
         {!cartOpen && (
