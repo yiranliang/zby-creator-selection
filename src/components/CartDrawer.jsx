@@ -352,7 +352,7 @@ export default function CartDrawer({
             type="button"
             onClick={onGenerate}
             disabled={variants === 0 || soldOutKeys.size > 0 || teaserKeys.size > 0}
-            className={`flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-[15px] font-medium transition-all duration-200 ${
+            className={`flex h-14 w-full items-center justify-center gap-2 rounded-[8px] text-[15px] font-semim transition-all duration-200 ${
               variants === 0 || soldOutKeys.size > 0 || teaserKeys.size > 0
                 ? 'cursor-not-allowed bg-charcoal/10 text-charcoal/35'
                 : 'bg-accent text-white shadow-lg shadow-accent/20 hover:bg-accent-dark active:scale-[0.97]'
