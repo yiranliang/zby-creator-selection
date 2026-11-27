@@ -10,6 +10,7 @@ import { colourHex } from '../data/colourSwatch.js'
 import { sizedImage } from '../utils/image.js'
 import ProductDetail from '../components/ProductDetail.jsx'
 import FeaturedSection from '../components/FeaturedSection.jsx'
+import { Sparkle } from '../components/icons.jsx'
 import CartDrawer from '../components/CartDrawer.jsx'
 import BottomBar from '../components/BottomBar.jsx'
 import PullToRefresh from '../components/PullToRefresh.jsx'
@@ -1719,22 +1720,27 @@ const visible = useMemo(() => {
         </div>
       </main>
 
-        {/* 全站固定入口：随时换一批灵感 */}
-        <div className="fixed bottom-20 right-4 z-40 sm:bottom-24 sm:right-6">
-          <button
-            type="button"
-            onClick={() => {
-              /* SM = 进入 Surprise Me；刷新只走 Shuffle。 */
-              if (!isFeaturedView) handleViewChange(FEATURED_VIEW)
-            }}
-            className="rounded-full bg-charcoal px-5 py-2.5 text-[12px] font-medium text-white shadow-lg shadow-charcoal/20 transition hover:bg-charcoal/90"
-          >
-            Surprise Me
-          </button>
-        </div>
+        {/* Surprise Me：次级入口，购物车抽屉打开时让位 */}
+        {!cartOpen && (
+          <div className="fixed bottom-20 right-4 z-40 sm:bottom-28 sm:right-6">
+            <button
+              type="button"
+              onClick={() => {
+                if (!isFeaturedView) handleViewChange(FEATURED_VIEW)
+              }}
+              aria-label="Surprise Me"
+              title="Surprise Me"
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-charcoal/15 bg-white text-accent shadow-md shadow-charcoal/10 transition hover:bg-cream-dark active:scale-95 sm:h-[46px] sm:w-[46px]"
+            >
+              <Sparkle className="h-4 w-4" />
+            </button>
+          </div>
+        )}
 
         <PullToRefresh onRefresh={refreshCatalogue} />
 
+      {/* 购物车抽屉打开时收起悬浮条，避免遮挡 */}
+      {!cartOpen && (
       <BottomBar
         styles={visible.styles}
         variants={visible.variants}
@@ -1742,6 +1748,7 @@ const visible = useMemo(() => {
         onOpenCart={() => setCartOpen(true)}
         onGenerate={handleGenerate}
       />
+      )}
 
       <CartDrawer
         open={cartOpen}
