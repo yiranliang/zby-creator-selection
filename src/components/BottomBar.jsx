@@ -74,7 +74,7 @@ function BottomBar({ styles, variants, units, onOpenCart, onGenerate }) {
           type="button"
           onClick={onGenerate}
           disabled={empty}
-          className={`my-1.5 mr-1.5 flex shrink-0 items-center gap-1.5 rounded-full text-[13px] font-semibold transition active:scale-[0.98] ${
+          className={`my-1.5 mr-1.5 inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap leading-none rounded-full text-[13px] font-semibold transition active:scale-[0.98] ${
             collapsed ? 'px-3 py-2' : 'px-4 py-2.5'
           } ${
             empty
@@ -82,7 +82,7 @@ function BottomBar({ styles, variants, units, onOpenCart, onGenerate }) {
               : 'bg-accent text-white shadow-sm shadow-accent/25 hover:bg-accent-dark'
           }`}
         >
-          <Sparkle className="h-3.5 w-3.5" />
+          <Sparkle className="h-4 w-4 shrink-0" />
           {collapsed ? 'Generate' : 'Generate my code'}
         </button>
       </div>

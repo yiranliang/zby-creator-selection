@@ -1746,9 +1746,9 @@ const visible = useMemo(() => {
               }}
               aria-label="Surprise Me"
               title="Surprise Me"
-              className="flex h-12 w-12 items-center justify-center rounded-full border border-charcoal/15 bg-white text-accent shadow-md shadow-charcoal/10 transition hover:bg-cream-dark active:scale-95 sm:h-[46px] sm:w-[46px]"
+              className="rounded-full bg-charcoal px-5 py-2.5 text-[12px] font-medium text-white shadow-lg shadow-charcoal/20 transition hover:bg-charcoal/90 active:scale-95"
             >
-              <Sparkle className="h-4 w-4" />
+              Surprise Me
             </button>
           </div>
         )}
