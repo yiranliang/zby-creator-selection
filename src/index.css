@@ -502,3 +502,36 @@
 .ds-ptr-bar {
   transition: height 180ms ease, opacity 180ms ease;
 }
+
+/* Surprise Me：首次 3 次轻弹，之后每 13s 一次（只在父容器出现期间） */
+@keyframes ds-sm-bounce {
+  0%, 62%, 100% { transform: translateY(0); }
+  6% { transform: translateY(-5px); }
+  12% { transform: translateY(0); }
+  18% { transform: translateY(-3px); }
+  24% { transform: translateY(0); }
+  30% { transform: translateY(-2px); }
+  36% { transform: translateY(0); }
+}
+
+.ds-sm-bounce {
+  animation: ds-sm-bounce 13s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+}
+
+/* 粒子：暖金 / 米色 / 淡棕，向外散开后淡出 */
+@keyframes ds-spark {
+  0% { opacity: 0; transform: scale(0.4) translate3d(0, 0, 0); }
+  25% { opacity: 0.9; }
+  100% { opacity: 0; transform: scale(1.15) translate3d(0, -7px, 0); }
+}
+
+.ds-spark {
+  opacity: 0;
+  background: radial-gradient(circle, #d9b68a 0%, rgba(232, 225, 216, 0.7) 60%, transparent 70%);
+  box-shadow: 0 0 6px rgba(217, 182, 138, 0.75);
+  animation: ds-spark 1.5s ease-out 1 both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-sm-bounce, .ds-spark { animation: none; }
+}

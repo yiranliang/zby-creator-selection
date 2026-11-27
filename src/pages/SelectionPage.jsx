@@ -15,6 +15,7 @@ import CartDrawer from '../components/CartDrawer.jsx'
 import BottomBar from '../components/BottomBar.jsx'
 import PullToRefresh from '../components/PullToRefresh.jsx'
 import FlyingToCart from '../components/FlyingToCart.jsx'
+import SurpriseMeButton from '../components/SurpriseMeButton.jsx'
 import { refresh as refreshCatalogue } from '../store/productStore.js'
 import CodeModal from '../components/CodeModal.jsx'
 import Toast from '../components/Toast.jsx'
@@ -1736,22 +1737,13 @@ const visible = useMemo(() => {
 
       <FlyingToCart fly={fly} onDone={() => setFly(null)} />
 
-        {/* Surprise Me：次级入口，购物车抽屉打开时让位 */}
-        {!cartOpen && (
-          <div className="fixed bottom-20 right-4 z-40 sm:bottom-28 sm:right-6">
-            <button
-              type="button"
-              onClick={() => {
-                if (!isFeaturedView) handleViewChange(FEATURED_VIEW)
-              }}
-              aria-label="Surprise Me"
-              title="Surprise Me"
-              className="rounded-full bg-charcoal px-5 py-2.5 text-[12px] font-medium text-white shadow-lg shadow-charcoal/20 transition hover:bg-charcoal/90 active:scale-95"
-            >
-              Surprise Me
-            </button>
-          </div>
-        )}
+        {/* Surprise Me：悬浮入口（进入页面后自动隐藏） */}
+        <SurpriseMeButton
+          hidden={cartOpen || isFeaturedView}
+          onEnter={() => {
+            if (!isFeaturedView) handleViewChange(FEATURED_VIEW)
+          }}
+        />
 
         <PullToRefresh onRefresh={refreshCatalogue} />
 
