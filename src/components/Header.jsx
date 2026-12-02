@@ -131,7 +131,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
           >
             {/* 图标：只有单品牌链接才显示字标/logo；全品牌视图纯文字。 */}
             {linkedBrands.length > 0 && (
-              <div className="flex items-center gap-2">
+              <div className="order-2 flex items-center gap-2">
                 {linkedBrands.map((brand) => (
                   <img
                     key={brand.id}
@@ -179,7 +179,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
             </div>
             )}
             {!linkedBrand && (
-              <div className="leading-tight">
+              <div className="order-1 leading-tight">
                 <div className="text-[15px] font-semibold tracking-[0.04em] text-charcoal sm:text-base">
                   {displayName}
                 </div>
