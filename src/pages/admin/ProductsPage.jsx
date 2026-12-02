@@ -1365,7 +1365,14 @@ export default function ProductsPage() {
    * moment the promise resolves, not after a reindex settles. */
   const handleMoveToEdge = (id, edge) => {
     if (brandId) {
-      showToast?.('品牌内顺序请用拖拽调整（只影响本品牌）', 'default', 2600)
+      /* 品牌视图：直接把这一件排到品牌内最前/最后，写 brand_sort。 */
+      const rest = products.map((product) => product.id).filter((item) => item !== id)
+      const nextIds = edge === 'top' ? [id, ...rest] : [...rest, id]
+      reorderBrandProducts(nextIds)
+        .then(() =>
+          showToast?.(edge === 'top' ? '已移到本品牌最前' : '已移到本品牌最后', 'success'),
+        )
+        .catch((err) => showToast?.(err.message, 'error'))
       return
     }
     moveProductToEdge(id, edge)

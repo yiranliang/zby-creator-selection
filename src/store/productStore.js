@@ -2082,7 +2082,23 @@ export async function reorderBrandProducts(ids) {
     if (error) throw new Error(error.message)
   }
 
+  /* 本地缓存同步 brandSort：只写库不更新缓存的话，界面顺序要等下次刷新才变，
+   * 看起来就像"拖了没反应"。 */
+  const rank = new Map(list.map((id, index) => [String(id), index + 1]))
+
+  /* 品牌控制台用的是独立缓存（brandCaches），两处都要跟着改，否则要等刷新。 */
+  const applyRank = (products) =>
+    products.map((product) =>
+      rank.has(String(product.id)) ? { ...product, brandSort: rank.get(String(product.id)) } : product,
+    )
+
+  cache = applyRank(cache)
+  for (const [key, rows] of brandCaches.entries()) {
+    brandCaches.set(key, applyRank(rows))
+  }
+
   notify()
+  notifyBrand()
   return list.length
 }
 
