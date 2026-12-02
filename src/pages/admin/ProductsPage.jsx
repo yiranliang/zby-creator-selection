@@ -452,6 +452,14 @@ export default function ProductsPage() {
    * string internally — that is the whole rule in one place — and this copy
    * exists only so the UI can say how many were pasted and how many landed. */
   const bulkTokens = useMemo(() => parseBulkQuery(query), [query])
+  /* 批量搜索里有、但库里没有的货号：只在这种"精确匹配"模式下提示 */
+  /* 批量搜索里有、但库里没有的货号：只在"多货号精确匹配"时提示 */
+  const unmatchedTokens = useMemo(() => {
+    if (!bulkTokens || bulkTokens.length < 2) return []
+    const have = new Set(visible.map((product) => String(product.sku || '').trim().toUpperCase()))
+    return bulkTokens.filter((token) => !have.has(String(token).trim().toUpperCase()))
+  }, [bulkTokens, visible])
+
   const bulkMode = bulkTokens.length > 1
 
   /**
