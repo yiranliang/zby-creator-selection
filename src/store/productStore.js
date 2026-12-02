@@ -1916,6 +1916,7 @@ const INDEX_COLUMNS = [
   'tag',
   'brand_id',
   'sort_order',
+  'brand_sort',
 ]
 
 const indexCache = new Map() // brandKey → 产品数组（轻）
@@ -1949,19 +1950,21 @@ export async function loadCatalogueIndex({ brands, force = false } = {}) {
 
   await loadCategoryMembers()
 
-  let query = requireClient()
-    .from('products')
-    .select(indexColumnsFor())
-    .order('sort_order', { ascending: true })
-    .order('id', { ascending: true })
-
   const ids = Array.isArray(brands) ? brands.filter(Boolean) : []
+
+  let query = requireClient().from('products').select(indexColumnsFor())
+  /* 单品牌：以后台的品牌内拖拽序为准（brand_sort），再退回全局序。 */
+  if (ids.length === 1) query = query.order('brand_sort', { ascending: true })
+  query = query.order('sort_order', { ascending: true }).order('id', { ascending: true })
+
   if (ids.length) query = query.in('brand_id', ids)
 
   const { data, error } = await query
   if (error) throw new Error(error.message)
 
-  const rows = (data || []).map((row) => withMemberships(rowToProduct(row)))
+  const rows = (data || []).map((row) =>
+    withMemberships({ ...rowToProduct(row), brandSort: Number(row.brand_sort) || 0 }),
+  )
   indexCache.set(key, rows)
   return rows
 }
