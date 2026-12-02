@@ -1417,11 +1417,12 @@ export async function setProductsExtraCategory(ids, category, action = 'add') {
   const client = requireClient()
 
   if (action === 'remove') {
-    const { error } = await client
+    const { data: removed, error } = await client
       .from('product_categories')
       .delete()
       .in('product_id', list)
       .eq('category', name)
+      .select('product_id')
     if (error) throw new Error(error.message)
 
     const target = new Set(list)
@@ -1435,12 +1436,25 @@ export async function setProductsExtraCategory(ids, category, action = 'add') {
       return rest
     })
     notify()
-    return list.length
+    return Array.isArray(removed) ? removed.length : 0
   }
+
+  /* add：先查出已经存在的，只插缺的那些 —— 这样返回值是"真正新增"的件数，
+   * 重复点击不会再报"成功 N 件"但其实一件没变。 */
+  const { data: existing, error: readError } = await client
+    .from('product_categories')
+    .select('product_id')
+    .eq('category', name)
+    .in('product_id', list)
+  if (readError) throw new Error(readError.message)
+
+  const already = new Set((existing || []).map((row) => String(row.product_id)))
+  const missing = list.filter((id) => !already.has(String(id)))
+  if (!missing.length) return 0
 
   const { error } = await client
     .from('product_categories')
-    .insert(list.map((id) => ({ product_id: String(id), category: name })))
+    .insert(missing.map((id) => ({ product_id: String(id), category: name })))
   if (error) {
     /* 主键冲突 = 已经有了，视作成功 */
     if (!/duplicate key|unique constraint/i.test(error.message)) {
@@ -1456,7 +1470,7 @@ export async function setProductsExtraCategory(ids, category, action = 'add') {
     return { ...product, categories: all }
   })
   notify()
-  return list.length
+  return missing.length
 }
 
 export async function setProductsCategoryByIds(ids, category, mode = 'replace') {
