@@ -138,7 +138,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
                 <img
                   src={logoUrl}
                   alt={displayName}
-                  className="h-8 w-auto max-w-[132px] object-contain sm:h-9"
+                  className="h-10 w-auto max-w-[180px] object-contain sm:h-11"
                 />
               ) : (
                 <div className="flex h-9 w-9 select-none items-center justify-center rounded-xl bg-accent leading-none text-white sm:h-10 sm:w-10">
