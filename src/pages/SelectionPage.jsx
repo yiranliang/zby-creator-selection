@@ -494,8 +494,15 @@ const {
     return Object.keys(categoryCounts)
       .filter((name) => (categoryCounts[name] || 0) > 0)
       .filter((name) => !hiddenCategorySet.has(name))
+      /* 点进某个分组（如 TRENDING / TOPS）后，侧栏只列这个分组下的分类，
+       * 否则会出现"看的是 Trending，侧栏却在列 Pullover/Cardigans"的错位。 */
+      .filter((name) => {
+        if (typeof activeCategory !== 'string' || !activeCategory.startsWith('group:')) return true
+        const group = activeCategory.slice('group:'.length)
+        return String(categoryGroups?.[name] || '') === group
+      })
       .sort((a, b) => rank(a) - rank(b))
-  }, [categoryCounts, categoryOrder])
+  }, [categoryCounts, categoryOrder, hiddenCategorySet, activeCategory, categoryGroups])
 
   /* 侧栏两级：先分组、后分类。分组顺序取后台设置里的 categoryGroupOrder。 */
   const [filtersOpen, setFiltersOpen] = useState(false)
