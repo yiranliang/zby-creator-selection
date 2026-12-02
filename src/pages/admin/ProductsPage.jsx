@@ -829,7 +829,10 @@ export default function ProductsPage() {
   const groupedCategoryChoices = useMemo(() => {
     const order = Array.isArray(categoryGroupList) ? categoryGroupList : []
     const byGroup = new Map()
-    for (const name of managedCategories) {
+    for (const entry of managedCategories) {
+      /* managedCategories 是 [{ name, count }]，这里只要名称 */
+      const name = typeof entry === 'string' ? entry : String(entry?.name ?? '')
+      if (!name) continue
       const group = categoryGroupMap?.[name] || ''
       if (!byGroup.has(group)) byGroup.set(group, [])
       byGroup.get(group).push(name)
