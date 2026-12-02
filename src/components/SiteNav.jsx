@@ -607,20 +607,14 @@ export default function SiteNav({
                       </div>
                     ) : isSale ? (
                       <div className="grid grid-cols-2 gap-x-16 gap-y-2 sm:grid-cols-4">
-                        {[
-                          ...STATE_OPTIONS.map((option) => ({
-                            key: option.id,
-                            label: option.label,
-                            count: option.id === 'all' ? dealsCount : dealStateCounts?.[option.id],
-                            onClick: () => selectDealState(option.id),
-                          })),
-                          ...BUCKET_OPTIONS.filter((option) => option.id !== 'all').map((option) => ({
-                            key: option.id,
-                            label: option.label,
-                            count: bucketCounts?.[option.id],
-                            onClick: () => selectDealBucket(option.id),
-                          })),
-                        ].map((item) => (
+                        {/* SALE 面板只放"状态"（All deals / Active now / Upcoming）；
+                            折扣档位属于筛选器，放在左侧 DISCOUNT 里。 */}
+                        {STATE_OPTIONS.map((option) => ({
+                          key: option.id,
+                          label: option.label,
+                          count: option.id === 'all' ? dealsCount : dealStateCounts?.[option.id],
+                          onClick: () => selectDealState(option.id),
+                        })).map((item) => (
                           <button
                             key={item.key}
                             type="button"
