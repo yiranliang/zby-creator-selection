@@ -1640,6 +1640,13 @@ export default function ProductsPage() {
               {visible.length < bulkTokens.length && (
                 <span className="text-amber-700"> · {visible.length} matched</span>
               )}
+
+              {bulkMode && unmatchedTokens.length > 0 && (
+                <p className="mt-1 pl-1 text-[12px] leading-tight text-danger" title={unmatchedTokens.join('、')}>
+                  未匹配 {unmatchedTokens.length} 个：{unmatchedTokens.slice(0, 6).join('、')}
+                  {unmatchedTokens.length > 6 ? ` 等 ${unmatchedTokens.length} 个` : ''}
+                </p>
+              )}
             </p>
           )}
         </div>

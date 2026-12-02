@@ -115,9 +115,16 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
           {/* Brand —— 点它回到 All products（和"点 logo 回首页"的通行习惯一致）。 */}
           <button
             type="button"
-            onClick={() => onHome?.()}
-            aria-label="Back to all products"
-            className="flex shrink-0 items-center gap-3 rounded-xl text-left transition active:scale-[0.98]"
+            onClick={() => {
+              /* 只有"从全部品牌进来的"才允许点 logo 回去；
+               * BD 直发的 ?brand=xxx 是品牌专场，点它不做跳转。 */
+              if (canGoBack) onHome?.()
+            }}
+            aria-label={canGoBack ? 'Back to all products' : undefined}
+            aria-disabled={!canGoBack}
+            className={`flex shrink-0 items-center gap-3 rounded-xl text-left transition ${
+              canGoBack ? 'active:scale-[0.98]' : 'cursor-default'
+            }`}
           >
             {/* 图标：只有单品牌链接才显示字标/logo；全品牌视图纯文字。 */}
             {linkedBrand && (

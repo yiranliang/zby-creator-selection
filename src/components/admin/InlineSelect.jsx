@@ -77,11 +77,20 @@ export default function InlineSelect({
                   {group.title}
                 </div>
               )}
-              {group.items.map((option) => {
+              {group.items.map((raw, index) => {
+                /* 兼容三种入参：字符串 / { value,label } / { name,count } */
+                const option =
+                  typeof raw === 'string'
+                    ? { value: raw, label: raw }
+                    : {
+                        value: String(raw?.value ?? raw?.name ?? ''),
+                        label: String(raw?.label ?? raw?.name ?? raw?.value ?? ''),
+                        count: raw?.count,
+                      }
             const active = option.value === value
             return (
               <button
-                key={option.value}
+                key={`${option.value}-${index}`}
                 type="button"
                 onClick={() => {
                   onChange?.(option.value)
