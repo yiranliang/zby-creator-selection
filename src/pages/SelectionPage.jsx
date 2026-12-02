@@ -460,7 +460,7 @@ const {
   )
 
   /* ── categories derived from the live catalogue ── */
-  const categoryCounts = useMemo(() => {
+  const categoryScopeCounts = useMemo(() => {
     const counts = {}
     catalogue.forEach((p) => {
       /* 多分类：一件商品在每个归属分类里各算一次（用 Set 防止同一分类重复）。 */
@@ -472,6 +472,20 @@ const {
     })
     return counts
   }, [catalogue])
+
+  /* 展示用计数：在 Brand Scope 之上再叠 Active Brand Filter（以及其它既有筛选）。
+   * 分类入口本身仍按 Scope 生成，数量随筛选变化。 */
+  const categoryCounts = useMemo(() => {
+    const counts = {}
+    visibleCatalogue.forEach((p) => {
+      const names =
+        Array.isArray(p.categories) && p.categories.length
+          ? p.categories
+          : [p.category || UNCATEGORISED]
+      for (const name of new Set(names)) counts[name] = (counts[name] || 0) + 1
+    })
+    return counts
+  }, [visibleCatalogue])
 
   /* 后台勾掉「前台显示」的分类：从侧栏与导航里一并剔除。 */
   const hiddenCategorySet = useMemo(
@@ -512,7 +526,7 @@ const {
      * 前台不该留一个点进去是空的入口（`categoryCounts` 已经按可见目录算过，
      * 这里再挡一道 0，防御将来有人改了上面那段）。 */
     return Object.keys(categoryCounts)
-      .filter((name) => (categoryCounts[name] || 0) > 0)
+      .filter((name) => (categoryScopeCounts[name] || 0) > 0)
       .filter((name) => !hiddenCategorySet.has(name))
       /* 点进某个分组（如 TRENDING / TOPS）后，侧栏只列这个分组下的分类，
        * 否则会出现"看的是 Trending，侧栏却在列 Pullover/Cardigans"的错位。 */
@@ -522,7 +536,7 @@ const {
         return String(categoryGroups?.[name] || '') === group
       })
       .sort((a, b) => rank(a) - rank(b))
-  }, [categoryCounts, categoryOrder, hiddenCategorySet, activeCategory, categoryGroups])
+  }, [categoryScopeCounts, categoryOrder, hiddenCategorySet, activeCategory, categoryGroups])
 
   /* 侧栏两级：先分组、后分类。分组顺序取后台设置里的 categoryGroupOrder。 */
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -1497,7 +1511,7 @@ const visible = useMemo(() => {
         categoryGroupOrder={categoryGroupOrder}
           categoryCounts={categoryCounts}
           active={activeCategory}
-          total={catalogue.length}
+          total={visibleCatalogue.length}
           onChange={handleViewChange}
           query={query}
           onQueryChange={setQuery}
