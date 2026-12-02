@@ -74,6 +74,9 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
    * 不带参数 / all / 混合视图时退回站点默认品牌。 */
   const linkedBrand = brandIds.length === 1 ? brands.find((entry) => entry.id === brandIds[0]) : null
   const displayName = linkedBrand?.name || brandConfig.groupName || brandConfig.name
+  /* 多品牌链接（?brand=a,b）：并排显示这两个品牌的 logo 与名称 */
+  const linkedBrands =
+    brandIds.length > 1 ? brands.filter((brand) => brandIds.includes(brand.id)) : []
   const logoText = (displayName || 'S').trim().charAt(0).toUpperCase()
   const logoUrl = linkedBrand ? linkedBrand.logoUrl || "/brands/" + linkedBrand.id + ".png" : ""
   const barRef = useRef(null)
@@ -127,6 +130,20 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
             }`}
           >
             {/* 图标：只有单品牌链接才显示字标/logo；全品牌视图纯文字。 */}
+            {linkedBrands.length > 0 && (
+              <div className="flex items-center gap-2">
+                {linkedBrands.map((brand) => (
+                  <img
+                    key={brand.id}
+                    src={brand.logoUrl || `/brands/${brand.id}.png`}
+                    alt={brand.name}
+                    title={brand.name}
+                    className="h-7 w-auto max-w-[96px] object-contain"
+                  />
+                ))}
+              </div>
+            )}
+
             {linkedBrand && (
             <div className="relative">
               {/* 字母 S：就是一句**普通文本**，衬线体 + 半粗，靠 flex 居中。

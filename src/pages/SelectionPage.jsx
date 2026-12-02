@@ -168,11 +168,16 @@ useEffect(() => {
 /* 单品牌 / 多品牌合并链接都是"这批货"，不做品牌区分；只有全品牌页才标品牌。 */
 /* 只有"从全品牌页点进来"（URL 带 from=all）才显示返回箭头；
  * BD 直接发的 ?brand=ccb 没有这个参数，就是品牌专场。 */
+  /* 链接里带的品牌范围（?brand=a,b）：多品牌时侧栏给一个品牌筛选。 */
+  const [linkBrands] = useState(() =>
+    parseBrandParam(typeof window === 'undefined' ? '' : window.location.search).ids,
+  )
+
 const cameFromAll =
   typeof window !== 'undefined' &&
   new URLSearchParams(window.location.search).get('from') === 'all'
 
-const showBrandBadges = brandIds.length === 0
+const showBrandBadges = brandIds.length !== 1
 
 /* 每品牌件数上限（brands.max_items）：
  *   全品牌视图 → 不限；单品牌 → 该品牌的值；多品牌 → 各品牌之和（跳过空值）。
@@ -1146,6 +1151,46 @@ const visible = useMemo(() => {
   /* 侧栏内容抽成变量：PC 固定在左栏，手机放进「Filter & sort」抽屉。 */
   const sidebarFilters = (
     <div className="space-y-1">
+      {/* 多品牌链接：先按品牌收敛，再按分类筛 */}
+      {linkBrands.length > 1 && (
+        <div className="mb-6">
+          <SectionHead
+            label="Brand"
+            open={sidebarOpen.brand ?? true}
+            onToggle={() => toggleSection('brand')}
+          />
+          {sidebarOpen.brand !== false && (
+            <nav className="mt-2 space-y-1 pl-3">
+              <button
+                type="button"
+                onClick={() => selectBrand(linkBrands)}
+                className={`flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[13px] ${
+                    brandIds.length > 1 ? 'font-medium text-charcoal' : 'text-charcoal/65 hover:text-charcoal'
+                  }`}
+              >
+                All brands
+              </button>
+              {linkBrands.map((id) => {
+                const active = brandIds.length === 1 && brandIds[0] === id
+                const name = brandList.find((brand) => brand.id === id)?.name || id.toUpperCase()
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => selectBrand([id])}
+                    className={`flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[13px] ${
+                        active ? 'font-medium text-charcoal' : 'text-charcoal/65 hover:text-charcoal'
+                      }`}
+                  >
+                    {name}
+                  </button>
+                )
+              })}
+            </nav>
+          )}
+        </div>
+      )}
+
               {/* 秒杀视图：按折扣力度筛选 */}
               {(isDeals || isCampaign) && (
                 <div className="mt-7">
