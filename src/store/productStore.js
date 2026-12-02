@@ -656,7 +656,9 @@ export async function loadProducts({ silent = false, light, brands } = {}) {
 
       /* 多分类归属：主分类永远在里面，额外分类按成员表补齐。 */
       await loadCategoryMembers()
-      cache = rows.map((row) => withMemberships(rowToProduct(row)))
+      cache = rows.map((row) =>
+    withMemberships({ ...rowToProduct(row), brandSort: Number(row.brand_sort) || 0 }),
+  )
       orderById.clear()
       for (const row of rows) orderById.set(row.id, row.sort_order ?? 0)
 
@@ -2070,6 +2072,27 @@ export function invalidateBrandCatalogue(brandId) {
  * 为什么不用 sort_order：那是全集团货架的顺序。品牌内拖动如果改它，别的品牌的
  * 相对顺序也会跟着变 —— 这正是 `brand_sort` 存在的理由。
  */
+/** 只改一件商品的 brand_sort（置顶/移到底用它，避免整表重写）。 */
+export async function setBrandSort(productId, value) {
+  const id = String(productId ?? '')
+  const next = Math.trunc(Number(value))
+  if (!id || !isConfigured) return 0
+
+  const { error } = await requireClient().from('products').update({ brand_sort: next }).eq('id', id)
+  if (error) throw new Error(error.message)
+
+  cache = cache.map((product) => (String(product.id) === id ? { ...product, brandSort: next } : product))
+  for (const [key, rows] of brandCaches.entries()) {
+    brandCaches.set(
+      key,
+      rows.map((product) => (String(product.id) === id ? { ...product, brandSort: next } : product)),
+    )
+  }
+  notify()
+  notifyBrand()
+  return 1
+}
+
 export async function reorderBrandProducts(ids) {
   const list = (Array.isArray(ids) ? ids : []).map(String).filter(Boolean)
   if (!list.length) return 0
@@ -2077,9 +2100,18 @@ export async function reorderBrandProducts(ids) {
 
   const client = requireClient()
   /* 逐行 update：PostgREST 没有批量 CASE WHEN，品牌内一次最多几十行。 */
-  for (let i = 0; i < list.length; i += 1) {
-    const { error } = await client.from('products').update({ brand_sort: i + 1 }).eq('id', list[i])
-    if (error) throw new Error(error.message)
+  const CHUNK = 25
+  for (let start = 0; start < list.length; start += CHUNK) {
+    const slice = list.slice(start, start + CHUNK)
+    await Promise.all(
+      slice.map(async (id, offset) => {
+        const { error } = await client
+          .from('products')
+          .update({ brand_sort: start + offset + 1 })
+          .eq('id', id)
+        if (error) throw new Error(error.message)
+      }),
+    )
   }
 
   /* 本地缓存同步 brandSort：只写库不更新缓存的话，界面顺序要等下次刷新才变，

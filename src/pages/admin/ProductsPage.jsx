@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  useEffect, useMemo, useRef, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import {
   DndContext,
@@ -42,7 +43,7 @@ import {createProduct,
   getCampaignColumnStatus,
   getPriorityColumnStatus,
   UNCATEGORISED, setProductsHoliday, setProductsExtraCategory, setProductCategoryPin,
-  getBrandColumnStatus, reorderBrandProducts } from '../../store/productStore.js'
+  getBrandColumnStatus, reorderBrandProducts, setBrandSort } from '../../store/productStore.js'
 import { deleteDealSlotsBySku } from '../../store/dealStore.js'
 import {useCategories, useCategoryGroups, useCategoryGroupList } from '../../hooks/useCategories.js'
 import {addCategory, renameCategory, removeCategory, moveCategory, setCategoryGroup, addCategoryGroup, removeCategoryGroup, moveCategoryGroup, saveMenuLayout, renameCategoryGroup } from '../../utils/categoryStore.js'
@@ -446,8 +447,18 @@ export default function ProductsPage() {
       tagQuery,
       hiddenOnly,
     })
+    /* 品牌控制台的顺序来自 brand_sort（拖拽/置顶写的就是它），
+     * 不能用全站的 sort_order —— 否则拖完看起来没反应。 */
+    if (brandId) {
+      return [...filtered].sort((a, b) => {
+        const left = Number(a.brandSort) || 0
+        const right = Number(b.brandSort) || 0
+        return left - right
+      })
+    }
+
     return filtered
-  }, [products, category, query, asinMap, soldOutOnly, tagView, tagQuery, hiddenOnly])
+  }, [products, category, query, asinMap, soldOutOnly, tagView, tagQuery, hiddenOnly, brandId])
 
   /* The pasted 货号, parsed once per keystroke. `filterProducts` parses the same
    * string internally — that is the whole rule in one place — and this copy
@@ -1366,10 +1377,15 @@ export default function ProductsPage() {
    * moment the promise resolves, not after a reindex settles. */
   const handleMoveToEdge = (id, edge) => {
     if (brandId) {
-      /* 品牌视图：直接把这一件排到品牌内最前/最后，写 brand_sort。 */
-      const rest = products.map((product) => product.id).filter((item) => item !== id)
-      const nextIds = edge === 'top' ? [id, ...rest] : [...rest, id]
-      reorderBrandProducts(nextIds)
+      /* 品牌视图：只改这一行的 brand_sort —— 比整表重写快得多，
+       * 置顶/移到底立刻能看到结果。 */
+      const values = products
+        .filter((product) => String(product.id) !== String(id))
+        .map((product) => Number(product.brandSort) || 0)
+      const nextValue =
+        edge === 'top' ? Math.min(...values, 1) - 1 : Math.max(...values, 0) + 1
+
+      setBrandSort(id, nextValue)
         .then(() =>
           showToast?.(edge === 'top' ? '已移到本品牌最前' : '已移到本品牌最后', 'success'),
         )
