@@ -1727,7 +1727,7 @@ const visible = useMemo(() => {
                流程条款。同字号、更淡一档灰度 —— 它是全页最轻的一句，但位置在
                免责之上，因为一句使命不该排在条款后面。 */}
             <p className="mt-2 text-[11px] leading-relaxed text-charcoal-light/60">
-              {'\u4ec5\u4f9b ZBY \u5185\u90e8\u7ea2\u4eba\u4f7f\u7528\uff0c\u975e\u7ecf\u5141\u8bb8\u8bf7\u52ff\u5206\u4eab\u7ed9\u4ed6\u4eba\u3002'}
+              For ZBY internal creators only. Please do not share without permission.
             </p>
             {/* Staff way in — quiet by design, see StaffAccess.jsx */}
             <div className="mt-5">
