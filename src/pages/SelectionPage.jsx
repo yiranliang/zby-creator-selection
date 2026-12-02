@@ -1410,7 +1410,7 @@ const visible = useMemo(() => {
         brands={brandList}
         brandIds={brandIds}
         onBrandChange={selectBrand}
-        canGoBack={cameFromAll}
+        canGoBack={cameFromAll && brandIds.length > 0}
         search={<SearchBox value={query} onChange={setQuery} />}
         onHome={() => {
           /* 字标 = 回到全品牌。单品牌链接下品牌行只显示当前品牌，

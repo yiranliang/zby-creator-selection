@@ -101,7 +101,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
         className="sticky top-0 z-40 border-b border-charcoal/[0.07] bg-cream"
       >
         <div className="relative flex h-14 w-full items-center gap-4 px-5 sm:h-16 sm:px-8">
-          {Boolean(linkedBrand) && (
+          {Boolean(canGoBack) && (
             <button
               type="button"
               onClick={() => onHome?.()}
