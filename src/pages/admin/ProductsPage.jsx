@@ -280,6 +280,7 @@ export default function ProductsPage() {
   }, [settings.holidayLabel])
   const [selectedIds, setSelectedIds] = useState(() => new Set())
   const [query, setQuery] = useState('')
+  const [showUnmatched, setShowUnmatched] = useState(false)
   const [category, setCategory] = useState(ALL)
   const [soldOutOnly, setSoldOutOnly] = useState(false)
   /* 「只看已隐藏」：隐藏的商品在默认列表里和普通商品混在一起，
@@ -1651,13 +1652,34 @@ export default function ProductsPage() {
                 <span className="text-amber-700"> · {visible.length} matched</span>
               )}
 
-              {bulkMode && unmatchedTokens.length > 0 && (
-                <p className="mt-1 pl-1 text-[12px] leading-tight text-danger" title={unmatchedTokens.join('、')}>
+            </p>
+          )}
+
+          {bulkMode && unmatchedTokens.length > 0 && (
+            <div className="mt-1 pl-1">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[12px] leading-tight text-danger">
+                <span className="min-w-0">
                   未匹配 {unmatchedTokens.length} 个：{unmatchedTokens.slice(0, 6).join('、')}
                   {unmatchedTokens.length > 6 ? ` 等 ${unmatchedTokens.length} 个` : ''}
-                </p>
+                </span>
+                {unmatchedTokens.length > 6 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowUnmatched((current) => !current)}
+                    aria-expanded={showUnmatched}
+                    className="shrink-0 underline underline-offset-2 transition hover:text-charcoal"
+                  >
+                    {showUnmatched ? '收起' : '详情'}
+                  </button>
+                )}
+              </div>
+
+              {showUnmatched && (
+                <div className="mt-1.5 max-h-40 overflow-y-auto rounded-lg bg-white p-2 text-[12px] leading-relaxed text-danger ring-1 ring-charcoal/10">
+                  {unmatchedTokens.join('、')}
+                </div>
               )}
-            </p>
+            </div>
           )}
         </div>
 
