@@ -2045,7 +2045,9 @@ export async function loadBrandCatalogue(brandId, { silent = false } = {}) {
 
   if (error) throw new Error(error.message)
 
-  const rows = sortRows(data || []).map((row) => withMemberships(rowToProduct(row)))
+  const rows = (data || []).map((row) =>
+    withMemberships({ ...rowToProduct(row), brandSort: Number(row.brand_sort) || 0 }),
+  )
   brandCaches.set(id, rows)
   /* 不做全局 notify：这不是全量目录，别让查单/总览误以为目录变了。 */
   if (!silent) notifyBrand()
@@ -2094,6 +2096,31 @@ export async function setBrandSort(productId, value) {
   notify()
   notifyBrand()
   return 1
+}
+
+/**
+ * 把一件商品挪到品牌内最前/最后，并重排整个品牌的 brand_sort。
+ *
+ * 只改一行会留下并列值（多个 -1），排序就变成"看 id 顺序"，
+ * 表现就是"置顶了但没排到第一"。整体重排后 brand_sort 永远是 1..n。
+ */
+export async function pinBrandProduct(brandId, productId, edge = 'top') {
+  const id = String(productId ?? '')
+  const brand = String(brandId ?? '').trim()
+  if (!id || !brand || !isConfigured) return 0
+
+  const { data, error } = await requireClient()
+    .from('products')
+    .select('id')
+    .eq('brand_id', brand)
+    .order('brand_sort', { ascending: true })
+    .order('sort_order', { ascending: true })
+    .order('id', { ascending: true })
+  if (error) throw new Error(error.message)
+
+  const ids = (data || []).map((row) => String(row.id)).filter((item) => item !== id)
+  const nextIds = edge === 'top' ? [id, ...ids] : [...ids, id]
+  return reorderBrandProducts(nextIds)
 }
 
 export async function reorderBrandProducts(ids) {

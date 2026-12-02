@@ -21,7 +21,8 @@ import FilterMenu from '../../components/admin/FilterMenu.jsx'
 import SettingsDialog from '../../components/admin/SettingsDialog.jsx'
 import InlineSelect from '../../components/admin/InlineSelect.jsx'
 import { useProducts, useCatalogueStatus } from '../../hooks/useProducts.js'
-import {createProduct,
+import {
+  pinBrandProduct,createProduct,
   updateProduct,
   updateProductSpecs,
   deleteProducts,
@@ -1377,15 +1378,8 @@ export default function ProductsPage() {
    * moment the promise resolves, not after a reindex settles. */
   const handleMoveToEdge = (id, edge) => {
     if (brandId) {
-      /* 品牌视图：只改这一行的 brand_sort —— 比整表重写快得多，
-       * 置顶/移到底立刻能看到结果。 */
-      const values = products
-        .filter((product) => String(product.id) !== String(id))
-        .map((product) => Number(product.brandSort) || 0)
-      const nextValue =
-        edge === 'top' ? Math.min(...values, 1) - 1 : Math.max(...values, 0) + 1
-
-      setBrandSort(id, nextValue)
+      /* 品牌视图：整体重排 brand_sort（1..n），保证没有并列值。 */
+      pinBrandProduct(brandId, id, edge)
         .then(() =>
           showToast?.(edge === 'top' ? '已移到本品牌最前' : '已移到本品牌最后', 'success'),
         )
