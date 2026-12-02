@@ -1409,6 +1409,26 @@ export async function setProductCategoryPin(id, category, weight) {
   return pins
 }
 
+/** 重新读一件商品的「同时归入」分类（缓存可能缺这一列）。 */
+export async function loadProductExtras(productId) {
+  const id = String(productId ?? '')
+  if (!id || !isConfigured) return []
+  try {
+    const { data, error } = await requireClient()
+      .from('product_categories')
+      .select('category')
+      .eq('product_id', id)
+    if (error) return []
+    const list = (data || []).map((row) => String(row.category || '').trim()).filter(Boolean)
+    membershipsById.set(id, list)
+    cache = cache.map((product) => (String(product.id) === id ? withMemberships(product) : product))
+    notify()
+    return list
+  } catch {
+    return []
+  }
+}
+
 export async function setProductsExtraCategory(ids, category, action = 'add') {
   const list = (Array.isArray(ids) ? ids : [ids]).filter(Boolean)
   const name = String(category ?? '').trim()
@@ -1450,7 +1470,34 @@ export async function setProductsExtraCategory(ids, category, action = 'add') {
 
   const already = new Set((existing || []).map((row) => String(row.product_id)))
   const missing = list.filter((id) => !already.has(String(id)))
-  if (!missing.length) return 0
+
+  /* 已经存在、但可能是"历史回填行"（创建时间和主分类回填同一批，读路径会
+   * 把它当回填忽略掉）。运营这次明确要"同时归入"，就把这些行的 created_at
+   * 刷成现在，让它变成真正的额外分类 —— 否则会出现"提示没有改动，但商品
+   * 的额外分类里也看不到"的死角。
+   * 主分类与目标分类相同时跳过（那不是额外分类）。 */
+  let promoted = 0
+  if (already.size) {
+    const { data: mains } = await client
+      .from('products')
+      .select('id, category')
+      .in('id', [...already])
+
+    const primary = new Map((mains || []).map((row) => [String(row.id), String(row.category || '')]))
+    const promoteIds = [...already].filter((id) => primary.get(id) !== name)
+
+    if (promoteIds.length) {
+      const { data: touched, error: promoteError } = await client
+        .from('product_categories')
+        .update({ created_at: new Date().toISOString() })
+        .eq('category', name)
+        .in('product_id', promoteIds)
+        .select('product_id')
+      if (!promoteError && Array.isArray(touched)) promoted = touched.length
+    }
+  }
+
+  if (!missing.length && !promoted) return 0
 
   const { error } = await client
     .from('product_categories')

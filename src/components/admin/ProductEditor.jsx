@@ -5,7 +5,7 @@ import InlineSelect from './InlineSelect.jsx'
 import ProductImage from '../ProductImage.jsx'
 import { Close, Plus, Trash, Check, ChevronDown, ChevronUp, Image as ImageIcon, AlertCircle, ExternalLink, ArrowToTop } from '../icons.jsx'
 import {UNCATEGORISED, getBadgeColumnStatus, getTeaserColumnStatus, getDealColumnStatus, getAccColumnStatus, getPriorityColumnStatus, getHolidayColumnStatus, setProductExtraCategories } from '../../store/productStore.js'
-import { isProductPartial } from '../../store/productStore.js'
+import { isProductPartial, loadProductExtras } from '../../store/productStore.js'
 import { useCategories } from '../../hooks/useCategories.js'
 import { useAsins } from '../../hooks/useAsins.js'
 import { getAsinsStatus, isValidAsin } from '../../utils/asinStore.js'
@@ -92,6 +92,28 @@ export default function ProductEditor({
   onClose,
   showToast,
 }) {
+  /* 打开编辑器时补拉「同时归入」：缓存里的商品可能缺 categories 这一列 */
+  useEffect(() => {
+    const id = product?.id
+    if (!id) return undefined
+    let alive = true
+    loadProductExtras(id).then((list) => {
+      if (!alive || !Array.isArray(list) || !list.length) return
+      setDraft((current) => {
+        const primary = current?.category || UNCATEGORISED
+        const extras = list.filter((name) => name && name !== primary)
+        const existing = current?.extraCategories || []
+        if (existing.length === extras.length && extras.every((name) => existing.includes(name))) {
+          return current
+        }
+        return { ...current, extraCategories: extras }
+      })
+    })
+    return () => {
+      alive = false
+    }
+  }, [product?.id])
+
   const [draft, setDraft] = useState(() => toDraft(product, lockedBrandId))
   const [imageError, setImageError] = useState('')
   /* 点了保存、正在等数据 —— 数据一到就自动接着存，不弹"没加载完"的红字。 */
