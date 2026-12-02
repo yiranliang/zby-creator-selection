@@ -393,6 +393,21 @@ const {
     [brandScopedProducts],
   )
 
+  /* 品牌范围由 URL 决定；activeBrandFilter 只是"在这个范围里看哪个品牌"。
+   * 只影响商品与数量，不改 URL、顶部 logo、分类导航或页面类型。 */
+  const [activeBrandFilter, setActiveBrandFilter] = useState(null)
+  useEffect(() => {
+    setActiveBrandFilter(null)
+  }, [brandIds.join(",")])
+
+  const visibleCatalogue = useMemo(
+    () =>
+      activeBrandFilter
+        ? catalogue.filter((product) => String(product.brandId || "") === String(activeBrandFilter))
+        : catalogue,
+    [catalogue, activeBrandFilter],
+  )
+
   /* ⚡ / 🔥 两个秒杀专区 —— 同一批 `sale_*` 数据的两个切片，不是两张表。
    *
    * 切片跟着商品走：导入/批量开秒杀时运营选的归属写进 `is_campaign`
@@ -704,7 +719,7 @@ const {
           .split(/[,，、|]/)
           .map((word) => word.trim().toLowerCase())
           .includes(want)
-      return filterCatalogue(catalogue, {
+      return filterCatalogue(visibleCatalogue, {
         category: 'All',
         query: deferredQuery,
         uncategorised: UNCATEGORISED,
@@ -719,7 +734,7 @@ const {
           .filter(([, group]) => String(group) === title)
           .map(([name]) => name),
       )
-      return filterCatalogue(catalogue, {
+      return filterCatalogue(visibleCatalogue, {
         category: 'All',
         query: deferredQuery,
         uncategorised: UNCATEGORISED,
@@ -732,14 +747,14 @@ const {
 
     /* New / Bestseller / Holiday Picks：纯前端标签过滤，不发请求。 */
     if (isTagView(activeCategory)) {
-      return filterCatalogue(tagViewProducts(catalogue, activeCategory, tagIndex), {
+      return filterCatalogue(tagViewProducts(visibleCatalogue, activeCategory, tagIndex), {
         category: 'All',
         query: deferredQuery,
         uncategorised: UNCATEGORISED,
       })
     }
 
-    return filterCatalogue(catalogue, {
+    return filterCatalogue(visibleCatalogue, {
       category: activeCategory,
       query: deferredQuery,
       uncategorised: UNCATEGORISED,
@@ -1152,7 +1167,7 @@ const visible = useMemo(() => {
   const sidebarFilters = (
     <div className="space-y-1">
       {/* 多品牌链接：先按品牌收敛，再按分类筛 */}
-      {linkBrands.length > 1 && (
+      {brandIds.length !== 1 && (
         <div className="mb-6">
           <SectionHead
             label="Brand"
@@ -1163,21 +1178,21 @@ const visible = useMemo(() => {
             <nav className="mt-2 space-y-1 pl-3">
               <button
                 type="button"
-                onClick={() => selectBrand(linkBrands)}
+                onClick={() => setActiveBrandFilter(null)}
                 className={`flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[13px] ${
-                    brandIds.length > 1 ? 'font-medium text-charcoal' : 'text-charcoal/65 hover:text-charcoal'
+                    !activeBrandFilter ? 'font-medium text-charcoal' : 'text-charcoal/65 hover:text-charcoal'
                   }`}
               >
                 All brands
               </button>
-              {linkBrands.map((id) => {
-                const active = brandIds.length === 1 && brandIds[0] === id
+              {(brandIds.length ? brandIds : brandList.map((brand) => brand.id)).map((id) => {
+                const active = activeBrandFilter === id
                 const name = brandList.find((brand) => brand.id === id)?.name || id.toUpperCase()
                 return (
                   <button
                     key={id}
                     type="button"
-                    onClick={() => selectBrand([id])}
+                    onClick={() => setActiveBrandFilter(active ? null : id)}
                     className={`flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[13px] ${
                         active ? 'font-medium text-charcoal' : 'text-charcoal/65 hover:text-charcoal'
                       }`}
