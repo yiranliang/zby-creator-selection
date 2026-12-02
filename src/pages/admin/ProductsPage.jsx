@@ -1526,13 +1526,6 @@ export default function ProductsPage() {
   return (
     <div className="mx-auto max-w-3xl lg:max-w-none">
       <div className="mb-5 flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-charcoal">{t('Product library')}</h1>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-charcoal-light">
-            共 {products.length} 件商品
-            {hiddenCount > 0 && ` · 其中 ${hiddenCount} 件已隐藏`}
-          </p>
-        </div>
         {/* Visually hidden, not `display:none` — a hidden input is still
             clickable through the ref, and this one must never be reachable by
             tab because the button above is its accessible face. */}

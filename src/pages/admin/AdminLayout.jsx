@@ -9,6 +9,7 @@ import { useSessionTimeout } from '../../hooks/useSessionTimeout.js'
 import { readIdleTimeoutMs } from '../../utils/adminSecurity.js'
 import { t } from '../../i18n/admin.js'
 import { useBrands } from '../../hooks/useBrands.js'
+import { useBrandCatalogue } from '../../hooks/useBrandCatalogue.js'
 import { setBrandMaxItems } from '../../store/brandStore.js'
 import { Search, Bag, Calendar, LogOut } from '../../components/icons.jsx'
 
@@ -48,6 +49,7 @@ export default function AdminLayout() {
         : pathname.startsWith('/admin/periods')
           ? '全部档期'
           : ''
+  const brandCatalogue = useBrandCatalogue(brandId || null)
   const brandEntry = brandId ? brands.find((brand) => brand.id === brandId) || null : null
   const saveBrandLimit = async (raw) => {
     if (!brandId) return
@@ -141,8 +143,15 @@ export default function AdminLayout() {
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-white px-4 py-2 ring-1 ring-charcoal/20">
               <div className="min-w-0">
                 <span className="text-[10px] uppercase tracking-[0.16em] text-charcoal-light/70">当前品牌</span>
-                <div className="truncate text-[15px] font-semibold text-charcoal">
-                  {nameOf(brandId) || brandId}
+                <div className="flex items-baseline gap-2">
+                  <span className="truncate text-[15px] font-semibold text-charcoal">
+                    {nameOf(brandId) || brandId}
+                  </span>
+                  {brandCatalogue?.products?.length > 0 && (
+                    <span className="shrink-0 text-[12px] text-charcoal-light">
+                      共 {brandCatalogue.products.length} 件商品
+                    </span>
+                  )}
                 </div>
               </div>
 
