@@ -4030,7 +4030,11 @@ function BatchCategoryDialog({ open, products, categories, groups = [], onClose,
                       {
                         title: '',
                         items: [
-                          ...categories.map((category) => ({ value: category, label: category })),
+                          /* categories 可能是字符串，也可能是 { name, count } —— 统一取名称 */
+                  ...categories.map((category) => {
+                    const name = typeof category === 'string' ? category : category?.name || ''
+                    return { value: name, label: name }
+                  }),
                           { value: NEW_CATEGORY, label: '＋ 新建分类…' },
                         ],
                       },

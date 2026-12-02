@@ -221,7 +221,13 @@ export function normaliseSubBadgeDraft(draft) {
 export function resolveCategoryName(input, existing) {
   const text = String(input ?? '').trim()
   if (!text) return { name: '', isNew: false }
-  const list = Array.isArray(existing) ? existing : []
+  /* existing 可能是字符串数组，也可能是 [{ name, count }] —— 统一成名称再比对，
+   * 否则对象会被 String() 成 "[object Object]"，已有分类永远匹配不上。 */
+  const list = Array.isArray(existing)
+    ? existing
+        .map((item) => (typeof item === 'string' ? item : String(item?.name ?? '')))
+        .filter(Boolean)
+    : []
   const hit = list.find((name) => String(name).toLowerCase() === text.toLowerCase())
   return { name: hit || text, isNew: !hit }
 }
