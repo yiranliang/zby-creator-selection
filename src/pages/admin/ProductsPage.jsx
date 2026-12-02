@@ -1675,8 +1675,26 @@ export default function ProductsPage() {
               </div>
 
               {showUnmatched && (
-                <div className="mt-1.5 max-h-40 overflow-y-auto rounded-lg bg-white p-2 text-[12px] leading-relaxed text-danger ring-1 ring-charcoal/10">
-                  {unmatchedTokens.join('、')}
+                <div className="mt-1.5 rounded-lg bg-white p-2 ring-1 ring-charcoal/10">
+                  <div className="max-h-40 overflow-y-auto whitespace-pre-line text-[12px] leading-relaxed text-danger">
+                    {unmatchedTokens.join('\n')}
+                  </div>
+                  <div className="mt-1.5 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(unmatchedTokens.join('\n'))
+                          showToast?.(`已复制 ${unmatchedTokens.length} 个货号`, 'success')
+                        } catch {
+                          showToast?.('复制失败，请手动选择', 'error')
+                        }
+                      }}
+                      className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70"
+                    >
+                      复制全部
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
