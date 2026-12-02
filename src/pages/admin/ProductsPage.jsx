@@ -283,6 +283,9 @@ export default function ProductsPage() {
   const [selectedIds, setSelectedIds] = useState(() => new Set())
   const [query, setQuery] = useState('')
   const [showUnmatched, setShowUnmatched] = useState(false)
+  const [reordering, setReordering] = useState(false)
+  /* 拖拽/置顶后的本地顺序：写库完成前先用它渲染，避免"等几秒才动" */
+  const [optimisticOrder, setOptimisticOrder] = useState(null)
   const [category, setCategory] = useState(ALL)
   const [soldOutOnly, setSoldOutOnly] = useState(false)
   /* 「只看已隐藏」：隐藏的商品在默认列表里和普通商品混在一起，
@@ -451,6 +454,14 @@ export default function ProductsPage() {
     /* 品牌控制台的顺序来自 brand_sort（拖拽/置顶写的就是它），
      * 不能用全站的 sort_order —— 否则拖完看起来没反应。 */
     if (brandId) {
+      if (optimisticOrder) {
+        const rank = new Map(optimisticOrder.map((id, index) => [String(id), index]))
+        return [...filtered].sort(
+          (a, b) =>
+            (rank.get(String(a.id)) ?? Number.MAX_SAFE_INTEGER) -
+            (rank.get(String(b.id)) ?? Number.MAX_SAFE_INTEGER),
+        )
+      }
       return [...filtered].sort((a, b) => {
         const left = Number(a.brandSort) || 0
         const right = Number(b.brandSort) || 0
@@ -459,7 +470,7 @@ export default function ProductsPage() {
     }
 
     return filtered
-  }, [products, category, query, asinMap, soldOutOnly, tagView, tagQuery, hiddenOnly, brandId])
+  }, [products, category, query, asinMap, soldOutOnly, tagView, tagQuery, hiddenOnly, brandId, optimisticOrder])
 
   /* The pasted 货号, parsed once per keystroke. `filterProducts` parses the same
    * string internally — that is the whole rule in one place — and this copy
@@ -1379,11 +1390,21 @@ export default function ProductsPage() {
   const handleMoveToEdge = (id, edge) => {
     if (brandId) {
       /* 品牌视图：整体重排 brand_sort（1..n），保证没有并列值。 */
+      const orderNow = products.map((product) => product.id)
+      const optimistic = edge === 'top'
+        ? [id, ...orderNow.filter((item) => item !== id)]
+        : [...orderNow.filter((item) => item !== id), id]
+      setOptimisticOrder(optimistic)
+      setReordering(true)
       pinBrandProduct(brandId, id, edge)
         .then(() =>
           showToast?.(edge === 'top' ? '已移到本品牌最前' : '已移到本品牌最后', 'success'),
         )
         .catch((err) => showToast?.(err.message, 'error'))
+        .finally(() => {
+          setReordering(false)
+          setOptimisticOrder(null)
+        })
       return
     }
     moveProductToEdge(id, edge)
@@ -1428,9 +1449,15 @@ export default function ProductsPage() {
 
     /* 品牌内拖拽只写 brand_sort（不会改变其他品牌的货架顺序）。 */
     if (brandId) {
+      setOptimisticOrder(nextIds)
+      setReordering(true)
       reorderBrandProducts(nextIds)
         .then(() => showToast?.(`已调整「${brandName(brandId)}」内的顺序`, 'success'))
         .catch((err) => showToast?.(err.message, 'error'))
+        .finally(() => {
+          setReordering(false)
+          setOptimisticOrder(null)
+        })
       return
     }
     reorderProducts(nextIds)
@@ -1525,6 +1552,12 @@ export default function ProductsPage() {
 
   return (
     <div className="mx-auto max-w-3xl lg:max-w-none">
+      {reordering && (
+        <div className="mb-2 flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1.5 text-[12px] text-amber-800 ring-1 ring-amber-200">
+          <span className="h-3 w-3 animate-spin rounded-full border-2 border-amber-500 border-t-transparent" />
+          正在调整顺序，完成前请不要离开或继续编辑
+        </div>
+      )}
       <div className="sr-only">
         {/* Visually hidden, not `display:none` — a hidden input is still
             clickable through the ref, and this one must never be reachable by

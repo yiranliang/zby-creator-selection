@@ -2130,7 +2130,27 @@ export async function reorderBrandProducts(ids) {
 
   const client = requireClient()
   /* 逐行 update：PostgREST 没有批量 CASE WHEN，品牌内一次最多几十行。 */
-  const CHUNK = 25
+  /* 乐观更新：先把内存里的顺序改成拖拽后的顺序，界面立刻换位；
+   * 写库失败再重新拉一次品牌目录回滚。 */
+  const rank = new Map(list.map((id, index) => [String(id), index + 1]))
+  const optimistic = (products) => {
+    const ranked = []
+    const rest = []
+    for (const product of products) {
+      const value = rank.get(String(product.id))
+      if (value) ranked.push({ ...product, brandSort: value })
+      else rest.push(product)
+    }
+    ranked.sort((a, b) => a.brandSort - b.brandSort)
+    return [...ranked, ...rest]
+  }
+
+  for (const [key, rows] of brandCaches.entries()) {
+    brandCaches.set(key, optimistic(rows))
+  }
+  notifyBrand()
+
+  const CHUNK = 100
   for (let start = 0; start < list.length; start += CHUNK) {
     const slice = list.slice(start, start + CHUNK)
     await Promise.all(
@@ -2146,7 +2166,6 @@ export async function reorderBrandProducts(ids) {
 
   /* 本地缓存同步 brandSort：只写库不更新缓存的话，界面顺序要等下次刷新才变，
    * 看起来就像"拖了没反应"。 */
-  const rank = new Map(list.map((id, index) => [String(id), index + 1]))
 
   /* 品牌控制台用的是独立缓存（brandCaches），两处都要跟着改，否则要等刷新。 */
   const applyRank = (products) =>
