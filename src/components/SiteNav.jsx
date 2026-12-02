@@ -224,25 +224,20 @@ export default function SiteNav({
   )
 
 
-  /* 固定四组入口：直接复用后台的分组名，数据仍是现有分类树。 */
-  const navCategoryEntry = (titles) =>
-    shopGroups.find((group) => titles.some((title) => group.title.toLowerCase() === title))
-
-  const NAV_CATEGORY_MENUS = [
-    { id: 'tops', label: 'TOPS', group: navCategoryEntry(['tops']) },
-    { id: 'bottoms', label: 'BOTTOMS', group: navCategoryEntry(['bottoms']) },
-    {
-      id: 'sets-dresses',
-      label: 'SETS & DRESSES',
-      group: navCategoryEntry(['sets & dresses', 'sets and dresses', 'sets, dresses & more', 'sets, dresses and more']),
-    },
-    { id: 'trending', label: 'TRENDING', group: navCategoryEntry(['trending']) },
-  ].filter(
-    (entry) =>
-      entry.group &&
-      entry.group.items?.length &&
-      !new Set((hiddenGroups || []).map((name) => String(name).toLowerCase())).has(entry.group.title.toLowerCase()),
-  )
+  /* 分类入口 = 后台建的分组本身（不再写死 TOPS/BOTTOMS/…）。
+   * · 各品牌 BD 在「分类与分组」里新建什么分组，这里就出现什么入口；
+   * · 顺序取分组排序，空的 / 被隐藏的分组自动不渲染；
+   * · 全部品牌视图不展示分类入口（那里用品牌分区 + 筛选项汇总）。 */
+  const hiddenGroupSet = new Set((hiddenGroups || []).map((name) => String(name).toLowerCase()))
+  const NAV_CATEGORY_MENUS = brandIds.length
+    ? shopGroups
+        .filter((group) => group.items?.length && !hiddenGroupSet.has(String(group.title).toLowerCase()))
+        .map((group) => ({
+          id: String(group.title).toLowerCase().replace(/s+/g, '-'),
+          label: String(group.title).toUpperCase(),
+          group,
+        }))
+    : []
 
   /* 点 SALE 本身 = 进第一个**有商品**的专区。 */
   const firstSaleWithItems = [
