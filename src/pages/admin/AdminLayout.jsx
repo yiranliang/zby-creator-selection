@@ -84,7 +84,7 @@ export default function AdminLayout() {
           narrow (lookup, developer) carry their own `max-w-*` on an inner
           wrapper, so they are unaffected by this. The storefront is a separate
           tree entirely — nothing here can reach it. */}
-      <div className="mx-auto w-full max-w-3xl px-5 py-8 sm:py-12 lg:max-w-[1680px] lg:px-8">
+      <div className="mx-auto w-full max-w-3xl px-5 py-4 sm:py-6 lg:max-w-[1680px] lg:px-8">
         {/* Brand row */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -139,7 +139,7 @@ export default function AdminLayout() {
 
         {brandId && (
           /* 品牌条吸顶：编辑靠下的商品时不用滚回顶部切档期。 */
-          <div className="mt-5 -mx-5 mb-1 px-5 sm:-mx-7 sm:px-7">
+          <div className="mt-2 -mx-5 px-5 sm:-mx-7 sm:px-7">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-white px-4 py-2 ring-1 ring-charcoal/20">
               <div className="min-w-0">
                 <span className="text-[10px] uppercase tracking-[0.16em] text-charcoal-light/70">当前品牌</span>

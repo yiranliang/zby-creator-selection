@@ -1525,7 +1525,7 @@ export default function ProductsPage() {
 
   return (
     <div className="mx-auto max-w-3xl lg:max-w-none">
-      <div className="mb-5 flex items-start justify-between gap-3">
+      <div className="sr-only">
         {/* Visually hidden, not `display:none` — a hidden input is still
             clickable through the ref, and this one must never be reachable by
             tab because the button above is its accessible face. */}
