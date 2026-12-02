@@ -179,16 +179,13 @@ export default function SiteNav({
   }
 
   /* 固定导航顺序：类名必须是字面量，Tailwind 才会生成对应 CSS。 */
+  /* 固定顺序：SALE → NEW → BESTSELLER → AMAZON'S CHOICE → 节日 → 常规分组 → BRANDS */
   const NAV_ORDER_CLASS = {
-    new: 'order-1',
-    bestseller: 'order-2',
-    amazon: 'order-3',
-    trending: 'order-4',
-    tops: 'order-5',
-    bottoms: 'order-6',
-    'sets-dresses': 'order-7',
-    christmas: 'order-8',
-    sale: 'order-9',
+    sale: 'order-1',
+    new: 'order-2',
+    bestseller: 'order-3',
+    amazon: 'order-4',
+    christmas: 'order-5',
   }
   const tagOrderClass = (value) =>
     value === TAG_VIEW.NEW
@@ -539,12 +536,13 @@ export default function SiteNav({
           )}
         </div>
 
-        {NAV_CATEGORY_MENUS.map((entry) => {
+        {NAV_CATEGORY_MENUS.map((entry, index) => {
           const open = openGroupMenu === entry.id
           return (
             <div
               key={entry.id}
-              className={`relative ${NAV_ORDER_CLASS[entry.id] || ''}`}
+              className="relative"
+              style={{ order: 6 + index }}
               onMouseEnter={() => setOpenGroupMenu(entry.id)}
             >
               <button
@@ -685,7 +683,8 @@ export default function SiteNav({
           onClick={() => setOpenGroupMenu(openGroupMenu === 'brands' ? null : 'brands')}
           aria-haspopup="true"
           aria-expanded={openGroupMenu === 'brands'}
-          className={`order-12 inline-flex items-center gap-1 py-2 text-[13px] font-medium uppercase tracking-[0.08em] transition-colors ${
+          style={{ order: 99 }}
+          className={`inline-flex items-center gap-1 py-2 text-[13px] font-medium uppercase tracking-[0.08em] transition-colors ${
             openGroupMenu === 'brands' ? 'text-charcoal' : 'text-charcoal-light hover:text-charcoal'
           }`}
         >

@@ -1068,6 +1068,12 @@ export default function ProductsPage() {
 
   /* 一级分组本身的新增 / 排序 / 删除（22-category-groups.sql）。 */
   const handleAddCategoryGroup = async (name) => {
+    /* 分组会变成前台导航入口，两个品牌链接时还是并集 —— 限制最多 5 个，
+     * 避免导航被撑爆。分类数量不限制。 */
+    if (categoryGroupList.length >= 5) {
+      showToast?.('分组最多 5 个：请先合并或删除一个分组', 'error', 3200)
+      return
+    }
     try {
       const added = await addCategoryGroup(name)
       if (!added) {
