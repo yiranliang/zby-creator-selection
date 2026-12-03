@@ -63,7 +63,7 @@ export default function BrandHome() {
                 key={index}
                 className="overflow-hidden rounded-[12px] border border-charcoal/10 bg-white"
               >
-                <div className="aspect-[4/3] w-full animate-pulse bg-cream-dark" />
+                <div className="aspect-[16/10] w-full animate-pulse bg-cream-dark" />
                 <div className="space-y-2 p-4">
                   <div className="h-4 w-1/2 animate-pulse rounded bg-cream-dark" />
                   <div className="h-3 w-1/3 animate-pulse rounded bg-cream-dark" />
@@ -113,7 +113,7 @@ export default function BrandHome() {
                     className="group flex h-full flex-col overflow-hidden rounded-[12px] border border-charcoal/10 bg-white transition-transform duration-300 hover:-translate-y-[3px]"
                   >
                     {/* 品牌形象图：4:3，cover；没有封面时用中性占位 */}
-                    <span className="block aspect-[4/3] w-full overflow-hidden bg-cream-dark">
+                    <span className="block aspect-[16/10] w-full overflow-hidden bg-cream-dark">
                       {editorial.cover ? (
                         <img
                           src={editorial.cover}

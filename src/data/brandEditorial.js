@@ -13,13 +13,13 @@ export const BRAND_EDITORIAL = {
     category: 'WORKWEAR',
     statement: 'Confidence in Every Look.',
     description: 'Polished office pieces with an easy, modern silhouette.',
-    cover: '',
+    cover: '/brands/covers/ccb.avif',
   },
   ctg: {
     category: 'SHOES',
     statement: 'Style Should Not Be Defined by Markup.',
     description: 'Considered footwear and everyday essentials at a fair price.',
-    cover: '',
+    cover: '/brands/covers/ctg.avif',
   },
   tkn: {
     category: 'CASUAL WEAR',
