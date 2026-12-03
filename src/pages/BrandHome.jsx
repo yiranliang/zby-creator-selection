@@ -128,10 +128,11 @@ export default function BrandHome() {
             <ul className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {brands.map((brand, index) => {
                 const editorial = editorialFor(brand.id)
-                const href = `${withBrandParam(
+                const base = withBrandParam(
                   typeof window === 'undefined' ? '/' : window.location.href,
                   [brand.id],
-                )}${typeof window !== 'undefined' && window.location.href.includes('?') ? '&' : '?'}from=all`
+                )
+                const href = `${base}${base.includes('?') ? '&' : '?'}from=all`
 
                 return (
                   <li
