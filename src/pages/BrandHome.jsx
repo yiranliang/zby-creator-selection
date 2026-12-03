@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useBrands } from '../hooks/useBrands.js'
 import { loadBrands } from '../store/brandStore.js'
 import { withBrandParam } from '../utils/brand.js'
+import StaffAccess from '../components/StaffAccess.jsx'
 
 /**
  * Brand Home（无品牌参数时的入口页）
@@ -121,6 +122,9 @@ export default function BrandHome() {
         <p className="text-[11px] text-charcoal-light/60">
           For ZBY internal creators only. Please do not share without permission.
         </p>
+        <div className="mt-3">
+          <StaffAccess />
+        </div>
       </footer>
     </div>
   )
