@@ -68,7 +68,7 @@ const GARLAND = Array.from({ length: 12 }, (_, index) => {
  * 圣诞装饰（雪、灯带、积雪边缘）全在这里：纯 CSS + 内联样式，零图片、零请求；
  * 所有装饰层 `aria-hidden` + `pointer-events-none`，不挡点击、不进无障碍树。
  */
-function Header({ influencerName, children, onHome, brands = [], brandIds = [], activeBrandId = null, onBrandTab, onBrandChange, search, canGoBack = false }) {
+function Header({ influencerName, children, onHome, brands = [], brandIds = [], activeBrandId = null, onBrandTab, onBrandChange, search, canGoBack = false, compactNav = false }) {
 
   /* 单品牌链接（?brand=fs）时，左上角显示这个品牌的名字与字标；
    * 不带参数 / all / 混合视图时退回站点默认品牌。 */
@@ -216,6 +216,13 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
             </div>
           )}
 
+          {/* 单品牌：导航直接放在第一行中间，不再单独占一行 */}
+          {compactNav && (
+            <div className="hidden min-w-0 flex-1 items-center justify-center lg:flex">
+              {children}
+            </div>
+          )}
+
           {/* 搜索：与品牌同一行，靠最右（手机端在抽屉里） */}
           {search && <div className="ml-auto hidden w-[220px] shrink-0 items-center lg:flex">{search}</div>}
 
@@ -229,10 +236,12 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
             </div>
           )}
         </div>
-        {/* 第二行：导航 + 搜索（整条仍一起吸顶） */}
-        <div className="absolute right-3 top-1.5 flex items-center gap-4 lg:static lg:h-9 lg:w-full lg:justify-center lg:gap-5 lg:overflow-visible lg:border-t lg:border-charcoal/[0.05] lg:px-5 lg:py-0 sm:lg:px-8">
-          {children}
-        </div>
+        {/* 第二行：全品牌 / 多品牌才有；单品牌导航已在第一行 */}
+        {!compactNav && (
+          <div className="absolute right-3 top-1.5 flex items-center gap-4 lg:static lg:h-9 lg:w-full lg:justify-center lg:gap-5 lg:overflow-visible lg:border-t lg:border-charcoal/[0.05] lg:px-5 lg:py-0 sm:lg:px-8">
+            {children}
+          </div>
+        )}
 
       </header>
 
