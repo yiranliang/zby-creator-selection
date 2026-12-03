@@ -150,7 +150,8 @@ const selectBrand = useCallback((next) => {
   /* 从全品牌页点进品牌 → 带 from=all（这一趟可返回）；BD 直接发的链接不带。
    * 用 URL 对象重建查询串：旧实现往字符串末尾拼 &from=all，来回切换会叠加。 */
   const currentIds = parseBrandParam(window.location.search).ids
-  const enterFromAll = currentIds.length === 0 && ids.length > 0
+  /* 站内任何一次品牌选择都标记 from=all，保证单品牌页一定有 Other Brands 返回入口。 */
+  const enterFromAll = ids.length > 0
 
   const url = new URL(withBrandParam(window.location.href, ids), window.location.origin)
   url.searchParams.delete('from')
