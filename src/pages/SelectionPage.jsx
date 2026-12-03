@@ -162,6 +162,8 @@ const selectBrand = useCallback((next) => {
   /* 品牌页签：全品牌视图 = 进入该品牌；多品牌视图 = 只在范围内筛选。 */
   const handleBrandTab = useCallback(
     (id) => {
+      /* 单品牌视图没有页签可切；多品牌只在范围内筛选；全品牌才进入品牌。 */
+      if (brandIds.length === 1) return
       if (brandIds.length > 1) {
         setActiveBrandFilter((current) => (String(current) === String(id) ? null : id))
         return

@@ -191,7 +191,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
           </button>
 
           {/* 品牌：和 ZBY Group 同一行，横向可滚动 */}
-          {brands.length > 1 && (
+          {brands.length > 1 && brandIds.length !== 1 && (
             <div className="flex min-w-0 flex-1 items-stretch justify-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {brands
               .filter((brand) => brandIds.length === 0 || brandIds.includes(brand.id))
