@@ -70,7 +70,7 @@ export default function BrandHome() {
               <img
                 src="/brands/covers/hero.webp"
                 alt="ZBY Group brand editorial"
-                className="aspect-[4/5] w-full object-cover sm:aspect-[5/4] lg:aspect-[4/3]"
+                className="h-auto w-full object-contain"
               />
             </div>
           </div>
