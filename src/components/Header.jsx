@@ -218,7 +218,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
 
           {/* 单品牌：导航直接放在第一行中间，不再单独占一行 */}
           {compactNav && (
-            <div className="hidden min-w-0 flex-1 items-center justify-center lg:flex">
+            <div className="flex min-w-0 flex-1 items-center justify-center">
               {children}
             </div>
           )}
