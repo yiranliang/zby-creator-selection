@@ -279,7 +279,12 @@ export default function SiteNav({
     <>
       {/* ── 桌面：横排菜单 ── */}
       <div ref={menuRootRef} className="hidden w-full min-w-0 items-center justify-center gap-5 lg:flex xl:gap-7">
-        <div className="relative order-9" onMouseEnter={() => setOpenGroupMenu('sale')}>
+        <div
+          className={`relative order-1 ${
+            dealsCount > 0 || campaignCount > 0 ? "" : "hidden"
+          }`}
+          onMouseEnter={() => setOpenGroupMenu('sale')}
+        >
           <button
             type="button"
             onClick={() => (firstSaleWithItems ? select(firstSaleWithItems.value) : setOpenGroupMenu('sale'))}
@@ -678,7 +683,7 @@ export default function SiteNav({
           aria-haspopup="true"
           aria-expanded={openGroupMenu === 'brands'}
           style={{ order: 99 }}
-          className={`inline-flex items-center gap-1 py-2 text-[13px] font-medium uppercase tracking-[0.08em] transition-colors ${
+          className={`${brandIds.length === 1 ? 'hidden' : 'inline-flex'} items-center gap-1 py-2 text-[13px] font-medium uppercase tracking-[0.08em] transition-colors ${
             openGroupMenu === 'brands' ? 'text-charcoal' : 'text-charcoal-light hover:text-charcoal'
           }`}
         >
