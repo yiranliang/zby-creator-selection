@@ -37,23 +37,18 @@ export default function BrandHome() {
 
   return (
     <div className="min-h-screen bg-cream">
-      <header className="border-b border-charcoal/[0.07] px-5 py-4 sm:px-8">
-        <div className="mx-auto flex w-full max-w-[1440px] items-baseline justify-between">
-          <div className="leading-tight">
-            <div className="text-[15px] font-semibold tracking-[0.04em] text-charcoal sm:text-base">
-              ZBY Group
-            </div>
-            <div className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-charcoal-light/70">
-              Creator Selection
-            </div>
-          </div>
-        </div>
-      </header>
-
       <main className="mx-auto w-full max-w-[1440px] px-5 py-8 sm:px-8 sm:py-12">
         {/* ── Hero ── */}
         <section className="ds-hero grid items-center gap-8 lg:grid-cols-[45fr_55fr] lg:gap-12">
           <div className="max-w-xl">
+            <div className="mb-6 leading-tight">
+              <div className="text-[15px] font-semibold tracking-[0.04em] text-charcoal sm:text-base">
+                ZBY Group
+              </div>
+              <div className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-charcoal-light/70">
+                Creator Selection
+              </div>
+            </div>
             <h1 className="text-[34px] font-semibold leading-[1.05] tracking-tight text-charcoal sm:text-[40px] lg:text-[46px]">
               A WORLD OF STYLE.
             </h1>
