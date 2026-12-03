@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
-import SelectionPage from './pages/SelectionPage.jsx'
+import StorefrontRoute from './pages/StorefrontRoute.jsx'
 import { AdminGate } from './components/admin/AccessGate.jsx'
 import { brandConfig } from './data/products.js'
 
@@ -56,7 +56,7 @@ function RouteFallback() {
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<SelectionPage />} />
+      <Route path="/" element={<StorefrontRoute />} />
       <Route
         path="/admin"
         element={
