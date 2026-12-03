@@ -109,9 +109,12 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
               type="button"
               onClick={() => onHome?.()}
               aria-label="All brands"
-              className="-ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[16px] text-charcoal/70 transition hover:bg-charcoal/[0.06] hover:text-charcoal"
+              className="-ml-1 flex w-12 shrink-0 flex-col items-center justify-center gap-0.5 rounded-md py-1 text-charcoal/70 transition hover:bg-charcoal/[0.06] hover:text-charcoal"
             >
-              ←
+              <span className="text-[15px] leading-none">←</span>
+              <span className="text-[8.5px] font-medium uppercase leading-none tracking-[0.04em]">
+                Other Brands
+              </span>
             </button>
           )}
 
@@ -214,7 +217,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
           )}
 
           {/* 搜索：与品牌同一行，靠最右（手机端在抽屉里） */}
-          {search && <div className="hidden w-[220px] shrink-0 items-center lg:flex">{search}</div>}
+          {search && <div className="ml-auto hidden w-[220px] shrink-0 items-center lg:flex">{search}</div>}
 
           {/* Creator handle */}
           {influencerName && (
