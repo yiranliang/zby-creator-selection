@@ -68,7 +68,7 @@ const GARLAND = Array.from({ length: 12 }, (_, index) => {
  * 圣诞装饰（雪、灯带、积雪边缘）全在这里：纯 CSS + 内联样式，零图片、零请求；
  * 所有装饰层 `aria-hidden` + `pointer-events-none`，不挡点击、不进无障碍树。
  */
-function Header({ influencerName, children, onHome, brands = [], brandIds = [], activeBrandId = null, onBrandChange, search, canGoBack = false }) {
+function Header({ influencerName, children, onHome, brands = [], brandIds = [], activeBrandId = null, onBrandTab, onBrandChange, search, canGoBack = false }) {
 
   /* 单品牌链接（?brand=fs）时，左上角显示这个品牌的名字与字标；
    * 不带参数 / all / 混合视图时退回站点默认品牌。 */
@@ -103,7 +103,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
         ref={barRef}
         className="sticky top-0 z-40 border-b border-charcoal/[0.07] bg-cream"
       >
-        <div className="relative mx-5 mt-2 flex h-14 items-center gap-0 rounded-[10px] border border-charcoal/12 bg-white px-0 sm:mx-8 sm:h-16">
+        <div className="relative flex h-14 w-full items-center gap-4 px-5 sm:h-16 sm:px-8">
           {Boolean(canGoBack) && (
             <button
               type="button"
@@ -192,7 +192,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
 
           {/* 品牌：和 ZBY Group 同一行，横向可滚动 */}
           {brands.length > 1 && (
-            <div className="flex min-w-0 flex-1 items-stretch overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="flex min-w-0 flex-1 items-stretch justify-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {brands
               .filter((brand) => brandIds.length === 0 || brandIds.includes(brand.id))
               .map((brand) => {
@@ -204,7 +204,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
                     onClick={() => (onBrandTab ? onBrandTab(brand.id) : onBrandChange?.([brand.id]))}
                     aria-pressed={active}
                     title={brand.name}
-                    className={`relative flex min-w-[104px] shrink-0 items-center justify-center border-r border-charcoal/10 px-4 transition hover:bg-cream-dark/60 ${active ? "bg-white" : ""}`}
+                    className="relative flex min-w-[88px] shrink-0 items-center justify-center border-r border-charcoal/10 px-3 transition last:border-r-0"
                   >
                     <BrandMark brand={brand} active={active} />
                   </button>
@@ -214,7 +214,7 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
           )}
 
           {/* 搜索：与品牌同一行，靠最右（手机端在抽屉里） */}
-          {search && <div className="hidden w-[240px] shrink-0 items-center border-l border-charcoal/10 px-3 lg:flex">{search}</div>}
+          {search && <div className="hidden w-[220px] shrink-0 items-center lg:flex">{search}</div>}
 
           {/* Creator handle */}
           {influencerName && (
