@@ -159,6 +159,19 @@ const selectBrand = useCallback((next) => {
   window.history.replaceState(null, '', url.pathname + url.search)
 }, [])
 
+  /* 品牌页签：全品牌视图 = 进入该品牌；多品牌视图 = 只在范围内筛选。 */
+  const handleBrandTab = useCallback(
+    (id) => {
+      if (brandIds.length > 1) {
+        setActiveBrandFilter((current) => (String(current) === String(id) ? null : id))
+        return
+      }
+      selectBrand([id])
+    },
+    [brandIds, selectBrand],
+  )
+
+
 useEffect(() => {
   const sync = () => setBrandIds(parseBrandParam(window.location.search).ids)
   window.addEventListener('popstate', sync)
@@ -1490,6 +1503,8 @@ const visible = useMemo(() => {
         influencerName={influencerName}
         brands={brandList}
         brandIds={brandIds}
+        activeBrandId={activeBrandFilter}
+        onBrandTab={handleBrandTab}
         onBrandChange={selectBrand}
         canGoBack={cameFromAll && brandIds.length > 0}
         search={<SearchBox value={query} onChange={setQuery} />}
