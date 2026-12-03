@@ -42,10 +42,10 @@ export default function BrandHome() {
         <section className="ds-hero grid items-center gap-8 lg:grid-cols-[45fr_55fr] lg:gap-12">
           <div className="max-w-xl">
             <div className="mb-6 leading-tight">
-              <div className="text-[15px] font-semibold tracking-[0.04em] text-charcoal sm:text-base">
+              <div className="text-[20px] font-semibold tracking-[0.03em] text-charcoal sm:text-[22px]">
                 ZBY Group
               </div>
-              <div className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-charcoal-light/70">
+              <div className="mt-1 text-[11px] font-medium uppercase tracking-[0.16em] text-charcoal-light/70">
                 Creator Selection
               </div>
             </div>
@@ -61,9 +61,9 @@ export default function BrandHome() {
           </div>
 
           <div className="relative">
-            <div className="flex justify-center overflow-hidden rounded-[8px] bg-cream-dark">
+            <div className="flex justify-center">
               <img
-                src="/brands/covers/hero.png"
+                src="/brands/covers/hero-alpha.png"
                 alt="ZBY Group brand editorial"
                 className="h-auto max-h-[300px] w-auto max-w-full object-contain sm:max-h-[380px] lg:max-h-[440px]"
               />
