@@ -1569,7 +1569,14 @@ const visible = useMemo(() => {
             <button
               type="button"
               onClick={() => {
-                /* Home = 品牌入口首页（Brand Home）：直接回 "/"，避免停留在商品页。 */
+                /* 单品牌链接是"品牌专场"：Home 留在该品牌（All products + 回顶），
+                   不把红人带回全品牌目录；其余范围 Home = 品牌入口首页。 */
+                if (brandIds.length === 1) {
+                  handleViewChange('All')
+                  window.scrollTo({ top: 0, behavior: 'smooth' })
+                  return
+                }
+                window.location.assign('/')
                 window.location.assign("/")
               }}
               className="transition hover:text-charcoal"
