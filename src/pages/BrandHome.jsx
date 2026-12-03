@@ -66,11 +66,11 @@ export default function BrandHome() {
           </div>
 
           <div className="relative">
-            <div className="overflow-hidden rounded-[8px] bg-cream-dark">
+            <div className="flex justify-center overflow-hidden rounded-[8px] bg-cream-dark">
               <img
                 src="/brands/covers/hero.webp"
                 alt="ZBY Group brand editorial"
-                className="h-auto w-full object-contain"
+                className="h-auto max-h-[300px] w-auto max-w-full object-contain sm:max-h-[380px] lg:max-h-[440px]"
               />
             </div>
           </div>
