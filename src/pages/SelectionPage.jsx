@@ -1568,10 +1568,8 @@ const visible = useMemo(() => {
             <button
               type="button"
               onClick={() => {
-                /* Home = 回到全品牌 + All products，并滚回顶部 */
-                selectBrand([])
-                handleViewChange('All')
-                window.scrollTo({ top: 0, behavior: 'smooth' })
+                /* Home = 品牌入口首页（Brand Home）：直接回 "/"，避免停留在商品页。 */
+                window.location.assign("/")
               }}
               className="transition hover:text-charcoal"
             >
