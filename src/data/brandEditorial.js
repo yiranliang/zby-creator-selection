@@ -52,7 +52,7 @@ export const BRAND_EDITORIAL = {
     cover: '',
   },
   hlm: {
-    category: "KIDS' WEAR",
+    category: "KID'S WEAR",
     statement: 'Comfortable, Versatile Clothing for Every Moment of Childhood.',
     description: 'Play-ready kidswear with soft fabrics and easy fits.',
     cover: '',
