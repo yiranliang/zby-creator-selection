@@ -2,16 +2,15 @@ import { useEffect, useState } from 'react'
 import { useBrands } from '../hooks/useBrands.js'
 import { loadBrands } from '../store/brandStore.js'
 import { withBrandParam } from '../utils/brand.js'
+import { editorialFor } from '../data/brandEditorial.js'
 import StaffAccess from '../components/StaffAccess.jsx'
 
 /**
  * Brand Home（无品牌参数时的入口页）
  * ────────────────────────────────
- * 只做一件事：把「品牌」作为入口列出来，点了才进商品页。
- * 这里不挂载任何商品列表 / 筛选器，也不会触发目录查询。
- *
- * 数据全部来自 useBrands()（public.brands），排序沿用 sort_order；
- * 卡片里的链接用 withBrandParam 生成，和现有 ?brand= 规则完全一致。
+ * Editorial 风格：每张卡「上方品牌形象图 + 下方文字信息」。
+ * 数据来源：品牌清单 useBrands()，文案 src/data/brandEditorial.js（按 id 取，可缺省）。
+ * 不挂载商品列表、不触发目录查询。
  */
 export default function BrandHome() {
   const { brands, status } = useBrands()
@@ -58,12 +57,18 @@ export default function BrandHome() {
         </h2>
 
         {loading && (
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+          <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, index) => (
               <div
                 key={index}
-                className="h-40 animate-pulse rounded-[12px] border border-charcoal/10 bg-white/70"
-              />
+                className="overflow-hidden rounded-[12px] border border-charcoal/10 bg-white"
+              >
+                <div className="aspect-[4/3] w-full animate-pulse bg-cream-dark" />
+                <div className="space-y-2 p-4">
+                  <div className="h-4 w-1/2 animate-pulse rounded bg-cream-dark" />
+                  <div className="h-3 w-1/3 animate-pulse rounded bg-cream-dark" />
+                </div>
+              </div>
             ))}
           </div>
         )}
@@ -89,26 +94,61 @@ export default function BrandHome() {
         )}
 
         {brands.length > 0 && (
-          <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-            {brands.map((brand) => {
-              const href = withBrandParam(
+          <ul className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {brands.map((brand, index) => {
+              const editorial = editorialFor(brand.id)
+              const href = `${withBrandParam(
                 typeof window === 'undefined' ? '/' : window.location.href,
                 [brand.id],
-              )
+              )}${typeof window !== 'undefined' && window.location.href.includes('?') ? '&' : '?'}from=all`
+
               return (
-                <li key={brand.id}>
+                <li
+                  key={brand.id}
+                  className="ds-brand-card"
+                  style={{ animationDelay: `${index * 80}ms` }}
+                >
                   <a
-                    href={`${href}${href.includes('?') ? '&' : '?'}from=all`}
-                    className="group flex h-full flex-col items-center justify-between gap-4 rounded-[12px] border border-charcoal/10 bg-white px-4 py-8 transition hover:border-charcoal/25 hover:shadow-sm"
+                    href={href}
+                    className="group flex h-full flex-col overflow-hidden rounded-[12px] border border-charcoal/10 bg-white transition-transform duration-300 hover:-translate-y-[3px]"
                   >
-                    <span className="flex h-14 w-full items-center justify-center">
-                      <BrandLogo brand={brand} />
+                    {/* 品牌形象图：4:3，cover；没有封面时用中性占位 */}
+                    <span className="block aspect-[4/3] w-full overflow-hidden bg-cream-dark">
+                      {editorial.cover ? (
+                        <img
+                          src={editorial.cover}
+                          alt={`${brand.name} campaign`}
+                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                        />
+                      ) : (
+                        <span className="flex h-full w-full items-center justify-center text-[10px] font-medium uppercase tracking-[0.18em] text-charcoal/30">
+                          Brand image coming soon
+                        </span>
+                      )}
                     </span>
-                    <span className="text-[12px] font-medium uppercase tracking-[0.14em] text-charcoal">
-                      {brand.name}
-                    </span>
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-charcoal/40 transition group-hover:text-accent">
-                      Explore Brand
+
+                    <span className="flex flex-1 flex-col gap-2 p-4 text-left">
+                      <span className="text-[15px] font-semibold tracking-tight text-charcoal">
+                        {brand.name}
+                      </span>
+                      {editorial.category && (
+                        <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
+                          {editorial.category}
+                        </span>
+                      )}
+                      {editorial.statement && (
+                        <span className="text-[13px] font-medium leading-snug text-charcoal/85">
+                          {editorial.statement}
+                        </span>
+                      )}
+                      {editorial.description && (
+                        <span className="line-clamp-2 text-[12px] leading-relaxed text-charcoal-light">
+                          {editorial.description}
+                        </span>
+                      )}
+                      <span className="mt-auto pt-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-charcoal/40 transition group-hover:text-accent">
+                        Explore Brand →
+                      </span>
                     </span>
                   </a>
                 </li>
@@ -127,28 +167,5 @@ export default function BrandHome() {
         </div>
       </footer>
     </div>
-  )
-}
-
-/* Logo：加载失败回退品牌名（不拉伸、不裁切） */
-function BrandLogo({ brand }) {
-  const [failed, setFailed] = useState(false)
-  const src = brand.logoUrl || `/brands/${brand.id}.png`
-
-  if (failed || !src) {
-    return (
-      <span className="text-[13px] font-semibold uppercase tracking-[0.1em] text-charcoal/70">
-        {brand.name}
-      </span>
-    )
-  }
-
-  return (
-    <img
-      src={src}
-      alt={brand.name}
-      onError={() => setFailed(true)}
-      className="max-h-14 w-auto max-w-[160px] object-contain"
-    />
   )
 }
