@@ -1,17 +1,15 @@
 /**
  * Brand Home 的编辑文案
  * ────────────────────
- * 只放「内容」，品牌清单本身仍然完全来自 useBrands() / public.brands。
+ * 只放「内容」，品牌清单仍然完全来自 useBrands() / public.brands。
  * 没有在这里的品牌会退回数据库里的名称 + 中性占位文案，不会崩。
  *
- * 图片：目前 public/brands 只有 9 个 logo，没有品牌封面图；
- * 因此 `cover` 留空 —— 卡片会用中性的占位区域，而不是拿 logo 冒充主视觉。
- * 等有了正式封面图，把 URL 填到对应品牌的 cover 即可。
+ * cover：public/brands/covers/ 下的正式封面图（ccb 为高清 jpg）。
  */
 export const BRAND_EDITORIAL = {
   ccb: {
     category: 'WORKWEAR',
-    statement: 'Confidence in Every Look.',
+    statement: 'Workwear, Without Compromise.',
     description: 'Polished office pieces with an easy, modern silhouette.',
     cover: '/brands/covers/ccb.jpg',
   },
@@ -28,39 +26,39 @@ export const BRAND_EDITORIAL = {
     cover: '/brands/covers/tkn.jpg',
   },
   fs: {
-    category: 'CONTEMPORARY STYLE',
-    statement: 'Express Your Everyday Style.',
-    description: 'Modern everyday pieces with an easy, confident attitude.',
+    category: 'ACTIVEWEAR',
+    statement: 'A Global Lifestyle Symbol Balancing Health, Fashion and Sustainability.',
+    description: 'A global lifestyle label for movement and everyday comfort.',
     cover: '/brands/covers/fs.jpg',
   },
   sdms: {
     category: 'KNITWEAR',
-    statement: 'Comfort Meets Everyday Style.',
+    statement: 'Casual & Stylish, Inclusive & Diverse',
     description: 'Inclusive knitwear designed to feel as good as it looks.',
     cover: '/brands/covers/sdms.jpg',
   },
   wr: {
-    category: 'FEMININE STYLE',
-    statement: 'Feel Good, Look Beautiful.',
-    description: 'Soft, feminine shapes made for real occasions.',
+    category: 'DRESSES',
+    statement: 'Beauty Has No Single Definition — It’s Defined by You.',
+    description: 'Occasion-ready dresses in soft, feminine shapes.',
     cover: '/brands/covers/wr.jpg',
   },
   fy: {
-    category: 'EFFORTLESS STYLE',
-    statement: 'Light, Easy, and Naturally You.',
-    description: 'Uncomplicated pieces that move from desk to weekend.',
+    category: 'EVERYDAY DEMIN',
+    statement: 'Every Movement, Every Breath, Designed for the Body.',
+    description: 'Denim built for ease, from desk to weekend.',
     cover: '/brands/covers/fy.jpg',
   },
   hlm: {
-    category: 'EVERYDAY FASHION',
-    statement: 'Your Style, Your Everyday Story.',
-    description: 'Easy, versatile wardrobe pieces for daily wear.',
+    category: "KID'S WEAR",
+    statement: 'Comfortable, Versatile Clothing for Every Moment of Childhood.',
+    description: 'Play-ready kidswear with soft fabrics and easy fits.',
     cover: '/brands/covers/hlm.avif',
   },
   rct: {
-    category: 'CASUAL STYLE',
-    statement: 'Made for Your Everyday Moments.',
-    description: 'Relaxed staples built for workdays and days off.',
+    category: "MEN'SWEAR",
+    statement: 'One Brand, Every You.',
+    description: 'Modern menswear staples for work and off-duty days.',
     cover: '/brands/covers/rct.jpg',
   },
 }
