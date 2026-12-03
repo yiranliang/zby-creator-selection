@@ -21,7 +21,11 @@ export default function StorefrontRoute() {
   useEffect(() => {
     const sync = () => setSearch(window.location.search)
     window.addEventListener('popstate', sync)
-    return () => window.removeEventListener('popstate', sync)
+    window.addEventListener('sdm:brandscope', sync)
+    return () => {
+      window.removeEventListener('popstate', sync)
+      window.removeEventListener('sdm:brandscope', sync)
+    }
   }, [])
 
   const ids = parseBrandParam(search).ids

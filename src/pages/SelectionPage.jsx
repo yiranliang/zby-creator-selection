@@ -157,6 +157,9 @@ const selectBrand = useCallback((next) => {
   if (enterFromAll) url.searchParams.set('from', 'all')
 
   window.history.replaceState(null, '', url.pathname + url.search)
+
+    /* 范围可能从「有品牌」变成「无品牌」（点 Other Brands）：通知入口分流切回 Home */
+    window.dispatchEvent(new CustomEvent('sdm:brandscope'))
 }, [])
 
   /* 品牌页签：全品牌视图 = 进入该品牌；多品牌视图 = 只在范围内筛选。 */
