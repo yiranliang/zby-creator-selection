@@ -44,7 +44,7 @@ export const BRAND_EDITORIAL = {
     cover: '/brands/covers/wr.jpg',
   },
   fy: {
-    category: 'EVERYDAY DEMIN',
+    category: 'EVERYDAY DENIM',
     statement: 'Every Movement, Every Breath, Designed for the Body.',
     description: 'Denim built for ease, from desk to weekend.',
     cover: '/brands/covers/fy.jpg',
@@ -56,7 +56,7 @@ export const BRAND_EDITORIAL = {
     cover: '/brands/covers/hlm.avif',
   },
   rct: {
-    category: "MEN'SWEAR",
+    category: "MEN'S WEAR",
     statement: 'One Brand, Every You.',
     description: 'Modern menswear staples for work and off-duty days.',
     cover: '/brands/covers/rct.jpg',
