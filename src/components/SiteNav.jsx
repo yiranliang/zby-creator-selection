@@ -840,6 +840,31 @@ export default function SiteNav({
           </DrawerGroup>
         )}
 
+          {/* 标签入口（NEW / BESTSELLER / 节日）：与桌面同一套顺序 */}
+          {[...visibleTags]
+            .sort(
+              (a, b) =>
+                [TAG_VIEW.NEW, TAG_VIEW.BESTSELLER, TAG_VIEW.HOLIDAY].indexOf(a.value) -
+                [TAG_VIEW.NEW, TAG_VIEW.BESTSELLER, TAG_VIEW.HOLIDAY].indexOf(b.value),
+            )
+            .map((item) => (
+              <DrawerItem
+                key={item.value}
+                label={item.label}
+                count={tagCounts[item.value] || 0}
+                active={isActive(item.value)}
+                onClick={() => select(item.value)}
+              />
+            ))}
+          {(tagCounts?.[TAG_VIEW.AMAZON] || 0) > 0 && (
+            <DrawerItem
+              label="AMAZON'S CHOICE"
+              count={tagCounts[TAG_VIEW.AMAZON]}
+              active={isActive(TAG_VIEW.AMAZON)}
+              onClick={() => select(TAG_VIEW.AMAZON)}
+            />
+          )}
+
             <DrawerItem
               label="All products"
               count={total}
