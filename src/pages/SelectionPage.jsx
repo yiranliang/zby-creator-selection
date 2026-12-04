@@ -6,7 +6,7 @@ import { useBrands } from '../hooks/useBrands.js'
 import SiteNav from '../components/SiteNav.jsx'
 import SearchBox from '../components/SearchBox.jsx'
 import ProductGrid from '../components/ProductGrid.jsx'
-import { colourHex } from '../data/colourSwatch.js'
+import { colourSwatchStyle } from '../data/colourSwatch.js'
 import { sizedImage } from '../utils/image.js'
 import ProductDetail from '../components/ProductDetail.jsx'
 import FeaturedSection from '../components/FeaturedSection.jsx'
@@ -1406,7 +1406,7 @@ const visible = useMemo(() => {
                                   ? 'ring-2 ring-charcoal ring-offset-1'
                                   : 'ring-1 ring-charcoal/10 hover:ring-charcoal/40'
                               }`}
-                              style={{ backgroundColor: colourHex(option.name) }}
+                              style={colourSwatchStyle(option.name)}
                             >
                               {/* 悬停气泡：深色圆角 + 小三角，参考独立站的做法 */}
                               <span

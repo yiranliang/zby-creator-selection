@@ -3,7 +3,7 @@ import { Heart, ChevronDown } from './icons.jsx'
 import QuantityStepper from './QuantityStepper.jsx'
 import ProductImage from './ProductImage.jsx'
 import { sizedImage, imageSrcSet, CARD_IMAGE_SIZES } from '../utils/image.js'
-import { colourHex } from '../data/colourSwatch.js'
+import { colourSwatchStyle } from '../data/colourSwatch.js'
 import { PLACEHOLDER_IMAGE, specTypeLabel } from '../utils/variantImage.js'
 import { soldOutSummary } from '../utils/soldOut.js'
 import { listingKnownFor } from '../store/linkStore.js'
@@ -335,7 +335,7 @@ function ProductCard({
               >
                 <span
                   className="block h-full w-full rounded-[4px]"
-                  style={{ backgroundColor: colourHex(colour) }}
+                  style={colourSwatchStyle(colour)}
                 />
                 <span
                   aria-hidden="true"
