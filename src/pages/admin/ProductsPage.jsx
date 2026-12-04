@@ -3163,6 +3163,8 @@ function ImportPreviewDialog({
   onHideNewSkusChange,
   brand,
   onBrandChange,
+  brandLocked = false,
+  lockedBrandName = '',
   brands,
   onCancel,
   onConfirm,
@@ -3233,8 +3235,8 @@ function ImportPreviewDialog({
             onChange={onBrandChange}
           />
           <p className="mt-1 text-[10px] leading-relaxed text-charcoal-light/70">
-            {brandId
-              ? `已锁定为「${brandName(brandId)}」：本页新增/导入的商品都属于这个品牌。`
+              {brandLocked
+              ? `已锁定为「${lockedBrandName || brandName(brand)}」：本页新增/导入的商品都属于这个品牌。`
               : '只作用于新货号；已有货号不会被改品牌。表格第 7 列写了品牌缩写（如 fs）时以表格为准。'}
           </p>
         </div>
