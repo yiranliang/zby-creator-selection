@@ -8,8 +8,8 @@ import StaffAccess from '../components/StaffAccess.jsx'
 /**
  * Brand Home（无品牌参数时的入口页）
  * ────────────────────────────────
- * Editorial 布局：Hero（左文右图）+ 三列品牌卡片。
- * 数据：品牌清单 useBrands()；编辑文案 src/data/brandEditorial.js（按 id 取，可缺省）。
+ * Typography-led Hero（无图片）+ 三列品牌卡片。
+ * 数据：品牌清单 useBrands()；文案 src/data/brandEditorial.js（按 id 取，可缺省）。
  * 不挂载商品列表，也不触发目录查询。
  */
 export default function BrandHome() {
@@ -35,50 +35,65 @@ export default function BrandHome() {
 
   const total = String(brands.length).padStart(2, '0')
 
+  const scrollToBrands = () => {
+    document.getElementById('explore-brands')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
   return (
     <div className="min-h-screen bg-cream">
-      <main className="mx-auto w-full max-w-[1440px] px-5 py-8 sm:px-8 sm:py-12">
-        {/* ── Hero ── */}
-        <section className="ds-hero grid items-center gap-8 lg:grid-cols-[45fr_55fr] lg:gap-12">
-          <div className="max-w-xl">
-            <div className="mb-6 leading-tight">
-              <div className="text-[20px] font-semibold tracking-[0.03em] text-charcoal sm:text-[22px]">
-                ZBY Group
-              </div>
-              <div className="mt-1 text-[11px] font-medium uppercase tracking-[0.16em] text-charcoal-light/70">
-                Creator Selection
-              </div>
+      <main className="mx-auto w-full max-w-[1440px] px-5 sm:px-8">
+        {/* ── Hero：纯排版 + 超大数字 ── */}
+        <section className="ds-hero relative border-b border-charcoal/[0.08] pb-6 pt-8 sm:pb-8 sm:pt-10">
+          <div className="leading-tight">
+            <div className="text-[20px] font-semibold tracking-[0.03em] text-charcoal sm:text-[22px]">
+              ZBY Group
             </div>
-            <h1 className="text-[34px] font-semibold leading-[1.05] tracking-tight text-charcoal sm:text-[40px] lg:text-[46px]">
-              A WORLD OF STYLE.
-            </h1>
-            <p className="mt-4 text-[15px] leading-relaxed text-charcoal-light sm:text-[16px]">
-              Discover the brands behind your next great outfit.
-            </p>
-            <p className="mt-6 text-[11px] font-medium uppercase tracking-[0.2em] text-charcoal/45">
-              {total || '09'} Brands · One Creator Destination
-            </p>
+            <div className="mt-1 text-[11px] font-medium uppercase tracking-[0.16em] text-charcoal-light/70">
+              Creator Selection
+            </div>
           </div>
 
-          <div className="relative">
-            <div className="flex justify-center">
-              <img
-                src="/brands/covers/brandvisual.jpg"
-                alt="ZBY Group brand editorial"
-                className="h-auto max-h-[300px] w-full rounded-[8px] object-contain sm:max-h-[380px] lg:max-h-[460px]"
-              />
+          <div className="mt-8 flex flex-col gap-4 sm:mt-10 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-[720px]">
+              <h1 className="text-[38px] font-semibold leading-[1.02] tracking-tight text-charcoal sm:text-[52px] lg:text-[62px]">
+                A WORLD OF STYLE.
+              </h1>
+              <p className="mt-4 text-[15px] leading-relaxed text-charcoal-light sm:text-[16px]">
+                Discover the brands behind your next great outfit.
+              </p>
             </div>
+
+            {/* 超大数字：低对比度辅助视觉，品牌数量动态 */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none select-none text-[110px] font-light leading-none tracking-tight text-[#E8E1D8] sm:text-[150px] lg:text-[200px]"
+            >
+              {total}
+            </div>
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 sm:mt-10">
+            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-charcoal/45">
+              {total} Brands · One Creator Destination
+            </p>
+            <button
+              type="button"
+              onClick={scrollToBrands}
+              className="text-[11px] font-medium uppercase tracking-[0.18em] text-charcoal/50 transition hover:text-charcoal"
+            >
+              Scroll to Explore ↓
+            </button>
           </div>
         </section>
 
         {/* ── Brand grid ── */}
-        <section className="mt-12 sm:mt-16">
+        <section id="explore-brands" className="scroll-mt-6 pb-10 pt-6 sm:pb-14 sm:pt-8">
           <div className="flex items-baseline justify-between gap-4">
             <h2 className="text-[12px] font-semibold uppercase tracking-[0.18em] text-charcoal/70">
               Explore Our Brands
             </h2>
             <span className="text-[11px] tabular-nums tracking-[0.16em] text-charcoal/35">
-              01 — {total || '09'}
+              01 — {total}
             </span>
           </div>
 
@@ -190,7 +205,7 @@ export default function BrandHome() {
         </section>
       </main>
 
-      <footer className="mt-4 border-t border-charcoal/[0.07] px-5 py-6 text-center sm:px-8">
+      <footer className="border-t border-charcoal/[0.07] px-5 py-6 text-center sm:px-8">
         <p className="text-[11px] text-charcoal-light/60">
           For ZBY internal creators only. Please do not share without permission.
         </p>
