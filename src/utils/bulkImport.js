@@ -483,7 +483,13 @@ export async function executeImport(plan, deps = {}) {
       stats.created++
       written.add(row.sku)
     } catch (error) {
-      stats.skipped.push({ sku: row.sku, error: error?.message || String(error) })
+      const message = String(error?.message || error)
+      stats.skipped.push({
+        sku: row.sku,
+        error: /duplicate key|products_sku_unique|23505/i.test(message)
+          ? '这个货号在商品库里已经存在（可能属于其他品牌），已跳过；刷新后再导入会按已有货号合并'
+          : message,
+      })
     }
     step('create')
   }

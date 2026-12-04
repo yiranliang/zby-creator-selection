@@ -1492,14 +1492,17 @@ export default function ProductsPage() {
     if (!importSheet) return null
     return planImport({
       grid: importSheet.grid,
-      dbProducts: products,
+      /* 必须用**全库**商品做去重：货号在整个 products 表里唯一，
+       * 只看当前品牌会把别的品牌已有的货号当成新货号，
+       * 插入时撞 products_sku_unique（duplicate key）。 */
+      dbProducts: allProducts,
       existingAsins: asinMap,
       hideNew: hideNewSkus,
       brandId: brandId || importBrand,
       brandLocked: Boolean(brandId),
       knownBrands: brands.map((entry) => entry.id),
     })
-  }, [importSheet, products, asinMap, hideNewSkus, importBrand, brands])
+  }, [importSheet, allProducts, asinMap, hideNewSkus, importBrand, brands])
 
   const handleImportFile = async (event) => {
     const file = event.target.files?.[0]
