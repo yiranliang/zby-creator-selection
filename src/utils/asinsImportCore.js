@@ -124,6 +124,14 @@ export const HEADER_HINTS = [
 /** ASIN 的形状：10 位大写字母/数字。写错的值只是不写，不否决整条变体。 */
 const ASIN_SHAPE = /^[A-Z0-9]{10}$/
 
+/** 去空格/连字符后再校验：从 Excel 复制的 ASIN 常带 `B0C-1JS8-VJ4` 这种分隔符。 */
+function normaliseAsinCell(value) {
+  return String(value ?? '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+}
+
+
 export function readTable(rows, { allowMissingAsin = false } = {}) {
   const grid = Array.isArray(rows) ? rows : []
   const header = (grid[0] || []).map((cell) => fold(cell).toLowerCase())
@@ -143,7 +151,15 @@ export function readTable(rows, { allowMissingAsin = false } = {}) {
       continue
     }
 
-    const [sku, rawAsin, colour, size] = cells
+    const col = {
+      sku: columnIndex(header, 'sku', 0),
+      asin: columnIndex(header, 'asin', 1),
+      colour: columnIndex(header, 'colour', 2),
+      size: columnIndex(header, 'size', 3),
+    }
+    const [sku, rawAsin, colour, size] = [col.sku, col.asin, col.colour, col.size].map(
+      (index) => cells[index] ?? '',
+    )
     const missing = []
     if (!sku) missing.push('货号')
     if (!allowMissingAsin && !rawAsin) missing.push('ASIN')
@@ -162,8 +178,8 @@ export function readTable(rows, { allowMissingAsin = false } = {}) {
       continue
     }
 
-    const asin = rawAsin.toUpperCase()
-    if (!/^[A-Z0-9]{10}$/.test(asin)) {
+    const asin = normaliseAsinCell(rawAsin)
+    if (!ASIN_SHAPE.test(asin)) {
       rejected.push({ row: rowNumber, reason: `ASIN 格式不对（${asin.length} 位）`, cells })
       continue
     }
@@ -581,6 +597,28 @@ export function findHeaderRow(grid, hints = HEADER_HINTS) {
 }
 
 /**
+ * 按表头名找列号。老表格（4 列）列序固定为 货号/ASIN/颜色/尺寸，
+ * 但运营导出的表常把 ASIN 放最后（货号/颜色/尺寸/ASIN），
+ * 按列序强读会把颜色当 ASIN，于是每行都报"ASIN 格式不对"。
+ * 找到就用表头，找不到才退回原来的列序。
+ */
+const COLUMN_ALIASES = {
+  sku: ['货号', 'sku', '货品编号', '商品编码'],
+  asin: ['asin', 'asin码', 'asin号'],
+  colour: ['颜色', 'colour', 'color'],
+  size: ['尺寸', 'size', '尺码'],
+  image: ['图片', 'image', '图片链接'],
+  title: ['标题', 'title', '商品标题'],
+  brand: ['品牌', 'brand'],
+}
+
+function columnIndex(header, key, fallback) {
+  const names = COLUMN_ALIASES[key]
+  const index = header.findIndex((cell) => names.some((name) => cell === name || cell.includes(name)))
+  return index >= 0 ? index : fallback
+}
+
+/**
  * 判定形态：'tabular' | 'staircase'
  *
  * 只看表头下面 40 行、前 6 列：一行里有 2 个以上非空单元格 → 平铺；
@@ -706,11 +744,21 @@ export function readSheet(grid, { allowMissingAsin = true, layout } = {}) {
 
   for (let i = headerRow + 1; i < rows.length; i += 1) {
     const row = rows[i] || []
-    const cells = [row[0], row[1], row[2], row[3]].map((cell) => fold(cell))
-    const image = /^https?:\/\//i.test(fold(row[4])) ? fold(row[4]) : ''
-    const title = fold(row[5])
-    /* 第 7 列（可选）「品牌」：写缩写，如 fs / ctg。空 = 用导入弹窗里选的品牌。 */
-    const brand = fold(row[6])
+    /* 列序优先按表头找：运营的表常是 货号/颜色/尺寸/ASIN，
+     * 强读第 2 列会把颜色当 ASIN（每行都报格式错）。 */
+    const col = {
+      sku: columnIndex(header, 'sku', 0),
+      asin: columnIndex(header, 'asin', 1),
+      colour: columnIndex(header, 'colour', 2),
+      size: columnIndex(header, 'size', 3),
+      image: columnIndex(header, 'image', 4),
+      title: columnIndex(header, 'title', 5),
+      brand: columnIndex(header, 'brand', 6),
+    }
+    const cells = [col.sku, col.asin, col.colour, col.size].map((index) => fold(row[index]))
+    const image = /^https?:\/\//i.test(fold(row[col.image])) ? fold(row[col.image]) : ''
+    const title = fold(row[col.title])
+    const brand = fold(row[col.brand])
 
     if (cells.every((cell) => isBlankCell(cell)) && !image && !title) {
       blankRows += 1
@@ -729,7 +777,7 @@ export function readSheet(grid, { allowMissingAsin = true, layout } = {}) {
       continue
     }
 
-    const asin = rawAsin && rawAsin !== PIVOT_BLANK ? rawAsin.toUpperCase() : ''
+    const asin = rawAsin && rawAsin !== PIVOT_BLANK ? normaliseAsinCell(rawAsin) : ''
     const asinValid = !asin || ASIN_SHAPE.test(asin)
     if (!asin && !allowMissingAsin) {
       rejected.push({ row: i + 1, reason: '缺少 ASIN', cells })
