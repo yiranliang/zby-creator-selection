@@ -41,7 +41,7 @@ export default function Modal({ open, onClose, children, title, maxWidth = 'max-
 
       {/* 内容容器 */}
       <div
-        className={`relative z-10 max-h-[92vh] w-full ${maxWidth} animate-slide-up overflow-hidden rounded-t-3xl bg-cream shadow-2xl sm:animate-scale-in sm:rounded-3xl`}
+        className={`relative z-10 max-h-[92vh] w-full ${maxWidth} animate-slide-up overflow-y-auto overscroll-contain rounded-t-3xl bg-cream shadow-2xl sm:animate-scale-in sm:rounded-3xl`}
       >
         {children}
       </div>

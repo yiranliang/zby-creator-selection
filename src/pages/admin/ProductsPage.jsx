@@ -3418,7 +3418,7 @@ function ImportPreviewDialog({
           </span>
         </label>
 
-        <div className="mt-5 flex gap-2">
+        <div className="sticky bottom-0 -mx-5 mt-5 flex gap-2 border-t border-charcoal/10 bg-cream px-5 pb-4 pt-3 sm:-mx-6 sm:px-6">
           <button
             type="button"
             onClick={onCancel}
