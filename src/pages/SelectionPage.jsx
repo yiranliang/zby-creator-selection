@@ -1213,11 +1213,11 @@ const visible = useMemo(() => {
             onToggle={() => toggleSection('brand')}
           />
           {sidebarOpen.brand !== false && (
-            <nav className="mt-2 space-y-1 pl-3">
+            <nav className="mt-1.5 space-y-0.5 pl-1">
               <button
                 type="button"
                 onClick={() => setActiveBrandFilter(null)}
-                className={`flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[13px] ${
+                className={`flex w-full items-baseline justify-between gap-2 py-1.5 text-left text-[14px] ${
                     !activeBrandFilter ? 'font-medium text-charcoal' : 'text-charcoal/65 hover:text-charcoal'
                   }`}
               >
@@ -1231,7 +1231,7 @@ const visible = useMemo(() => {
                     key={id}
                     type="button"
                     onClick={() => setActiveBrandFilter(active ? null : id)}
-                    className={`flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[13px] ${
+                    className={`flex w-full items-baseline justify-between gap-2 py-1.5 text-left text-[14px] ${
                         active ? 'font-medium text-charcoal' : 'text-charcoal/65 hover:text-charcoal'
                       }`}
                   >
@@ -1253,11 +1253,11 @@ const visible = useMemo(() => {
                     onToggle={() => toggleSection('discount')}
                   />
                   {sidebarOpen.discount && (
-                  <nav className="mt-2 space-y-1 pl-3">
+                  <nav className="mt-1.5 space-y-0.5 pl-1">
                     <button
                       type="button"
                       onClick={() => onPickDealBucket?.('all')}
-                      className={`flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[13px] ${
+                      className={`flex w-full items-baseline justify-between gap-2 py-1.5 text-left text-[14px] ${
                         !dealBucket ? 'font-medium text-charcoal' : 'text-charcoal/65 hover:text-charcoal'
                       }`}
                     >
@@ -1268,7 +1268,7 @@ const visible = useMemo(() => {
                         key={bucket.id}
                         type="button"
                         onClick={() => onPickDealBucket?.(bucket.id)}
-                        className={`flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[13px] ${
+                        className={`flex w-full items-baseline justify-between gap-2 py-1.5 text-left text-[14px] ${
                           dealBucket === bucket.id
                             ? 'font-medium text-charcoal'
                             : 'text-charcoal/65 hover:text-charcoal'
@@ -1288,7 +1288,7 @@ const visible = useMemo(() => {
               {/* 秒杀视图：按折后价区间筛选 */}
               {(isDeals || isCampaign) && (
                 <div className="mt-7">
-                  <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-charcoal">
+                  <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-charcoal">
                     Price
                   </p>
                   <div className="mt-2 flex items-center gap-1 pl-3 text-[12px] text-charcoal/60">
@@ -1321,11 +1321,11 @@ const visible = useMemo(() => {
                 onToggle={() => toggleSection('category')}
               />
               {sidebarOpen.category && (
-                <nav className="mt-2 space-y-1 pl-3">
+                <nav className="mt-1.5 space-y-0.5 pl-1">
                   <button
                     type="button"
                     onClick={() => handleViewChange('All')}
-                    className={`flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[13px] transition ${
+                    className={`flex w-full items-baseline justify-between gap-2 py-1.5 text-left text-[14px] transition ${
                       activeCategory === 'All'
                         ? 'font-medium text-charcoal'
                         : 'text-charcoal/70 hover:text-charcoal'
@@ -1347,7 +1347,7 @@ const visible = useMemo(() => {
                             setOpenGroups((current) => ({ ...current, [group.title]: !open }))
                           }
                           aria-expanded={open}
-                          className="flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[13px] font-normal text-charcoal"
+                          className="flex w-full items-baseline justify-between gap-2 py-1.5 text-left text-[14px] font-normal text-charcoal"
                         >
                           <span className="truncate capitalize">{group.title}</span>
                           <span className="shrink-0 text-[11px] tabular-nums text-charcoal/45">
@@ -1361,7 +1361,7 @@ const visible = useMemo(() => {
                                 key={item.name}
                                 type="button"
                                 onClick={() => handleViewChange(item.name)}
-                                className={`flex w-full items-baseline justify-between gap-2 py-0.5 text-left text-[12px] transition ${
+                                className={`flex w-full items-baseline justify-between gap-2 py-1 text-left text-[13px] transition ${
                                   activeCategory === item.name
                                     ? 'font-medium text-charcoal'
                                     : 'text-charcoal/60 hover:text-charcoal'
@@ -1726,7 +1726,7 @@ const visible = useMemo(() => {
         <div className="mx-auto flex w-full max-w-[88rem] gap-8 px-5 sm:px-8 lg:px-10">
           {/* 左侧分类栏：只有 PC 显示；手机上分类在抽屉里 */}
           {!isFeaturedView && activeCategory !== TAG_VIEW.BESTSELLER && (
-          <aside className="hidden w-44 shrink-0 lg:block">
+          <aside className="hidden w-60 shrink-0 lg:block">
             <div className="sticky top-[calc(var(--site-nav-h,7rem)+1.25rem)] pb-10">
               {sidebarFilters}
             </div>
