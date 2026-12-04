@@ -547,15 +547,20 @@ const {
     return Object.keys(categoryCounts)
       .filter((name) => (categoryScopeCounts[name] || 0) > 0)
       .filter((name) => !hiddenCategorySet.has(name))
-      /* 点进某个分组（如 TRENDING / TOPS）后，侧栏只列这个分组下的分类，
-       * 否则会出现"看的是 Trending，侧栏却在列 Pullover/Cardigans"的错位。 */
-      .filter((name) => {
-        if (typeof activeCategory !== 'string' || !activeCategory.startsWith('group:')) return true
-        const group = activeCategory.slice('group:'.length)
-        return String(categoryGroups?.[name] || '') === group
-      })
       .sort((a, b) => rank(a) - rank(b))
-  }, [categoryScopeCounts, categoryOrder, hiddenCategorySet, activeCategory, categoryGroups])
+  }, [categoryScopeCounts, categoryOrder, hiddenCategorySet])
+
+  /* 顶部导航的分类清单：**永远完整**，不随当前分组 / 分类收窄，
+   * 否则点进一个分组后其他分组入口会消失。侧栏才是按分组收窄的那个。 */
+  const navCategoryList = categoryList
+
+  /* 侧栏：点进某个分组（如 TRENDING / TOPS）后，只列这个分组下的分类，
+   * 否则会出现"看的是 Trending，侧栏却在列 Pullover/Cardigans"的错位。 */
+  const sidebarCategoryList = useMemo(() => {
+    if (typeof activeCategory !== 'string' || !activeCategory.startsWith('group:')) return categoryList
+    const group = activeCategory.slice('group:'.length)
+    return categoryList.filter((name) => String(categoryGroups?.[name] || '') === group)
+  }, [categoryList, activeCategory, categoryGroups])
 
   /* 侧栏两级：先分组、后分类。分组顺序取后台设置里的 categoryGroupOrder。 */
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -567,7 +572,7 @@ const {
     const order = Array.isArray(categoryGroupOrder) ? categoryGroupOrder : []
     const map = categoryGroups || {}
     const byGroup = new Map()
-    for (const name of categoryList) {
+    for (const name of sidebarCategoryList) {
       const count = categoryCounts?.[name] || 0
       if (!count) continue
       const title = map[name] || "Other"
@@ -583,7 +588,7 @@ const {
       return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib)
     })
     return list
-  }, [categoryList, categoryGroups, categoryGroupOrder, categoryCounts])
+  }, [sidebarCategoryList, categoryGroups, categoryGroupOrder, categoryCounts])
 
   /** 所有入口都是单选：换视图 = 换 activeCategory。 */
   const handleViewChange = (value) => {
@@ -1528,7 +1533,7 @@ const visible = useMemo(() => {
           brands={brandList}
           brandIds={brandIds}
           onBrandChange={selectBrand}
-          categories={categoryList}
+          categories={navCategoryList}
         categoryGroups={categoryGroups}
         categoryGroupOrder={categoryGroupOrder}
           categoryCounts={categoryCounts}
