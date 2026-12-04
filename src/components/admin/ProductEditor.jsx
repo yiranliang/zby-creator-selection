@@ -1317,20 +1317,21 @@ export default function ProductEditor({
 
             {/* 多分类：主分类在上面（Category），这里只放"另外还属于哪些"。 */}
             <Field
-              label="同时归入"
+        label={(draft.extraCategories || []).length === 0 && !extraPickerOpen ? '' : '同时归入'}
               hint=""
             >
               {(draft.extraCategories || []).length === 0 && !extraPickerOpen ? (
-                <p className="text-[12px] leading-relaxed text-charcoal-light/60">
+                <div className="flex items-center gap-3">
+                  <span className="text-[12px] text-charcoal-light">同时归入</span>
 
                   <button
                     type="button"
                     onClick={() => setExtraPickerOpen(true)}
-                    className="ml-2 text-[12px] text-charcoal/60 underline underline-offset-2 transition hover:text-charcoal"
+                    className="text-[12px] text-charcoal/60 underline underline-offset-2 transition hover:text-charcoal"
                   >
                     添加
                   </button>
-                </p>
+                </div>
               ) : (
                 <div className="flex flex-wrap items-center gap-1.5">
                   {(draft.extraCategories || []).map((name) => (
@@ -1861,12 +1862,6 @@ export default function ProductEditor({
               })}
             </div>
 
-            {variantCount > 0 && (
-              <p className="mt-2 text-[12px] text-charcoal/55">
-                {variantCount} colour {variantCount === 1 ? 'photo' : 'photos'} set · these
-                swap on the storefront when a creator picks that colour.
-              </p>
-            )}
           </div>
           </div>
           {/* ── ASIN column: the block that must not be missed ──
@@ -2599,9 +2594,6 @@ function AccSection({ hasAcc, accId, onChange, columnMissing }) {
         </button>
       </div>
 
-      {!open && !hasAcc && (
-        <p className="px-3 pb-2.5 text-[12px] leading-relaxed text-charcoal/45"></p>
-      )}
 
       {open && (
         <div className="space-y-2.5 border-t border-charcoal/20 px-3 py-3">
