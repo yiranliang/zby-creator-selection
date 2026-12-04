@@ -43,7 +43,7 @@ export default function BrandHome() {
     <div className="min-h-screen bg-cream">
       <main className="mx-auto w-full max-w-[1440px] px-5 sm:px-8">
         {/* ── Hero：纯排版 + 超大数字 ── */}
-        <section className="ds-hero relative border-b border-charcoal/[0.08] pb-6 pt-8 sm:pb-8 sm:pt-10">
+        <section className="ds-hero relative border-b border-charcoal/[0.08] pb-5 pt-7 sm:pb-6 sm:pt-8">
           <div className="leading-tight">
             <div className="text-[20px] font-semibold tracking-[0.03em] text-charcoal sm:text-[22px]">
               ZBY Group
@@ -53,7 +53,7 @@ export default function BrandHome() {
             </div>
           </div>
 
-          <div className="mt-8 flex flex-col gap-4 sm:mt-10 lg:flex-row lg:items-end lg:justify-between">
+          <div className="mt-6 flex flex-col gap-4 sm:mt-7">
             <div className="max-w-[720px]">
               <h1 className="text-[38px] font-semibold leading-[1.02] tracking-tight text-charcoal sm:text-[52px] lg:text-[62px]">
                 A WORLD OF STYLE.
@@ -63,16 +63,9 @@ export default function BrandHome() {
               </p>
             </div>
 
-            {/* 超大数字：低对比度辅助视觉，品牌数量动态 */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none select-none text-[110px] font-light leading-none tracking-tight text-[#E8E1D8] sm:text-[150px] lg:text-[200px]"
-            >
-              {total}
-            </div>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 sm:mt-10">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 sm:mt-7">
             <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-charcoal/45">
               {total} Brands · One Creator Destination
             </p>
