@@ -32,20 +32,21 @@ alter table public.category_groups
 update public.category_groups set brand_id = 'sdms' where brand_id is null;
 alter table public.category_groups alter column brand_id set not null;
 
--- ── 2. 拆掉 products.category 单列外键 ─────────────────────
+-- ── 2. 拆掉所有指向 categories(name) 的单列外键 ──────────
+-- products / product_categories 都依赖 categories_pkey；
+-- 直接 drop pkey 会被它们挡住（2BP01），所以先把外键逐个删掉。
 do $$
 declare
-  fk text;
+  rec record;
 begin
-  select conname into fk
-  from pg_constraint
-  where conrelid = 'public.products'::regclass
-    and contype = 'f'
-    and pg_get_constraintdef(oid) ilike '%references public.categories%';
-
-  if fk is not null then
-    execute format('alter table public.products drop constraint %I', fk);
-  end if;
+  for rec in
+    select conrelid::regclass as tbl, conname
+    from pg_constraint
+    where contype = 'f'
+      and confrelid = 'public.categories'::regclass
+  loop
+    execute format('alter table %s drop constraint %I', rec.tbl, rec.conname);
+  end loop;
 end $$;
 
 -- ── 3. 主键 → (brand_id, name) ─────────────────────────────
@@ -87,7 +88,9 @@ from public.products p
 where p.category is not null
 on conflict (brand_id, name) do nothing;
 
--- ── 5. 复合外键 ────────────────────────────────────────────
+-- ── 5. 复合外键（只给 products）────────────────────────────
+-- product_categories 没有 brand_id，且它的 category 只是"额外归属"的名字，
+-- 这里不重建外键：避免为了它再加一列/改一堆写入逻辑。
 do $$
 begin
   if not exists (
