@@ -29,6 +29,7 @@ import { useAmazonLinks } from '../hooks/useAmazonLinks.js'
 import { getInfluencerRef } from '../utils/storage.js'
 import { generateCodeFromLines, saveRecord } from '../utils/code.js'
 import { UNCATEGORISED, loadProducts, getCatalogueError, isCatalogueLight } from '../store/productStore.js'
+import { setSettingsBrand } from '../utils/settingsStore.js'
 import { amazonUrlFor, listingKnownFor } from '../store/linkStore.js'
 import {
   useCategories,
@@ -415,6 +416,11 @@ const {
   /* 品牌范围由 URL 决定；activeBrandFilter 只是"在这个范围里看哪个品牌"。
    * 只影响商品与数量，不改 URL、顶部 logo、分类导航或页面类型。 */
   const [activeBrandFilter, setActiveBrandFilter] = useState(null)
+
+  /* 设置按品牌隔离：单品牌用该品牌的值，多品牌/全品牌回全局默认。 */
+  useEffect(() => {
+    setSettingsBrand(brandIds.length === 1 ? brandIds[0] : '')
+  }, [brandIds.join(',')])
   useEffect(() => {
     setActiveBrandFilter(null)
   }, [brandIds.join(",")])

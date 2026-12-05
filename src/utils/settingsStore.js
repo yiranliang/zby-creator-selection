@@ -47,6 +47,92 @@ const DEFAULTS = {
 }
 
 let cache = { ...DEFAULTS }
+
+/* 品牌级覆盖：settings 表按 key 前缀区分（brand:fs:deals_tab_label）。
+ * 没有前缀的行是全局默认；某品牌没设置时自动回退到全局值。
+ * 读一次全表即可，切品牌不重新请求。 */
+let rowsByKey = new Map()
+let settingsBrand = ''
+
+export function setSettingsBrand(brandId) {
+  const next = String(brandId || '').trim()
+  if (next === settingsBrand) return
+  settingsBrand = next
+  cache = buildSettings(rowsByKey, settingsBrand)
+  notify()
+}
+
+function scopedKey(key) {
+  return settingsBrand ? `brand:${settingsBrand}:${key}` : key
+}
+
+/** settings 表的一行 → 对象字段（全局与品牌覆盖共用）。 */
+function applyValue(next, key, value) {
+  if (key === SETTING_KEYS.dealsTabLabel) next.dealsTabLabel = normaliseDealsTabLabel(value)
+  if (key === SETTING_KEYS.holidayLabel) next.holidayLabel = normaliseHolidayLabel(value)
+  if (key === SETTING_KEYS.bestsellerLimit) {
+    const limit = Math.trunc(Number(value))
+    next.bestsellerLimit = Number.isFinite(limit) && limit > 0 ? Math.min(limit, 200) : 20
+  }
+  if (key === SETTING_KEYS.hiddenCategories) {
+    try {
+      const parsed = JSON.parse(value || '[]')
+      next.hiddenCategories = Array.isArray(parsed)
+        ? parsed.map((name) => String(name ?? '').trim()).filter(Boolean)
+        : []
+    } catch {
+      next.hiddenCategories = []
+    }
+  }
+  if (key === SETTING_KEYS.hiddenTags) {
+    try {
+      const parsed = JSON.parse(value || '[]')
+      next.hiddenTags = Array.isArray(parsed)
+        ? parsed.map((name) => String(name ?? '').trim()).filter(Boolean)
+        : []
+    } catch {
+      next.hiddenTags = []
+    }
+  }
+  if (key === SETTING_KEYS.hiddenGroups) {
+    try {
+      const parsed = JSON.parse(value || '[]')
+      next.hiddenGroups = Array.isArray(parsed)
+        ? parsed.map((name) => String(name ?? '').trim()).filter(Boolean)
+        : []
+    } catch {
+      next.hiddenGroups = []
+    }
+  }
+  if (key === SETTING_KEYS.navTags) {
+    try {
+      const parsed = JSON.parse(value || '[]')
+      next.navTags = Array.isArray(parsed)
+        ? parsed
+            .map((item) => ({ name: String(item?.name ?? '').trim(), show: item?.show !== false }))
+            .filter((item) => item.name)
+        : []
+    } catch {
+      next.navTags = []
+    }
+  }
+}
+
+/** 先套全局值，再用 brand:<id>: 前缀覆盖。 */
+function buildSettings(rows, brandId) {
+  const next = { ...DEFAULTS }
+  const prefix = brandId ? `brand:${brandId}:` : ''
+
+  for (const [key, value] of rows) {
+    if (!key.startsWith('brand:')) applyValue(next, key, value)
+  }
+  if (prefix) {
+    for (const [key, value] of rows) {
+      if (key.startsWith(prefix)) applyValue(next, key.slice(prefix.length), value)
+    }
+  }
+  return next
+}
 /* 'idle' → 还没请求；'loading'；'ready'（含"表不存在、用默认值"）；
  * 'missing' 单列出来，是因为后台要据此提示"先跑 12-settings.sql"。 */
 let status = isConfigured ? 'idle' : 'ready'
@@ -101,67 +187,8 @@ export async function loadSettings({ silent = false } = {}) {
       return cache
     }
 
-    const next = { ...DEFAULTS }
-    for (const row of data || []) {
-      if (row?.key === SETTING_KEYS.dealsTabLabel) {
-        /* 库里存空字符串 = 默认名（`normaliseDealsTabLabel` 负责这件事）。 */
-        next.dealsTabLabel = normaliseDealsTabLabel(row.value)
-      }
-      if (row?.key === SETTING_KEYS.bestsellerLimit) {
-        const limit = Math.trunc(Number(row.value))
-        next.bestsellerLimit = Number.isFinite(limit) && limit > 0 ? Math.min(limit, 200) : 20
-      }
-      if (row?.key === SETTING_KEYS.hiddenCategories) {
-        try {
-          const parsed = JSON.parse(row.value || '[]')
-          next.hiddenCategories = Array.isArray(parsed)
-            ? parsed.map((name) => String(name ?? '').trim()).filter(Boolean)
-            : []
-        } catch {
-          next.hiddenCategories = []
-        }
-      }
-      if (row?.key === SETTING_KEYS.hiddenTags) {
-        try {
-          const parsed = JSON.parse(row.value || '[]')
-          next.hiddenTags = Array.isArray(parsed)
-            ? parsed.map((name) => String(name ?? '').trim()).filter(Boolean)
-            : []
-        } catch {
-          next.hiddenTags = []
-        }
-      }
-      if (row?.key === SETTING_KEYS.hiddenGroups) {
-        try {
-          const parsed = JSON.parse(row.value || '[]')
-          next.hiddenGroups = Array.isArray(parsed)
-            ? parsed.map((name) => String(name ?? '').trim()).filter(Boolean)
-            : []
-        } catch {
-          next.hiddenGroups = []
-        }
-      }
-      if (row?.key === SETTING_KEYS.navTags) {
-        try {
-          const parsed = JSON.parse(row.value || '[]')
-          next.navTags = Array.isArray(parsed)
-            ? parsed
-                .map((item) => ({
-                  name: String(item?.name ?? '').trim(),
-                  show: item?.show !== false,
-                }))
-                .filter((item) => item.name)
-            : []
-        } catch {
-          next.navTags = []
-        }
-      }
-      if (row?.key === SETTING_KEYS.holidayLabel) {
-        next.holidayLabel = normaliseHolidayLabel(row.value)
-      }
-    }
-
-    cache = next
+    rowsByKey = new Map((data || []).map((row) => [String(row?.key ?? ''), row?.value ?? '']))
+    cache = buildSettings(rowsByKey, settingsBrand)
     status = 'ready'
     notify()
     return cache
@@ -192,7 +219,7 @@ export async function setDealsTabLabel(value) {
     .from('settings')
     .upsert(
       {
-        key: SETTING_KEYS.dealsTabLabel,
+        key: scopedKey(SETTING_KEYS.dealsTabLabel),
         value: label,
         updated_at: new Date().toISOString(),
       },
@@ -208,7 +235,8 @@ export async function setDealsTabLabel(value) {
     throw new Error(error.message)
   }
 
-  cache = { ...cache, dealsTabLabel: label }
+  rowsByKey.set(scopedKey(SETTING_KEYS.dealsTabLabel), label)
+  cache = buildSettings(rowsByKey, settingsBrand)
   status = 'ready'
   notify()
   return label
@@ -230,7 +258,7 @@ export async function setHolidayLabel(value) {
     .from('settings')
     .upsert(
       {
-        key: SETTING_KEYS.holidayLabel,
+        key: scopedKey(SETTING_KEYS.holidayLabel),
         value: label,
         updated_at: new Date().toISOString(),
       },
@@ -246,7 +274,8 @@ export async function setHolidayLabel(value) {
     throw new Error(error.message)
   }
 
-  cache = { ...cache, holidayLabel: label }
+  rowsByKey.set(scopedKey(SETTING_KEYS.holidayLabel), label)
+  cache = buildSettings(rowsByKey, settingsBrand)
   status = 'ready'
   notify()
   return label
@@ -264,6 +293,8 @@ export async function resetHolidayLabel() {
 
 /* 测试用：把缓存塞回默认值（不触网）。 */
 export function __resetSettingsForTests() {
+  rowsByKey = new Map()
+  settingsBrand = ''
   cache = { ...DEFAULTS }
   status = 'ready'
   notify()
@@ -277,9 +308,10 @@ export async function setBestsellerLimit(value) {
   const client = requireClient()
   const { error } = await client
     .from('settings')
-    .upsert({ key: SETTING_KEYS.bestsellerLimit, value: String(limit) }, { onConflict: 'key' })
+    .upsert({ key: scopedKey(SETTING_KEYS.bestsellerLimit), value: String(limit) }, { onConflict: 'key' })
   if (error) throw new Error(error.message)
-  cache = { ...cache, bestsellerLimit: limit }
+  rowsByKey.set(scopedKey(SETTING_KEYS.bestsellerLimit), String(limit))
+  cache = buildSettings(rowsByKey, settingsBrand)
   notify()
   return limit
 }
@@ -302,9 +334,10 @@ export async function setNavTags(names) {
   const client = requireClient()
   const { error } = await client
     .from('settings')
-    .upsert({ key: SETTING_KEYS.navTags, value: JSON.stringify(list) }, { onConflict: 'key' })
+    .upsert({ key: scopedKey(SETTING_KEYS.navTags), value: JSON.stringify(list) }, { onConflict: 'key' })
   if (error) throw new Error(error.message)
-  cache = { ...cache, navTags: list }
+  rowsByKey.set(scopedKey(SETTING_KEYS.navTags), JSON.stringify(list))
+  cache = buildSettings(rowsByKey, settingsBrand)
   notify()
   return list
 }
@@ -320,9 +353,10 @@ export async function setHiddenCategories(names) {
   const client = requireClient()
   const { error } = await client
     .from('settings')
-    .upsert({ key: SETTING_KEYS.hiddenCategories, value: JSON.stringify(list) }, { onConflict: 'key' })
+    .upsert({ key: scopedKey(SETTING_KEYS.hiddenCategories), value: JSON.stringify(list) }, { onConflict: 'key' })
   if (error) throw new Error(error.message)
-  cache = { ...cache, hiddenCategories: list }
+  rowsByKey.set(scopedKey(SETTING_KEYS.hiddenCategories), JSON.stringify(list))
+  cache = buildSettings(rowsByKey, settingsBrand)
   notify()
   return list
 }
@@ -336,9 +370,10 @@ export async function setHiddenTags(names) {
   const client = requireClient()
   const { error } = await client
     .from('settings')
-    .upsert({ key: SETTING_KEYS.hiddenTags, value: JSON.stringify(list) }, { onConflict: 'key' })
+    .upsert({ key: scopedKey(SETTING_KEYS.hiddenTags), value: JSON.stringify(list) }, { onConflict: 'key' })
   if (error) throw new Error(error.message)
-  cache = { ...cache, hiddenTags: list }
+  rowsByKey.set(scopedKey(SETTING_KEYS.hiddenTags), JSON.stringify(list))
+  cache = buildSettings(rowsByKey, settingsBrand)
   notify()
   return list
 }
@@ -352,9 +387,10 @@ export async function setHiddenGroups(names) {
   const client = requireClient()
   const { error } = await client
     .from('settings')
-    .upsert({ key: SETTING_KEYS.hiddenGroups, value: JSON.stringify(list) }, { onConflict: 'key' })
+    .upsert({ key: scopedKey(SETTING_KEYS.hiddenGroups), value: JSON.stringify(list) }, { onConflict: 'key' })
   if (error) throw new Error(error.message)
-  cache = { ...cache, hiddenGroups: list }
+  rowsByKey.set(scopedKey(SETTING_KEYS.hiddenGroups), JSON.stringify(list))
+  cache = buildSettings(rowsByKey, settingsBrand)
   notify()
   return list
 }
