@@ -49,6 +49,35 @@ const groupByName = new Map()
  */
 let groupColumnStatus = 'unknown'
 
+/* 当前品牌：后台切到某个品牌时由 AdminLayout 设置。
+ * 空字符串 = 不加过滤（前台用「商品计数 > 0」来收敛，不需要这张表按品牌过滤）。 */
+let activeBrand = ''
+let brandColumnStatus = 'unknown'
+
+export function getCategoryBrandColumnStatus() {
+  return brandColumnStatus
+}
+
+function brandForWrite() {
+  return activeBrand || 'sdms'
+}
+
+/** 切品牌：清缓存后按新品牌重新拉一次分类 / 分组。 */
+export function setCategoryBrand(brandId) {
+  const next = String(brandId || '').trim()
+  if (next === activeBrand) return
+  activeBrand = next
+  cache = []
+  sortOrderByName.clear()
+  groupByName.clear()
+  groupList = [...CATEGORY_GROUP_TITLES]
+  groupOrderByName.clear()
+  groupList.forEach((name, index) => groupOrderByName.set(name, index))
+  status = 'idle'
+  notify()
+  if (isConfigured) loadCategories().catch(() => {})
+}
+
 /** 一级分组本身（顺序即展示顺序）。表缺失时退回内置五个。 */
 let groupList = ['Tops', 'Bottoms', 'Sets & Dresses', 'Accessories', 'Shoes']
 const groupOrderByName = new Map(groupList.map((name, index) => [name, index]))
@@ -98,7 +127,7 @@ export async function addCategoryGroup(name) {
   const max = groupList.length ? Math.max(...groupList.map((item) => groupOrderByName.get(item) ?? 0)) : -1
   const { error } = await requireClient()
     .from('category_groups')
-    .insert({ name: value, sort_order: max + 1 })
+    .insert({ name: value, sort_order: max + 1, brand_id: brandForWrite() })
   if (error) throw new Error(error.message)
 
   groupOrderByName.set(value, max + 1)
@@ -120,16 +149,17 @@ export async function renameCategoryGroup(from, to) {
 
   const { error: insertError } = await client
     .from('category_groups')
-    .insert({ name: newName, sort_order: order })
+    .insert({ name: newName, sort_order: order, brand_id: brandForWrite() })
   if (insertError) throw new Error(insertError.message)
 
   const { error: moveError } = await client
     .from('categories')
     .update({ group_name: newName })
     .eq('group_name', oldName)
+    .eq('brand_id', brandForWrite())
   if (moveError) throw new Error(moveError.message)
 
-  await client.from('category_groups').delete().eq('name', oldName)
+  await client.from('category_groups').delete().eq('name', oldName).eq('brand_id', brandForWrite())
 
   groupList = groupList.map((item) => (item === oldName ? newName : item))
   groupOrderByName.delete(oldName)
@@ -146,8 +176,16 @@ export async function removeCategoryGroup(name) {
   if (!value) return
 
   const client = requireClient()
-  await client.from('categories').update({ group_name: '' }).eq('group_name', value)
-  const { error } = await client.from('category_groups').delete().eq('name', value)
+  await client
+    .from('categories')
+    .update({ group_name: '' })
+    .eq('group_name', value)
+    .eq('brand_id', brandForWrite())
+  const { error } = await client
+    .from('category_groups')
+    .delete()
+    .eq('name', value)
+    .eq('brand_id', brandForWrite())
   if (error) throw new Error(error.message)
 
   groupOrderByName.delete(value)
@@ -171,7 +209,11 @@ export async function moveCategoryGroup(name, direction) {
   const client = requireClient()
   await Promise.all(
     reordered.map((item, order) =>
-      client.from('category_groups').update({ sort_order: order }).eq('name', item),
+      client
+        .from('category_groups')
+        .update({ sort_order: order })
+        .eq('name', item)
+        .eq('brand_id', brandForWrite()),
     ),
   )
 
@@ -200,7 +242,11 @@ export async function saveMenuLayout(layout) {
 
     if (title) {
       writes.push(
-        client.from('category_groups').update({ sort_order: groupIndex }).eq('name', title),
+        client
+        .from('category_groups')
+        .update({ sort_order: groupIndex })
+        .eq('name', title)
+        .eq('brand_id', brandForWrite()),
       )
     }
 
@@ -211,6 +257,8 @@ export async function saveMenuLayout(layout) {
         client
           .from('categories')
           .update({ group_name: title, sort_order: categoryOrder })
+        .eq('name', category)
+        .eq('brand_id', brandForWrite())
           .eq('name', category),
       )
       categoryOrder += 1
@@ -238,6 +286,7 @@ export async function setCategoryGroup(name, group) {
     .from('categories')
     .update({ group_name: value })
     .eq('name', key)
+    .eq('brand_id', brandForWrite())
 
   if (error) throw new Error(error.message)
 
@@ -260,10 +309,9 @@ export function subscribeCategories(listener) {
 /** 读一级分组表；表不存在时保留内置五个，不抛错。 */
 async function loadCategoryGroups() {
   try {
-    const { data, error } = await requireClient()
-      .from('category_groups')
-      .select('name, sort_order')
-      .order('sort_order', { ascending: true })
+    let groupQuery = requireClient().from('category_groups').select('name, sort_order')
+    if (activeBrand) groupQuery = groupQuery.eq('brand_id', activeBrand)
+    const { data, error } = await groupQuery.order('sort_order', { ascending: true })
     if (error) return
     const names = (data || [])
       .map((row) => String(row.name ?? '').trim())
@@ -292,13 +340,24 @@ export async function loadCategories({ silent = false } = {}) {
   inflight = (async () => {
     try {
       await loadCategoryGroups()
-      let { data, error } = await requireClient()
-        .from('categories')
-        .select('name, sort_order, group_name')
-        .order('sort_order', { ascending: true })
-        .order('name', { ascending: true })
+      const baseQuery = () => {
+        let query = requireClient().from('categories').select('name, sort_order, group_name')
+        if (activeBrand) query = query.eq('brand_id', activeBrand)
+        return query.order('sort_order', { ascending: true }).order('name', { ascending: true })
+      }
+      let { data, error } = await baseQuery()
 
       /* 迁移没跑：退回两列的查询，功能照常，"分组"下拉会被 UI 标出来。 */
+      if (error && /brand_id/i.test(error.message)) {
+        brandColumnStatus = 'missing'
+        activeBrand = ''
+        const retry = await baseQuery()
+        data = retry.data
+        error = retry.error
+      } else if (!error) {
+        brandColumnStatus = 'ok'
+      }
+
       if (error && /group_name/i.test(error.message)) {
         groupColumnStatus = 'missing'
         const retry = await requireClient()
@@ -355,7 +414,7 @@ export async function addCategory(name) {
   const sortOrder = nextSortOrder()
   const { error } = await requireClient()
     .from('categories')
-    .insert({ name: clean, sort_order: sortOrder })
+    .insert({ name: clean, sort_order: sortOrder, brand_id: brandForWrite() })
 
   if (error) throw new Error(error.message)
 
@@ -386,8 +445,16 @@ export async function moveCategory(name, direction) {
 
   const client = requireClient()
   const [first, second] = await Promise.all([
-    client.from('categories').update({ sort_order: bOrder }).eq('name', a),
-    client.from('categories').update({ sort_order: aOrder }).eq('name', b),
+    client
+      .from('categories')
+      .update({ sort_order: bOrder })
+      .eq('name', a)
+      .eq('brand_id', brandForWrite()),
+    client
+      .from('categories')
+      .update({ sort_order: aOrder })
+      .eq('name', b)
+      .eq('brand_id', brandForWrite()),
   ])
 
   const failure = first.error || second.error
@@ -426,7 +493,11 @@ export async function renameCategory(from, to) {
     /* 目标行已经存在，`ensure_category` 的 insert 会 `on conflict do nothing`，
      * 所以先搬商品不会新建任何行；搬完再删旧行，排序取目标行自己的。 */
     const moved = await setProductsCategory(plan.from, plan.to)
-    const { error } = await client.from('categories').delete().eq('name', plan.from)
+    const { error } = await client
+      .from('categories')
+      .delete()
+      .eq('name', plan.from)
+      .eq('brand_id', brandForWrite())
     if (error) throw new Error(error.message)
 
     cache = cache.filter((name) => name !== plan.from)
@@ -442,6 +513,7 @@ export async function renameCategory(from, to) {
     .from('categories')
     .update({ name: plan.to })
     .eq('name', plan.from)
+    .eq('brand_id', brandForWrite())
     .select('name')
 
   if (error) throw new Error(error.message)

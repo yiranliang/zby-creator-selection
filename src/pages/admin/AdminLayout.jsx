@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet, useLocation, useMatch } from 'react-router-dom'
 import Toast from '../../components/Toast.jsx'
 import ErrorBoundary from '../../components/ErrorBoundary.jsx'
@@ -11,6 +11,7 @@ import { t } from '../../i18n/admin.js'
 import { useBrands } from '../../hooks/useBrands.js'
 import { useBrandCatalogue } from '../../hooks/useBrandCatalogue.js'
 import { setBrandMaxItems } from '../../store/brandStore.js'
+import { setCategoryBrand } from '../../utils/categoryStore.js'
 import { Search, Bag, Calendar, LogOut } from '../../components/icons.jsx'
 
 /**
@@ -49,6 +50,11 @@ export default function AdminLayout() {
         : pathname.startsWith('/admin/periods')
           ? '全部档期'
           : ''
+  /* 分类 / 分组按品牌隔离：进某个品牌就只看这个品牌的那份。 */
+  useEffect(() => {
+    setCategoryBrand(brandId || '')
+  }, [brandId])
+
   const brandCatalogue = useBrandCatalogue(brandId || null)
   const brandEntry = brandId ? brands.find((brand) => brand.id === brandId) || null : null
   const saveBrandLimit = async (raw) => {
