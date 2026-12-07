@@ -683,6 +683,7 @@ export default function ProductsPage() {
         }
       }
 
+      trackPresence({ editingSku: null })
       setEditing(null)
       setCreating(false)
     } catch (err) {
@@ -1809,7 +1810,7 @@ export default function ProductsPage() {
                       ? 'bg-charcoal/[0.06] font-medium text-charcoal'
                       : 'text-charcoal/75 hover:bg-charcoal/[0.04]'
                   }`}
-                >
+                  >
                   <span className="truncate">{option.label}</span>
                   <span className="shrink-0 text-[10px] tabular-nums text-charcoal-light/60">
                     {option.count}
@@ -2130,6 +2131,14 @@ export default function ProductsPage() {
                 canDrag ? 'cursor-grab active:cursor-grabbing' : ''
               }`}
             >
+              {presencePeers.some((peer) => peer.editingSku === String(product.sku || '') && peer.email !== auth.user?.email) && (
+                <span className="pointer-events-none absolute inset-x-0 top-0 z-10 rounded-t-2xl bg-emerald-50/95 py-1 text-center text-[11px] font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200">
+                  {presencePeers
+                    .filter((peer) => peer.editingSku === String(product.sku || ''))
+                    .map((peer) => peer.name)
+                    .join('、')} 编辑中
+                </span>
+              )}
               {/* One markup, two shapes. Below `md` it is a row — checkbox,
                   thumbnail, text, buttons — which is what fits a phone. From
                   `md` up it becomes a card: image on top, details underneath,
@@ -2170,18 +2179,6 @@ export default function ProductsPage() {
                   >
                     {heading}
                   </h3>
-                {presencePeers.filter((peer) => peer.editingSku === String(product.sku || '') && peer.email !== auth.user?.email).length > 0 && (
-                  <span
-                    className="flex shrink-0 items-center gap-1 text-[10px] text-emerald-700"
-                    title={presencePeers
-                      .filter((peer) => peer.editingSku === String(product.sku || ''))
-                      .map((peer) => peer.name)
-                      .join('、')}
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    {presencePeers.filter((peer) => peer.editingSku === String(product.sku || '')).map((peer) => peer.name).join('、')}
-                  </span>
-                )}
                   <span className="shrink-0 font-mono text-[10px] text-charcoal-light/60">
                     {product.id}
                   </span>
@@ -2363,8 +2360,10 @@ export default function ProductsPage() {
                   <button
                     type="button"
                     onClick={() => openEditor(product)}
+                    disabled={presencePeers.some((peer) => peer.editingSku === String(product.sku || '') && peer.email !== auth.user?.email)}
+                    title={presencePeers.some((peer) => peer.editingSku === String(product.sku || '') && peer.email !== auth.user?.email) ? '同事正在编辑这个商品' : undefined}
                     aria-label={`Edit ${product.name}`}
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-charcoal-light transition hover:bg-cream-dark hover:text-charcoal"
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-charcoal-light transition disabled:cursor-not-allowed disabled:opacity-35 hover:bg-cream-dark hover:text-charcoal"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
@@ -2451,6 +2450,7 @@ export default function ProductsPage() {
         onReload={() => editing && hydrateEditor(editing)}
         onSave={handleSave}
         onClose={() => {
+          trackPresence({ editingSku: null })
           setEditing(null)
           setCreating(false)
           setDetailState({ id: '', loading: false, error: '' })
