@@ -686,7 +686,7 @@ export default function SiteNav({
           aria-haspopup="true"
           aria-expanded={openGroupMenu === 'brands'}
           style={{ order: 99 }}
-          className={`${brandIds.length === 1 ? 'hidden' : 'inline-flex'} items-center gap-1 py-2 text-[13px] font-medium uppercase tracking-[0.08em] transition-colors ${
+          className={`${brandIds.length > 0 ? 'hidden' : 'inline-flex'} items-center gap-1 py-2 text-[13px] font-medium uppercase tracking-[0.08em] transition-colors ${
             openGroupMenu === 'brands' ? 'text-charcoal' : 'text-charcoal-light hover:text-charcoal'
           }`}
         >

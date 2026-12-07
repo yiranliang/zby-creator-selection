@@ -133,19 +133,6 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
             }`}
           >
             {/* 图标：只有单品牌链接才显示字标/logo；全品牌视图纯文字。 */}
-            {linkedBrands.length > 0 && (
-              <div className="order-2 flex items-center gap-2">
-                {linkedBrands.map((brand) => (
-                  <img
-                    key={brand.id}
-                    src={brand.logoUrl || `/brands/${brand.id}.png`}
-                    alt={brand.name}
-                    title={brand.name}
-                    className="h-7 w-auto max-w-[96px] object-contain"
-                  />
-                ))}
-              </div>
-            )}
 
             {linkedBrand && (
             <div className="relative">
