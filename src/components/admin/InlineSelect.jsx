@@ -113,6 +113,24 @@ export default function InlineSelect({
     }
   }, [open])
 
+  /* 把命中的字母高亮出来：一眼看出这条为什么被留下。 */
+  const highlight = (label, needle) => {
+    const text = String(label ?? '')
+    const query = needle.trim()
+    if (!query) return text
+    const index = text.toLowerCase().indexOf(query.toLowerCase())
+    if (index < 0) return text
+    return (
+      <>
+        {text.slice(0, index)}
+        <mark className="rounded-[2px] bg-amber-200/70 px-px text-charcoal">
+          {text.slice(index, index + query.length)}
+        </mark>
+        {text.slice(index + query.length)}
+      </>
+    )
+  }
+
   const commit = (option) => {
     onChange?.(option.value)
     setOpen(false)
@@ -248,7 +266,7 @@ export default function InlineSelect({
                           : 'text-charcoal/75 hover:bg-charcoal/[0.04]'
                     }`}
                   >
-                    <span className="min-w-0 truncate">{option.label}</span>
+                    <span className="min-w-0 truncate">{highlight(option.label, query)}</span>
                     {option.count !== undefined && (
                       <span className="shrink-0 tabular-nums text-charcoal-light/60">
                         {option.count}
