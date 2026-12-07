@@ -73,14 +73,14 @@ export default function BrandHub() {
                   const editing = [
                     ...new Set(
                       presencePeers
-                        .filter((peer) => peer.brand === brand.id && peer.editingSku)
+                        .filter((peer) => peer.brand === brand.id)
                         .map((peer) => peer.name),
                     ),
                   ]
                   if (!editing.length) return null
                   return (
                     <span className="absolute right-4 top-4 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
-                      {editing.length} 人编辑中
+                      {editing.length} 人在线
                     </span>
                   )
                 })()}
