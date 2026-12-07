@@ -834,7 +834,7 @@ export async function createProduct(product) {
   return data.id
 }
 
-export async function updateProduct(id, patch) {
+export async function updateProduct(id, patch, options = {}) {
   /* 硬闸门：轻列表里的商品没有 `variant_images`，整行保存会把空 JSON 写回去，
    * 把那件商品已经补好的图**全部删掉**。这条路径不允许"尽力而为"——宁可报错，
    * 让界面重新打开一次编辑器（`loadProduct` 会先把整行取回来）。 */
@@ -884,9 +884,18 @@ export async function updateProduct(id, patch) {
   /* 不回传整行：`row` 就是刚发出去的那一行，缓存用它自己更新即可。
    * （`sort_order` 已经在上面的 delete 里摘掉了，所以这里的 patch 一定不会
    * 把位置写回去。） */
-  const { error } = await requireClient().from('products').update(row).eq('id', id)
+  let write = requireClient().from('products').update(row).eq('id', id)
+  /* 乐观锁：只有数据库里的 updated_at 仍等于打开编辑器时的值才写。
+   * 别人先保存过 → 0 行命中 → 抛 conflict，界面提示刷新。 */
+  if (options.expectedUpdatedAt) write = write.eq('updated_at', options.expectedUpdatedAt)
+  const { data: written, error } = await write.select('id, updated_at')
 
   if (error) throw new Error(error.message)
+  if (options.expectedUpdatedAt && (!written || written.length === 0)) {
+    const conflict = new Error('conflict')
+    conflict.code = 'conflict'
+    throw conflict
+  }
 
   patchCachedRow(id, row)
   /* Re-derive the order from `orderById`, which only the reorder writers touch.

@@ -220,6 +220,8 @@ export function rowToProduct(row) {
        * `variant_images`。缺列时是 `undefined`，标签不显示 —— 与"没有图"同义。 */
       photoCount: row.photo_count,
     }),
+      /* 乐观锁：保存时带回去，数据库里对不上就说明别人先改过。 */
+      ...(row.updated_at ? { updatedAt: row.updated_at } : {}),
   }
 }
 

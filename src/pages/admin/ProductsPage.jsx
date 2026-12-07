@@ -109,6 +109,7 @@ import { useSettings } from '../../hooks/useSettings.js'
 import { t } from '../../i18n/admin.js'
 import { normaliseDealsTabLabel } from '../../utils/deal.js'
 import { computeBulkDeleteGuard } from '../../utils/adminSecurity.js'
+import { useAdminPresence, trackPresence, usePresencePeers } from '../../utils/presence.js'
 import {
   BADGE_COLOR_PRESETS,
   badgeStyle,
@@ -250,6 +251,7 @@ export default function ProductsPage() {
 
   const openEditor = (product) => {
     if (!product) return
+    trackPresence({ editingSku: String(product.sku || '') })
     setEditing(product)
     setCreating(false)
     if (isProductPartial(product.id)) {
@@ -321,6 +323,7 @@ export default function ProductsPage() {
   const catalogueStatus = useCatalogueStatus()
 
   const auth = useAuth()
+  const presencePeers = usePresencePeers()
 
   // Subscribed, not read once: realtime replaces the map when another admin
   // edits a 货号, and the ASIN counts in this list must follow.
@@ -645,7 +648,7 @@ export default function ProductsPage() {
         const droppedTag =
           dealNowOff && dropsCampaignTag(editing, draft) ? String(editing?.subTag || '').trim() : ''
         const payload = droppedTag ? { ...draft, subTag: '', subBadgeColor: '' } : draft
-        await updateProduct(payload.id, payload)
+        await updateProduct(payload.id, payload, { expectedUpdatedAt: editing?.updatedAt })
         const savedMsg = droppedTag ? `已保存 · 旧活动标「${droppedTag}」已清除` : '已保存'
         showToast?.(
           badgeDropped ? `${badgeWarning}${droppedTag ? ` 旧活动标「${droppedTag}」已清除。` : ''}` : savedMsg,
@@ -683,6 +686,11 @@ export default function ProductsPage() {
       setEditing(null)
       setCreating(false)
     } catch (err) {
+      if (err?.code === 'conflict') {
+        showToast?.('这个商品刚被其他人保存过，请刷新后再修改', 'error', 6000)
+        loadProducts({ silent: true }).catch(() => {})
+        return
+      }
       /* 最后一道：底层闸门仍然会拒绝"没加载完就写整行"（这是防丢图的红线）。
        * 但 UI 不把这句话当错误砸给运营 —— 重新补数据、把弹层留在原地，
        * 数据到齐后编辑器会自动接着保存。 */
@@ -2110,6 +2118,18 @@ export default function ProductsPage() {
 
           return (
             <SortableRow key={product.id} id={product.id} disabled={!canDrag}>
+            {presencePeers.filter((peer) => peer.editingSku === String(product.sku || '') && peer.email !== auth.user?.email).length > 0 && (
+              <span
+                className="flex shrink-0 items-center gap-1 text-[10px] text-emerald-700"
+                title={presencePeers
+                  .filter((peer) => peer.editingSku === String(product.sku || ''))
+                  .map((peer) => peer.name)
+                  .join('、')}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                {presencePeers.filter((peer) => peer.editingSku === String(product.sku || '')).map((peer) => peer.name).join('、')}
+              </span>
+            )}
               {(isDragging) => (
             <div
               className={`relative flex items-center gap-2.5 rounded-2xl p-3 transition-colors md:flex-col md:items-stretch md:gap-2 md:p-2.5 ${

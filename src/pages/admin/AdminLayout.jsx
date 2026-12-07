@@ -13,6 +13,7 @@ import { useBrandCatalogue } from '../../hooks/useBrandCatalogue.js'
 import { setBrandMaxItems } from '../../store/brandStore.js'
 import { setCategoryBrand } from '../../utils/categoryStore.js'
 import { setSettingsBrand } from '../../utils/settingsStore.js'
+import { useAdminPresence } from '../../utils/presence.js'
 import { Search, Bag, Calendar, LogOut } from '../../components/icons.jsx'
 
 /**
@@ -56,6 +57,9 @@ export default function AdminLayout() {
     setCategoryBrand(brandId || '')
     setSettingsBrand(brandId || '')
   }, [brandId])
+
+  /* 在线的人：右上角显示名字，编辑同一商品时列表上会有点。 */
+  const online = useAdminPresence({ email: user?.email || '' })
 
   const brandCatalogue = useBrandCatalogue(brandId || null)
   const brandEntry = brandId ? brands.find((brand) => brand.id === brandId) || null : null
@@ -120,6 +124,13 @@ export default function AdminLayout() {
             {user?.email && (
               <span className="hidden max-w-[160px] truncate text-[12px] text-charcoal-light/70 sm:inline">
                 {user.email}
+              </span>
+            )}
+
+            {online.length > 1 && (
+              <span className="hidden items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] text-emerald-700 md:inline-flex">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                {online.map((peer) => peer.name).join(' · ')}
               </span>
             )}
 
