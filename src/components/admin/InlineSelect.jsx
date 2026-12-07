@@ -25,6 +25,8 @@ export default function InlineSelect({
   /* 面板可以比触发器宽：PC 上空间够，选项名（比如 Long Cardigans）不该被截断。 */
   panelWidth = 'w-64',
   align = 'right',
+  /* 可选：面板底部的动作行（例如「＋ 新建分类…」） */
+  footer = null,
 }) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -180,6 +182,22 @@ export default function InlineSelect({
 
           {visibleGroups.length === 0 && (
             <p className="px-2 py-3 text-center text-[12px] text-charcoal-light">没有匹配的分类</p>
+          )}
+
+          {footer && (
+            <div className="sticky bottom-0 mt-1 border-t border-charcoal/10 bg-white px-1 pb-1 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false)
+                  setQuery('')
+                  footer.onClick?.()
+                }}
+                className="w-full rounded-lg px-2 py-1.5 text-left text-[12px] text-charcoal/70 transition hover:bg-charcoal/[0.04] hover:text-charcoal"
+              >
+                {footer.label}
+              </button>
+            </div>
           )}
 
           {visibleGroups.map((group) => (

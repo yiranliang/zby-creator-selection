@@ -1272,31 +1272,26 @@ export default function ProductEditor({
                   </div>
                 ) : (
                   <div className="flex items-end gap-2">
-                    <select
+                    <div className="min-w-0 flex-1">
+                    <InlineSelect
                       value={draft.category || UNCATEGORISED}
-                      onChange={(e) => {
-                        if (e.target.value === NEW_CATEGORY) {
+                      groups={groupedCategoryOptions}
+                      width="w-full"
+                      panelWidth="w-64"
+                      align="left"
+                      ariaLabel="Category"
+                      placeholder={UNCATEGORISED}
+                      onChange={(next) => patch('category', next)}
+                      footer={{
+                        label: '＋ 新建分类…',
+                        onClick: () => {
                           setBeforeNew(draft.category || UNCATEGORISED)
                           setNewCategory(true)
                           patch('category', '')
-                          return
-                        }
-                        patch('category', e.target.value)
+                        },
                       }}
-                      aria-label="Category"
-                      className="input-field flex-1 text-[13px]"
-                    >
-                      {groupedCategoryOptions.map((group) => (
-                        <optgroup key={group.title || '__loose'} label={group.title || '未分组'}>
-                          {group.items.map((category) => (
-                            <option key={category} value={category}>
-                              {category}
-                            </option>
-                          ))}
-                        </optgroup>
-                      ))}
-                      <option value={NEW_CATEGORY}>{t('＋ New category…')}</option>
-                    </select>
+                    />
+                    </div>
 
                     {/* 分组由分类自动决定：纯文本，和选择器底部对齐 */}
                     <span className="shrink-0 pb-2 text-[12px] leading-none text-charcoal-light">
