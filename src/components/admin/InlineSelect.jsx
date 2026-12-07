@@ -39,7 +39,21 @@ export default function InlineSelect({
     : options.length
   const searchable = totalOptions > 8
 
-  const current = options.find((option) => option.value === value)
+  const normaliseOption = (raw) =>
+    typeof raw === 'string'
+      ? { value: raw, label: raw }
+      : {
+          value: String(raw?.value ?? raw?.name ?? ''),
+          label: String(raw?.label ?? raw?.name ?? raw?.value ?? ''),
+          count: raw?.count,
+        }
+
+  /* 触发器上的文字要能反映"分组模式"下选中的值 —— 之前只看 options，
+   * 用 groups 渲染时永远显示占位符（选了 T-shirts 还显示 Uncategorised）。 */
+  const allOptions = groups.length
+    ? groups.flatMap((group) => (group.items || []).map(normaliseOption))
+    : options.map(normaliseOption)
+  const current = allOptions.find((option) => option.value === value)
 
   /* 过滤后的分组：搜索词命中分类名 / 分组名都保留该组 */
   const visibleGroups = (groups.length ? groups : [{ title: '', items: options }])
