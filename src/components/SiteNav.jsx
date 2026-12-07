@@ -634,7 +634,10 @@ export default function SiteNav({
                         ))}
                       </div>
                     ) : (
-                    <ul className="flex flex-col gap-y-3">
+                    <ul
+                      className="grid grid-flow-col gap-x-10 gap-y-3"
+                      style={{ gridTemplateRows: 'repeat(8, minmax(0, max-content))' }}
+                    >
                       {active.group.items.map((item) => (
                         <li key={item.value}>
                           <button
