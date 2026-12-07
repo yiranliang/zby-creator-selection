@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useMatch } from 'react-router-dom'
 import Toast from '../../components/Toast.jsx'
 import ErrorBoundary from '../../components/ErrorBoundary.jsx'
@@ -60,6 +60,7 @@ export default function AdminLayout() {
 
   /* 在线的人：右上角显示名字，编辑同一商品时列表上会有点。 */
   const online = useAdminPresence({ email: user?.email || '' })
+  const [onlineOpen, setOnlineOpen] = useState(false)
 
   const brandCatalogue = useBrandCatalogue(brandId || null)
   const brandEntry = brandId ? brands.find((brand) => brand.id === brandId) || null : null
@@ -127,11 +128,37 @@ export default function AdminLayout() {
               </span>
             )}
 
-            {online.length > 1 && (
-              <span className="hidden items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] text-emerald-700 md:inline-flex">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                {[...new Set(online.map((peer) => peer.name))].join(' · ')}
-              </span>
+            {online.length > 0 && (
+              <div className="relative hidden md:block">
+                <button
+                  type="button"
+                  onClick={() => setOnlineOpen((open) => !open)}
+                  aria-expanded={onlineOpen}
+                  className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] text-emerald-700 transition hover:bg-emerald-100"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  {online.length} 人在线中
+                </button>
+
+                {onlineOpen && (
+                  <div className="absolute right-0 top-full z-30 mt-1.5 w-48 rounded-xl bg-white p-2 shadow-xl shadow-charcoal/10 ring-1 ring-charcoal/10">
+                    <p className="px-1 pb-1 text-[10px] font-medium uppercase tracking-wider text-charcoal-light/60">
+                      在线
+                    </p>
+                    <ul className="space-y-0.5">
+                      {[...new Set(online.map((peer) => peer.name))].map((name) => (
+                        <li
+                          key={name}
+                          className="flex items-center gap-1.5 rounded-lg px-1 py-1 text-[12px] text-charcoal/80"
+                        >
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                          {name}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
             )}
 
             {/* Ends the Supabase session; the gate re-appears immediately */}

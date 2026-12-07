@@ -2122,6 +2122,10 @@ export default function ProductsPage() {
             <div
               className={`relative flex items-center gap-2.5 rounded-2xl p-3 transition-colors md:flex-col md:items-stretch md:gap-2 md:p-2.5 ${
                 isSelected ? 'bg-accent/[0.06] ring-1 ring-accent/25' : 'bg-white'
+              } ${
+                presencePeers.some((peer) => peer.editingSku === String(product.sku || '') && peer.email !== auth.user?.email)
+                  ? 'ring-2 ring-emerald-400/80'
+                  : ''
               } ${isDragging ? 'shadow-lg ring-1 ring-charcoal/15' : ''} ${
                 canDrag ? 'cursor-grab active:cursor-grabbing' : ''
               }`}
