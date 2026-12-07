@@ -13,7 +13,7 @@ import { useBrandCatalogue } from '../../hooks/useBrandCatalogue.js'
 import { setBrandMaxItems } from '../../store/brandStore.js'
 import { setCategoryBrand } from '../../utils/categoryStore.js'
 import { setSettingsBrand } from '../../utils/settingsStore.js'
-import { useAdminPresence } from '../../utils/presence.js'
+import { useAdminPresence, colorOf } from '../../utils/presence.js'
 import { Search, Bag, Calendar, LogOut } from '../../components/icons.jsx'
 
 /**
@@ -150,7 +150,10 @@ export default function AdminLayout() {
                   aria-expanded={onlineOpen}
                   className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] text-emerald-700 transition hover:bg-emerald-100"
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  <span
+                    className="h-1.5 w-1.5 rounded-full"
+                    style={{ backgroundColor: colorOf(user?.email) }}
+                  />
                   {online.length} 人在线中
                 </button>
 
@@ -160,13 +163,20 @@ export default function AdminLayout() {
                       在线
                     </p>
                     <ul className="space-y-0.5">
-                      {[...new Set(online.map((peer) => peer.name))].map((name) => (
+                      {online
+                        .filter(
+                          (peer, index, list) => list.findIndex((item) => item.email === peer.email) === index,
+                        )
+                        .map((peer) => (
                         <li
-                          key={name}
+                          key={peer.email}
                           className="flex items-center gap-1.5 rounded-lg px-1 py-1 text-[12px] text-charcoal/80"
                         >
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                          {name}
+                          <span
+                            className="h-1.5 w-1.5 rounded-full"
+                            style={{ backgroundColor: colorOf(peer.email) }}
+                          />
+                          {peer.name}
                         </li>
                       ))}
                     </ul>

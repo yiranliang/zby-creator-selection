@@ -20,6 +20,28 @@ let myMeta = {}
 let listeners = new Set()
 let peers = []
 
+/* 每个账号固定一个颜色：同一邮箱永远同一个色，刷新/重进都不变。
+ * 取的是深一点的色阶，放在白底上做文字/描边都够对比。 */
+const COLORS = [
+  '#059669', // emerald
+  '#0284c7', // sky
+  '#7c3aed', // violet
+  '#db2777', // pink
+  '#ea580c', // orange
+  '#0891b2', // cyan
+  '#4f46e5', // indigo
+  '#b45309', // amber
+  '#be123c', // rose
+  '#15803d', // green
+]
+
+export function colorOf(email) {
+  const key = String(email || '').trim().toLowerCase()
+  let hash = 0
+  for (let i = 0; i < key.length; i += 1) hash = (hash * 31 + key.charCodeAt(i)) % 100000
+  return COLORS[hash % COLORS.length]
+}
+
 export function displayName(email) {
   const raw = String(email || '').trim()
   if (!raw) return ''

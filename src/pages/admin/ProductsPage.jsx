@@ -109,7 +109,7 @@ import { useSettings } from '../../hooks/useSettings.js'
 import { t } from '../../i18n/admin.js'
 import { normaliseDealsTabLabel } from '../../utils/deal.js'
 import { computeBulkDeleteGuard } from '../../utils/adminSecurity.js'
-import { useAdminPresence, trackPresence, usePresencePeers } from '../../utils/presence.js'
+import { useAdminPresence, trackPresence, usePresencePeers, colorOf } from '../../utils/presence.js'
 import {
   BADGE_COLOR_PRESETS,
   badgeStyle,
@@ -2121,18 +2121,48 @@ export default function ProductsPage() {
             <SortableRow key={product.id} id={product.id} disabled={!canDrag}>
               {(isDragging) => (
             <div
+              style={{
+                '--tw-ring-color': colorOf(
+                  presencePeers.find(
+                    (peer) =>
+                      peer.editingSku === String(product.sku || '') && peer.email !== auth.user?.email,
+                  )?.email,
+                ),
+              }}
               className={`relative flex items-center gap-2.5 rounded-2xl p-3 transition-colors md:flex-col md:items-stretch md:gap-2 md:p-2.5 ${
                 isSelected ? 'bg-accent/[0.06] ring-1 ring-accent/25' : 'bg-white'
               } ${
                 presencePeers.some((peer) => peer.editingSku === String(product.sku || '') && peer.email !== auth.user?.email)
-                  ? 'ring-2 ring-emerald-400/80'
+                  ? 'ring-2'
                   : ''
               } ${isDragging ? 'shadow-lg ring-1 ring-charcoal/15' : ''} ${
                 canDrag ? 'cursor-grab active:cursor-grabbing' : ''
               }`}
             >
               {presencePeers.some((peer) => peer.editingSku === String(product.sku || '') && peer.email !== auth.user?.email) && (
-                <span className="pointer-events-none absolute inset-x-0 top-0 z-10 rounded-t-2xl bg-emerald-50/95 py-1 text-center text-[11px] font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200">
+                <span
+                  className="pointer-events-none absolute inset-x-0 top-0 z-10 rounded-t-2xl py-1 text-center text-[11px] font-medium"
+                  style={{
+                    backgroundColor: `${colorOf(
+                      presencePeers.find(
+                        (peer) =>
+                          peer.editingSku === String(product.sku || '') && peer.email !== auth.user?.email,
+                      )?.email,
+                    )}14`,
+                    color: colorOf(
+                      presencePeers.find(
+                        (peer) =>
+                          peer.editingSku === String(product.sku || '') && peer.email !== auth.user?.email,
+                      )?.email,
+                    ),
+                    boxShadow: `inset 0 0 0 1px ${colorOf(
+                      presencePeers.find(
+                        (peer) =>
+                          peer.editingSku === String(product.sku || '') && peer.email !== auth.user?.email,
+                      )?.email,
+                    )}33`,
+                  }}
+                >
                   {presencePeers
                     .filter((peer) => peer.editingSku === String(product.sku || ''))
                     .map((peer) => peer.name)
