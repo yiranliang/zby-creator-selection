@@ -804,7 +804,7 @@ const {
       uncategorised: UNCATEGORISED,
     })
   }, [
-    catalogue,
+    visibleCatalogue,
     tagIndex,
     dealSearch,
     inDealsView,
