@@ -1228,29 +1228,20 @@ export default function ProductEditor({
                 block: text, templates, swatches. */}
             <div className="space-y-4">
 
-            <div className="space-y-1.5">{/* 品牌：新建必填（默认 sdms），已有商品可以改。放在分类上方，
-                      是因为它决定"这件商品属于哪个站"，比分类更外一层。 */}
+        <div className="space-y-1.5">{/* 品牌只读：从哪个品牌大厅导入就属于哪个品牌；换品牌要删掉重导。 */}
                   <div className="mb-3">
-                    <label
-                      htmlFor="product-brand"
+                    <span
                       className="mb-1 block text-[12px] font-medium uppercase tracking-wider text-charcoal-light"
                     >
                       品牌
-                    </label>
-                    <select
+                    </span>
+                    <div
                       id="product-brand"
                       aria-label="Brand"
-                      value={draft.brandId}
-                      onChange={(event) => patch('brandId', event.target.value)}
-                      className="w-full rounded-xl bg-cream-dark/60 px-3 py-2.5 text-[13px] text-charcoal focus:outline-none focus:ring-1 focus:ring-accent"
+                      className="w-full rounded-xl bg-cream-dark/60 px-3 py-2.5 text-[13px] text-charcoal/80"
                     >
-                      {brands.length === 0 && <option value="sdms">Saodimallsu</option>}
-                      {brands.map((entry) => (
-                        <option key={entry.id} value={entry.id}>
-                          {entry.name}
-                        </option>
-                      ))}
-                    </select>
+                      {brands.find((entry) => entry.id === draft.brandId)?.name || 'Saodimallsu'}
+                    </div>
                   </div>
 
                   </div>
