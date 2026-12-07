@@ -8,6 +8,9 @@ import { ChevronDown } from '../icons.jsx'
  * 原生 `<select>` 的弹层由系统绘制，中文和圆角都对不上这套界面 —— 这里换成
  * 按钮 + 面板，外观和商品库的筛选用同一套，只是尺寸更小。
  *
+ * 选项多（分类动辄几百个）时面板顶部带搜索框：打开即可输入，
+ * ↑/↓ 选、Enter 确认、Esc 关闭；关闭状态下直接敲字母也会打开并带上筛选词。
+ *
  * 受控：`value` / `onChange` 由调用方持有。
  */
 export default function InlineSelect({
@@ -24,7 +27,58 @@ export default function InlineSelect({
   align = 'right',
 }) {
   const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const [cursor, setCursor] = useState(0)
   const boxRef = useRef(null)
+  const inputRef = useRef(null)
+
+  const totalOptions = groups.length
+    ? groups.reduce((sum, group) => sum + (group.items?.length || 0), 0)
+    : options.length
+  const searchable = totalOptions > 8
+
+  const current = options.find((option) => option.value === value)
+
+  /* 过滤后的分组：搜索词命中分类名 / 分组名都保留该组 */
+  const visibleGroups = (groups.length ? groups : [{ title: '', items: options }])
+    .map((group) => {
+      const needle = query.trim().toLowerCase()
+      const items = (group.items || []).filter((raw) => {
+        if (!needle) return true
+        const label = String(raw?.label ?? raw?.name ?? raw?.value ?? raw ?? '')
+        return (
+          label.toLowerCase().includes(needle) ||
+          String(group.title || '').toLowerCase().includes(needle)
+        )
+      })
+      return { title: group.title, items }
+    })
+    .filter((group) => group.items.length > 0)
+
+  const flat = visibleGroups.flatMap((group) =>
+    group.items.map((raw) => ({
+      group: group.title,
+      option:
+        typeof raw === 'string'
+          ? { value: raw, label: raw }
+          : {
+              value: String(raw?.value ?? raw?.name ?? ''),
+              label: String(raw?.label ?? raw?.name ?? raw?.value ?? ''),
+              count: raw?.count,
+            },
+    })),
+  )
+
+  useEffect(() => {
+    if (!open) return undefined
+    setCursor(0)
+    if (searchable) {
+      const timer = setTimeout(() => inputRef.current?.focus(), 0)
+      return () => clearTimeout(timer)
+    }
+    return undefined
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, searchable])
 
   useEffect(() => {
     if (!open) return undefined
@@ -44,16 +98,53 @@ export default function InlineSelect({
     }
   }, [open])
 
-  const current = options.find((option) => option.value === value)
+  const commit = (option) => {
+    onChange?.(option.value)
+    setOpen(false)
+    setQuery('')
+  }
+
+  const onPanelKeyDown = (event) => {
+    if (!flat.length) return
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      setCursor((index) => (index + 1) % flat.length)
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      setCursor((index) => (index - 1 + flat.length) % flat.length)
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      const hit = flat[cursor] || flat[0]
+      if (hit) commit(hit.option)
+    } else if (event.key === 'Home') {
+      event.preventDefault()
+      setCursor(0)
+    } else if (event.key === 'End') {
+      event.preventDefault()
+      setCursor(flat.length - 1)
+    }
+  }
 
   return (
     <div className="relative shrink-0" ref={boxRef}>
       <button
         type="button"
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => {
+          setOpen((prev) => !prev)
+          setQuery('')
+        }}
         aria-haspopup="true"
         aria-expanded={open}
         aria-label={ariaLabel}
+        onKeyDown={(event) => {
+          /* 关闭状态直接敲字母/汉字：打开面板并把它当搜索词。 */
+          if (open) return
+          if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {
+            event.preventDefault()
+            setQuery(event.key)
+            setOpen(true)
+          }
+        }}
         className={`flex ${width} items-center justify-between gap-1 rounded-lg bg-white px-2 py-1 text-[12px] text-charcoal ring-1 ring-charcoal/10 transition hover:ring-charcoal/25`}
       >
         <span className={`min-w-0 truncate ${current ? '' : 'text-charcoal-light/70'}`}>
@@ -70,7 +161,28 @@ export default function InlineSelect({
             align === 'right' ? 'right-0' : 'left-0'
           }`}
         >
-          {(groups.length ? groups : [{ title: '', items: options }]).map((group) => (
+          {searchable && (
+            <div className="sticky top-0 z-10 bg-white px-1 pb-1 pt-1">
+              <input
+                ref={inputRef}
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value)
+                  setCursor(0)
+                }}
+                onKeyDown={onPanelKeyDown}
+                placeholder="搜索分类…"
+                aria-label="搜索分类"
+                className="w-full rounded-lg border border-charcoal/15 bg-white px-2 py-1.5 text-[12px] text-charcoal outline-none placeholder:text-charcoal-light/60 focus:border-charcoal/40"
+              />
+            </div>
+          )}
+
+          {visibleGroups.length === 0 && (
+            <p className="px-2 py-3 text-center text-[12px] text-charcoal-light">没有匹配的分类</p>
+          )}
+
+          {visibleGroups.map((group) => (
             <div key={group.title || '__flat'}>
               {group.title && (
                 <div className="px-2 pb-0.5 pt-1.5 text-[9.5px] font-medium uppercase tracking-[0.14em] text-charcoal-light/60">
@@ -78,7 +190,6 @@ export default function InlineSelect({
                 </div>
               )}
               {group.items.map((raw, index) => {
-                /* 兼容三种入参：字符串 / { value,label } / { name,count } */
                 const option =
                   typeof raw === 'string'
                     ? { value: raw, label: raw }
@@ -87,27 +198,33 @@ export default function InlineSelect({
                         label: String(raw?.label ?? raw?.name ?? raw?.value ?? ''),
                         count: raw?.count,
                       }
-            const active = option.value === value
-            return (
-              <button
-                key={`${option.value}-${index}`}
-                type="button"
-                onClick={() => {
-                  onChange?.(option.value)
-                  setOpen(false)
-                }}
-                className={`flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-[12px] transition ${
-                  active
-                    ? 'bg-charcoal/[0.06] font-medium text-charcoal'
-                    : 'text-charcoal/75 hover:bg-charcoal/[0.04]'
-                }`}
-              >
-                <span className="min-w-0 truncate">{option.label}</span>
-                {option.count !== undefined && (
-                  <span className="shrink-0 tabular-nums text-charcoal-light/60">{option.count}</span>
-                )}
-              </button>
-            )
+                const active = option.value === value
+                const cursorIndex = flat.findIndex(
+                  (entry) => entry.option.value === option.value && entry.group === group.title,
+                )
+                const highlighted = cursorIndex === cursor
+                return (
+                  <button
+                    key={`${option.value}-${index}`}
+                    type="button"
+                    onMouseEnter={() => setCursor(cursorIndex)}
+                    onClick={() => commit(option)}
+                    className={`flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-[12px] transition ${
+                      active
+                        ? 'bg-charcoal/[0.06] font-medium text-charcoal'
+                        : highlighted
+                          ? 'bg-charcoal/[0.04] text-charcoal'
+                          : 'text-charcoal/75 hover:bg-charcoal/[0.04]'
+                    }`}
+                  >
+                    <span className="min-w-0 truncate">{option.label}</span>
+                    {option.count !== undefined && (
+                      <span className="shrink-0 tabular-nums text-charcoal-light/60">
+                        {option.count}
+                      </span>
+                    )}
+                  </button>
+                )
               })}
             </div>
           ))}
