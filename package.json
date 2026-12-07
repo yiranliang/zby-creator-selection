@@ -59,7 +59,8 @@
     "shots": "node scripts/shots.mjs",
     "test:grid": "node scripts/test-grid.mjs",
     "test:import-sheet": "node scripts/test-import-sheet.mjs",
-    "test:brand": "node scripts/test-brand.mjs"
+    "test:brand": "node scripts/test-brand.mjs",
+    "deals:orphans": "node scripts/clean-orphan-deals.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
