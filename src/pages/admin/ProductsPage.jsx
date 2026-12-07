@@ -2118,18 +2118,6 @@ export default function ProductsPage() {
 
           return (
             <SortableRow key={product.id} id={product.id} disabled={!canDrag}>
-            {presencePeers.filter((peer) => peer.editingSku === String(product.sku || '') && peer.email !== auth.user?.email).length > 0 && (
-              <span
-                className="flex shrink-0 items-center gap-1 text-[10px] text-emerald-700"
-                title={presencePeers
-                  .filter((peer) => peer.editingSku === String(product.sku || ''))
-                  .map((peer) => peer.name)
-                  .join('、')}
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                {presencePeers.filter((peer) => peer.editingSku === String(product.sku || '')).map((peer) => peer.name).join('、')}
-              </span>
-            )}
               {(isDragging) => (
             <div
               className={`relative flex items-center gap-2.5 rounded-2xl p-3 transition-colors md:flex-col md:items-stretch md:gap-2 md:p-2.5 ${
@@ -2178,6 +2166,18 @@ export default function ProductsPage() {
                   >
                     {heading}
                   </h3>
+                {presencePeers.filter((peer) => peer.editingSku === String(product.sku || '') && peer.email !== auth.user?.email).length > 0 && (
+                  <span
+                    className="flex shrink-0 items-center gap-1 text-[10px] text-emerald-700"
+                    title={presencePeers
+                      .filter((peer) => peer.editingSku === String(product.sku || ''))
+                      .map((peer) => peer.name)
+                      .join('、')}
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    {presencePeers.filter((peer) => peer.editingSku === String(product.sku || '')).map((peer) => peer.name).join('、')}
+                  </span>
+                )}
                   <span className="shrink-0 font-mono text-[10px] text-charcoal-light/60">
                     {product.id}
                   </span>
