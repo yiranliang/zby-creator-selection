@@ -2793,6 +2793,18 @@ function StockSection({ product, soldOut, onChange }) {
 function AsinSection({ savedSku, draftSku, ready, rows, extras, missing, renames = [], blurred, onEdit, onBlur, onClear }) {
   const filled = rows.length - missing
   const invalid = rows.filter((row) => row.asin && blurred[row.key] && !isValidAsin(row.asin))
+
+  /* 同一个 ASIN 出现在多行 = 一定填错了（一个 ASIN 只对应一个颜色+尺码）。 */
+  const duplicateMap = (() => {
+    const seen = new Map()
+    for (const row of rows) {
+      const key = String(row.asin ?? '').trim().toUpperCase()
+      if (!key) continue
+      seen.set(key, (seen.get(key) || 0) + 1)
+    }
+    return new Map([...seen].filter(([, count]) => count > 1))
+  })()
+  const duplicates = [...duplicateMap.keys()]
   const renaming = Boolean(draftSku && savedSku && draftSku !== savedSku)
   const carriedAsins = renames.reduce((sum, rename) => sum + rename.count, 0)
 
@@ -2918,6 +2930,9 @@ function AsinSection({ savedSku, draftSku, ready, rows, extras, missing, renames
                   {rows.map((row) => {
                   const gone = !row.asin
                   const bad = row.asin && blurred[row.key] && !isValidAsin(row.asin)
+                const duplicate = Boolean(
+                  row.asin && duplicateMap.has(String(row.asin).trim().toUpperCase()),
+                )
 
                   return (
                     <div
@@ -2947,14 +2962,23 @@ function AsinSection({ savedSku, draftSku, ready, rows, extras, missing, renames
                       <input
                         type="text"
                         value={row.asin}
-                        onChange={(event) => onEdit(row.key, event.target.value)}
+                        maxLength={10}
+                        onChange={(event) =>
+                          onEdit(
+                            row.key,
+                            String(event.target.value)
+                              .toUpperCase()
+                              .replace(/[^A-Z0-9]/g, '')
+                              .slice(0, 10),
+                          )
+                        }
                         onBlur={() => onBlur(row.key)}
                         placeholder={gone ? '缺 ASIN' : 'B0XXXXXXXX'}
                         aria-label={`ASIN for ${row.label}`}
-                        aria-invalid={bad ? 'true' : undefined}
+                        aria-invalid={bad || duplicate ? 'true' : undefined}
                         spellCheck="false"
                         className={`min-w-0 flex-1 rounded-lg px-2 py-1 font-mono text-[12px] uppercase tracking-tight placeholder:normal-case focus:outline-none focus:ring-1 ${
-                          bad
+                          bad || duplicate
                             ? 'bg-red-50 text-red-600 ring-1 ring-red-300 focus:ring-red-400'
                             : 'bg-cream-dark text-charcoal focus:ring-accent'
                         } ${gone ? 'placeholder:text-red-400' : 'placeholder:text-charcoal-light/45'}`}
@@ -2972,6 +2996,14 @@ function AsinSection({ savedSku, draftSku, ready, rows, extras, missing, renames
                   an Amazon ASIN is 10 letters or digits.
                 </p>
               )}
+
+        {duplicates.length > 0 && (
+          <p className="mt-1.5 rounded-lg bg-red-50 px-2 py-1.5 text-[10px] leading-relaxed text-red-600 ring-1 ring-red-200">
+            有 {duplicates.length} 个 ASIN 重复填写：
+            <span className="font-mono"> {duplicates.slice(0, 5).join('、')}</span>
+            {duplicates.length > 5 ? ' …' : ''} —— 一个 ASIN 只能对应一个颜色 + 尺码。
+          </p>
+        )}
 
               {extras.length > 0 && (
                 <div className="mt-3 border-t border-charcoal/20 pt-2">
