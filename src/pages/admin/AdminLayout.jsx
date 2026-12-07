@@ -13,7 +13,7 @@ import { useBrandCatalogue } from '../../hooks/useBrandCatalogue.js'
 import { setBrandMaxItems } from '../../store/brandStore.js'
 import { setCategoryBrand } from '../../utils/categoryStore.js'
 import { setSettingsBrand } from '../../utils/settingsStore.js'
-import { useAdminPresence, colorOf } from '../../utils/presence.js'
+import { useAdminPresence, trackPresence, colorOf } from '../../utils/presence.js'
 import { Search, Bag, Calendar, LogOut } from '../../components/icons.jsx'
 
 /**
@@ -56,6 +56,7 @@ export default function AdminLayout() {
   useEffect(() => {
     setCategoryBrand(brandId || '')
     setSettingsBrand(brandId || '')
+    trackPresence({ brand: brandId || '' })
   }, [brandId])
 
   /* 在线的人：右上角显示名字，编辑同一商品时列表上会有点。 */
@@ -177,6 +178,11 @@ export default function AdminLayout() {
                             style={{ backgroundColor: colorOf(peer.email) }}
                           />
                           {peer.name}
+                          {peer.brand && (
+                            <span className="truncate text-[10px] text-charcoal-light/70">
+                              · {nameOf(peer.brand)}
+                            </span>
+                          )}
                           {peer.batchCount > 0 && (
                             <span className="text-[10px] text-amber-700">（批量 {peer.batchCount} 件）</span>
                           )}

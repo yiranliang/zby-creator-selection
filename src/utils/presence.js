@@ -70,6 +70,7 @@ function flatten(state) {
         editingSku: meta?.editingSku ? String(meta.editingSku) : '',
         page: String(meta?.page || ''),
         batchCount: Number(meta?.batchCount) || 0,
+        brand: String(meta?.brand || ''),
       })
     }
   }

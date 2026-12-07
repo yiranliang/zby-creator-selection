@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useBrands } from '../../hooks/useBrands.js'
 import { loadBrandStats } from '../../store/productStore.js'
 import BrandLogo from '../../components/admin/BrandLogo.jsx'
+import { usePresencePeers } from '../../utils/presence.js'
 
 /** 「3 天前 / 2 小时前」 */
 function relativeTime(ms) {
@@ -28,6 +29,7 @@ function relativeTime(ms) {
  */
 export default function BrandHub() {
   const { brands, status } = useBrands()
+  const presencePeers = usePresencePeers()
   const [stats, setStats] = useState({})
 
   useEffect(() => {
@@ -67,6 +69,21 @@ export default function BrandHub() {
               <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-charcoal/40">
                 {brand.id}
               </span>
+                {(() => {
+                  const editing = [
+                    ...new Set(
+                      presencePeers
+                        .filter((peer) => peer.brand === brand.id && peer.editingSku)
+                        .map((peer) => peer.name),
+                    ),
+                  ]
+                  if (!editing.length) return null
+                  return (
+                    <span className="absolute right-4 top-4 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+                      {editing.length} 人编辑中
+                    </span>
+                  )
+                })()}
 
               {/* Logo：白底方块，居中占满整行 */}
               <div className="mt-3 flex h-[76px] w-full items-center justify-center px-2 py-2">
