@@ -2141,14 +2141,9 @@ export default function ProductsPage() {
             >
               {presencePeers.some((peer) => peer.editingSku === String(product.sku || '') && peer.email !== auth.user?.email) && (
                 <span
-                  className="pointer-events-none absolute inset-x-0 top-0 z-10 rounded-t-2xl py-1 text-center text-[11px] font-medium"
+                  className="pointer-events-none absolute inset-x-0 top-0 z-20 rounded-t-2xl py-1 pl-7 pr-2 text-center text-[11px] font-semibold"
                   style={{
-                    backgroundColor: `${colorOf(
-                      presencePeers.find(
-                        (peer) =>
-                          peer.editingSku === String(product.sku || '') && peer.email !== auth.user?.email,
-                      )?.email,
-                    )}14`,
+                    backgroundColor: '#ffffff',
                     color: colorOf(
                       presencePeers.find(
                         (peer) =>
