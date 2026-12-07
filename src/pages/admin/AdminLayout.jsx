@@ -154,7 +154,7 @@ export default function AdminLayout() {
                     className="h-1.5 w-1.5 rounded-full"
                     style={{ backgroundColor: colorOf(user?.email) }}
                   />
-                  {online.length} 人在线中
+                  {new Set(online.map((peer) => peer.email)).size} 人在线中
                 </button>
 
                 {onlineOpen && (

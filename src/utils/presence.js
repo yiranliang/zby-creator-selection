@@ -14,6 +14,13 @@ import { isConfigured, requireClient } from '../lib/supabase.js'
  */
 
 const CHANNEL = 'admin-presence'
+/* 每个标签页一个唯一 key。之前用邮箱当 key，同一账号开两个窗口会互相覆盖，
+ * 于是"别人正在编辑"永远看不到。 */
+export const PRESENCE_SELF_ID =
+  typeof crypto !== 'undefined' && crypto.randomUUID
+    ? crypto.randomUUID()
+    : 'client-' + Math.random().toString(36).slice(2) + '-' + Date.now()
+
 
 let channel = null
 let myMeta = {}
@@ -57,7 +64,8 @@ function flatten(state) {
   for (const [key, metas] of Object.entries(state || {})) {
     for (const meta of metas || []) {
       out.push({
-        email: String(meta?.email || key || ''),
+        id: String(key || ''),
+        email: String(meta?.email || ''),
         name: displayName(meta?.email || key || ''),
         editingSku: meta?.editingSku ? String(meta.editingSku) : '',
         page: String(meta?.page || ''),
@@ -86,7 +94,7 @@ export function useAdminPresence({ email }) {
   useEffect(() => {
     if (!isConfigured || !email) return undefined
     const client = requireClient()
-    const ch = client.channel(CHANNEL, { config: { presence: { key: email } } })
+    const ch = client.channel(CHANNEL, { config: { presence: { key: PRESENCE_SELF_ID } } })
 
     const sync = () => {
       peers = flatten(ch.presenceState())

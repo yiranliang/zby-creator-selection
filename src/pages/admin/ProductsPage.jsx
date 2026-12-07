@@ -109,7 +109,7 @@ import { useSettings } from '../../hooks/useSettings.js'
 import { t } from '../../i18n/admin.js'
 import { normaliseDealsTabLabel } from '../../utils/deal.js'
 import { computeBulkDeleteGuard } from '../../utils/adminSecurity.js'
-import { useAdminPresence, trackPresence, usePresencePeers, colorOf } from '../../utils/presence.js'
+import { useAdminPresence, trackPresence, usePresencePeers, colorOf, PRESENCE_SELF_ID } from '../../utils/presence.js'
 import {
   BADGE_COLOR_PRESETS,
   badgeStyle,
@@ -2178,21 +2178,21 @@ export default function ProductsPage() {
                 '--tw-ring-color': colorOf(
                   presencePeers.find(
                     (peer) =>
-                      peer.editingSku === String(product.sku || '') && peer.email !== auth.user?.email,
+                      peer.editingSku === String(product.sku || '') && peer.id !== PRESENCE_SELF_ID,
                   )?.email,
                 ),
               }}
               className={`relative flex items-center gap-2.5 rounded-2xl p-3 transition-colors md:flex-col md:items-stretch md:gap-2 md:p-2.5 ${
                 isSelected ? 'bg-accent/[0.06] ring-1 ring-accent/25' : 'bg-white'
               } ${
-                presencePeers.some((peer) => peer.editingSku === String(product.sku || '') && peer.email !== auth.user?.email)
+                presencePeers.some((peer) => peer.editingSku === String(product.sku || '') && peer.id !== PRESENCE_SELF_ID)
                   ? 'ring-2'
                   : ''
               } ${isDragging ? 'shadow-lg ring-1 ring-charcoal/15' : ''} ${
                 canDrag ? 'cursor-grab active:cursor-grabbing' : ''
               }`}
             >
-              {presencePeers.some((peer) => peer.editingSku === String(product.sku || '') && peer.email !== auth.user?.email) && (
+              {presencePeers.some((peer) => peer.editingSku === String(product.sku || '') && peer.id !== PRESENCE_SELF_ID) && (
                 <span
                   className="pointer-events-none absolute inset-x-0 top-0 z-20 rounded-t-2xl py-1 pl-7 pr-2 text-center text-[11px] font-semibold"
                   style={{
@@ -2200,13 +2200,13 @@ export default function ProductsPage() {
                     color: colorOf(
                       presencePeers.find(
                         (peer) =>
-                          peer.editingSku === String(product.sku || '') && peer.email !== auth.user?.email,
+                          peer.editingSku === String(product.sku || '') && peer.id !== PRESENCE_SELF_ID,
                       )?.email,
                     ),
                     boxShadow: `inset 0 0 0 1px ${colorOf(
                       presencePeers.find(
                         (peer) =>
-                          peer.editingSku === String(product.sku || '') && peer.email !== auth.user?.email,
+                          peer.editingSku === String(product.sku || '') && peer.id !== PRESENCE_SELF_ID,
                       )?.email,
                     )}33`,
                   }}
@@ -2438,8 +2438,8 @@ export default function ProductsPage() {
                   <button
                     type="button"
                     onClick={() => openEditor(product)}
-                    disabled={presencePeers.some((peer) => peer.editingSku === String(product.sku || '') && peer.email !== auth.user?.email)}
-                    title={presencePeers.some((peer) => peer.editingSku === String(product.sku || '') && peer.email !== auth.user?.email) ? '同事正在编辑这个商品' : undefined}
+                    disabled={presencePeers.some((peer) => peer.editingSku === String(product.sku || '') && peer.id !== PRESENCE_SELF_ID)}
+                    title={presencePeers.some((peer) => peer.editingSku === String(product.sku || '') && peer.id !== PRESENCE_SELF_ID) ? '同事正在编辑这个商品' : undefined}
                     aria-label={`Edit ${product.name}`}
                     className="flex h-8 w-8 items-center justify-center rounded-full text-charcoal-light transition disabled:cursor-not-allowed disabled:opacity-35 hover:bg-cream-dark hover:text-charcoal"
                   >
