@@ -1926,6 +1926,7 @@ const INDEX_COLUMNS = [
   'brand_id',
   'sort_order',
   'brand_sort',
+  'category_pins',
 ]
 
 const indexCache = new Map() // brandKey → 产品数组（轻）
