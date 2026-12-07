@@ -796,13 +796,18 @@ export default function ProductsPage() {
      * 一个都没填 → 什么都不写（应用按钮那时是灰的，这里只是兜底）。 */
     if (!badge && !sub) return
 
+    const gate = await guardBatch(selectedProducts)
+    if (gate.action === 'cancel') return
+    if (!gate.products.length) return
+
     const parts = []
     if (badge) parts.push(`运营标签「${badge.tag}」`)
     if (sub) parts.push(sub.subTag ? `大促标签「${sub.subTag}」` : '大促标签（已清空）')
 
     try {
+      trackPresence({ batchCount: gate.products.length })
       const count = await setProductsBadge(
-        selectedProducts.map((product) => product.id),
+        gate.products.map((product) => product.id),
         badge || undefined,
         { sub },
       )
@@ -816,9 +821,14 @@ export default function ProductsPage() {
 
   /** 清空 = 把 `tag` 写成空串（颜色一并不写，见 utils/batchBadge.js）。 */
   const handleBatchBadgeClear = async () => {
+    const gate = await guardBatch(selectedProducts)
+    if (gate.action === 'cancel') return
+    if (!gate.products.length) return
+
     try {
+      trackPresence({ batchCount: gate.products.length })
       const count = await setProductsBadge(
-        selectedProducts.map((product) => product.id),
+        gate.products.map((product) => product.id),
         { tag: '', badgeColor: '' },
       )
       setBatchBadgeOpen(false)
@@ -849,13 +859,17 @@ export default function ProductsPage() {
     }
     /* 归属必选（弹窗里那个单选），没选就不写。 */
     if (!draft.dealKind) return
+    const gate = await guardBatch(selectedProducts)
+    if (gate.action === 'cancel') return
+    if (!gate.products.length) return
 
     const priority = parsePriorityInput(draft.priority)
     /* 先说清楚会清掉几枚活动标 —— 静默删掉运营自己打的字，比不删更糟。 */
     const droppedTags = selectedProducts.filter((product) => dropsCampaignTag(product, deal)).length
     try {
+      trackPresence({ batchCount: gate.products.length })
       const count = await setProductsDeals(
-        selectedProducts.map((product) => ({ id: product.id, deal })),
+        gate.products.map((product) => ({ id: product.id, deal })),
         {
           ...(priority === null ? {} : { priority }),
           isCampaign: draft.dealKind === 'campaign',
@@ -877,13 +891,18 @@ export default function ProductsPage() {
 
   /** 清空秒杀（活动结束后那一下）：五个字段 + 置顶一起归零。 */
   const handleBatchDealClear = async () => {
-    const droppedTags = selectedProducts.filter((product) => dropsCampaignTag(product, {})).length
+    const gate = await guardBatch(selectedProducts)
+    if (gate.action === 'cancel') return
+    if (!gate.products.length) return
+
+    const droppedTags = gate.products.filter((product) => dropsCampaignTag(product, {})).length
     try {
-      const count = await clearProductsDeals(selectedProducts.map((product) => product.id))
+      trackPresence({ batchCount: gate.products.length })
+      const count = await clearProductsDeals(gate.products.map((product) => product.id))
 
       /* 档期表也要清：前台读的是 deals，留着旧行就会继续显示上一场活动的价格。 */
       try {
-        await deleteDealSlotsBySku(selectedProducts.map((product) => product.sku))
+        await deleteDealSlotsBySku(gate.products.map((product) => product.sku))
       } catch (slotError) {
         /* deals 表还没建时忽略，不影响主流程 */
       }
@@ -979,11 +998,18 @@ export default function ProductsPage() {
   const handleBulkHoliday = async (next) => {
     const ids = [...selectedIds]
     if (!ids.length) return
+    const gate = await guardBatch(selectedProducts)
+    if (gate.action === 'cancel') return
+    if (!gate.products.length) return
+
     setBulkHolidayBusy(true)
     try {
-      await setProductsHoliday(ids, next)
+      trackPresence({ batchCount: gate.products.length })
+      await setProductsHoliday(gate.products.map((product) => product.id), next)
       showToast?.(
-        next ? `已把 ${ids.length} 件商品设为节日特选` : `已取消 ${ids.length} 件商品的节日特选`,
+        next
+          ? `已把 ${gate.products.length} 件商品设为节日特选`
+          : `已取消 ${gate.products.length} 件商品的节日特选`,
         'success',
       )
       setSelectedIds(new Set())
