@@ -177,6 +177,9 @@ export default function AdminLayout() {
                             style={{ backgroundColor: colorOf(peer.email) }}
                           />
                           {peer.name}
+                          {peer.batchCount > 0 && (
+                            <span className="text-[10px] text-amber-700">（批量 {peer.batchCount} 件）</span>
+                          )}
                         </li>
                       ))}
                     </ul>

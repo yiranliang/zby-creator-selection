@@ -324,6 +324,42 @@ export default function ProductsPage() {
 
   const auth = useAuth()
   const presencePeers = usePresencePeers()
+  const [batchConflict, setBatchConflict] = useState(null)
+
+  /* 批量操作前检查：哪些选中商品正被别人打开着。 */
+  const guardBatch = (list) =>
+    new Promise((resolve) => {
+      const mine = auth.user?.email
+      const editors = new Map()
+      for (const peer of presencePeers) {
+        if (!peer.editingSku || peer.email === mine) continue
+        editors.set(peer.editingSku, [...(editors.get(peer.editingSku) || []), peer.name])
+      }
+      const conflicts = list
+        .filter((product) => editors.has(String(product.sku || '')))
+        .map((product) => ({
+          sku: product.sku,
+          name: product.name,
+          editors: [...new Set(editors.get(String(product.sku || '')))],
+        }))
+      if (!conflicts.length) {
+        resolve({ action: 'continue', products: list })
+        return
+      }
+      setBatchConflict({ conflicts, resolve })
+    })
+
+  const finishBatchConflict = (action) => {
+    if (!batchConflict) return
+    const { conflicts, resolve } = batchConflict
+    const skip = new Set(conflicts.map((item) => item.sku))
+    setBatchConflict(null)
+    const list = selectedProducts
+    if (action === 'cancel') resolve({ action: 'cancel', products: [] })
+    else if (action === 'skip')
+      resolve({ action: 'skip', products: list.filter((p) => !skip.has(p.sku)) })
+    else resolve({ action: 'continue', products: list })
+  }
 
   // Subscribed, not read once: realtime replaces the map when another admin
   // edits a 货号, and the ASIN counts in this list must follow.
@@ -723,18 +759,24 @@ export default function ProductsPage() {
 
   const handleBulkVisibility = async (hidden) => {
     if (!selectedCount) return
+    const gate = await guardBatch(selectedProducts)
+    if (gate.action === 'cancel') return
+    if (!gate.products.length) return
     try {
+      trackPresence({ batchCount: gate.products.length })
       await setProductsHidden(
-        selectedProducts.map((p) => p.id),
+        gate.products.map((p) => p.id),
         hidden,
       )
       showToast?.(
-        `${selectedCount} 件商品已${hidden ? '隐藏' : '恢复显示'}`,
+        `${gate.products.length} 件商品已${hidden ? '隐藏' : '恢复显示'}`,
         'success',
       )
       clearSelection()
     } catch (err) {
       showToast?.(err.message, 'error')
+    } finally {
+      trackPresence({ batchCount: 0 })
     }
   }
 
@@ -966,17 +1008,23 @@ export default function ProductsPage() {
       return
     }
 
+    const gate = await guardBatch(selectedProducts)
+    if (gate.action === 'cancel') return
+    if (!gate.products.length) return
+
     try {
+      trackPresence({ batchCount: gate.products.length })
       /* 先建分类行，再写商品 —— products.category 有 FK 指向 categories(name)，
        * 顺序反了就是一次 constraint violation。 */
       if (isNew) await addCategory(name)
 
       /* 追加 / 移除只动成员表，主分类不动，所以走另一个写入函数。 */
-      const ids = selectedProducts.map((product) => product.id)
+      const ids = gate.products.map((product) => product.id)
       const count =
         mode === 'add' || mode === 'remove'
           ? await setProductsExtraCategory(ids, name, mode)
           : await setProductsCategoryByIds(ids, name, mode)
+      trackPresence({ batchCount: 0 })
       setBatchCategoryOpen(false)
       clearSelection()
       showToast?.(
@@ -1045,13 +1093,18 @@ export default function ProductsPage() {
 
   const handleBulkDelete = async () => {
     if (!selectedCount) return
+    const gate = await guardBatch(selectedProducts)
+    if (gate.action === 'cancel') return
+    if (!gate.products.length) return
     try {
-      const ids = selectedProducts.map((p) => p.id)
-      const skus = selectedProducts.map((p) => p.sku).filter(Boolean)
+      trackPresence({ batchCount: gate.products.length })
+      const ids = gate.products.map((p) => p.id)
+      const skus = gate.products.map((p) => p.sku).filter(Boolean)
 
       await deleteProducts(ids)
       if (skus.length) await removeAsins(skus)
 
+      trackPresence({ batchCount: 0 })
       setConfirmBulkDelete(false)
       clearSelection()
       showToast?.(
@@ -2500,6 +2553,14 @@ export default function ProductsPage() {
         totalCount={products.length}
         onCancel={() => setConfirmBulkDelete(false)}
         onConfirm={handleBulkDelete}
+      />
+
+      <BatchConflictDialog
+        open={Boolean(batchConflict)}
+        conflicts={batchConflict?.conflicts || []}
+        onCancel={() => finishBatchConflict('cancel')}
+        onSkip={() => finishBatchConflict('skip')}
+        onContinue={() => finishBatchConflict('continue')}
       />
 
       {/* Batch badge — one write, two columns, nothing else. */}
@@ -4266,3 +4327,39 @@ function BatchCategoryDialog({ open, products, categories, groups = [], onClose,
   )
 }
 
+
+
+/* 批量操作撞上"有人正在编辑"时的确认框。 */
+function BatchConflictDialog({ open, conflicts, onCancel, onSkip, onContinue }) {
+  return (
+    <Modal open={open} onClose={onCancel} title="有人正在编辑这些商品" maxWidth="max-w-md">
+      <div className="px-5 pb-5 pt-6 sm:px-6">
+        <h2 className="text-[15px] font-semibold leading-snug text-charcoal">
+          其中 {conflicts.length} 件商品正被同事编辑
+        </h2>
+        <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto text-[12px] text-charcoal/75">
+          {conflicts.slice(0, 12).map((item) => (
+            <li key={item.sku} className="flex items-baseline gap-2">
+              <span className="font-mono text-[11px]">{item.sku}</span>
+              <span className="text-charcoal-light">{item.editors.join('、')} 编辑中</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-[12px] leading-relaxed text-charcoal-light">
+          继续会覆盖对方未保存的修改；跳过则只处理其余商品。
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button type="button" onClick={onCancel} className="ds-btn ds-btn-secondary flex-1">
+            取消
+          </button>
+          <button type="button" onClick={onSkip} className="ds-btn ds-btn-secondary flex-1">
+            跳过这些
+          </button>
+          <button type="button" onClick={onContinue} className="ds-btn flex-1 bg-amber-600 text-white">
+            仍然继续
+          </button>
+        </div>
+      </div>
+    </Modal>
+  )
+}

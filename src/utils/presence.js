@@ -61,6 +61,7 @@ function flatten(state) {
         name: displayName(meta?.email || key || ''),
         editingSku: meta?.editingSku ? String(meta.editingSku) : '',
         page: String(meta?.page || ''),
+        batchCount: Number(meta?.batchCount) || 0,
       })
     }
   }
