@@ -61,6 +61,20 @@ export default function AdminLayout() {
   /* 在线的人：右上角显示名字，编辑同一商品时列表上会有点。 */
   const online = useAdminPresence({ email: user?.email || '' })
   const [onlineOpen, setOnlineOpen] = useState(false)
+  const onlineRef = useRef(null)
+
+  useEffect(() => {
+    if (!onlineOpen) return undefined
+    const onDown = (event) => {
+      if (!onlineRef.current?.contains(event.target)) setOnlineOpen(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('touchstart', onDown)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('touchstart', onDown)
+    }
+  }, [onlineOpen])
 
   const brandCatalogue = useBrandCatalogue(brandId || null)
   const brandEntry = brandId ? brands.find((brand) => brand.id === brandId) || null : null
@@ -129,7 +143,7 @@ export default function AdminLayout() {
             )}
 
             {online.length > 0 && (
-              <div className="relative hidden md:block">
+              <div ref={onlineRef} className="relative hidden md:block">
                 <button
                   type="button"
                   onClick={() => setOnlineOpen((open) => !open)}
