@@ -62,10 +62,9 @@ export default function InlineSelect({
       const items = (group.items || []).filter((raw) => {
         if (!needle) return true
         const label = String(raw?.label ?? raw?.name ?? raw?.value ?? raw ?? '')
-        return (
-          label.toLowerCase().includes(needle) ||
-          String(group.title || '').toLowerCase().includes(needle)
-        )
+        /* 只匹配分类名。之前还匹配分组名，于是搜 "p" 时 "TOPS" 命中，
+         * 整个 TOPS 组的所有分类都被保留 —— 看起来像没过滤。 */
+        return label.toLowerCase().includes(needle)
       })
       return { title: group.title, items }
     })
