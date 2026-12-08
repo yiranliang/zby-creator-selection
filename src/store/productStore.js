@@ -810,28 +810,55 @@ function sortOrderForNewProduct() {
  * from the client, so two admins adding at the same moment cannot collide and
  * a deleted id is never reissued.
  */
+/**
+ * 下一个商品 id（p001 形式）。
+ *
+ * 数据库的默认值来自 products_id_seq，但服务端脚本曾经带显式 id 批量导入，
+ * 序列会落后于现有最大编号 —— 再让数据库分配就会撞主键。这里按缓存里的最大
+ * 编号 +1 自己算，并在冲突时重试；序列只作为兜底。
+ */
+function nextProductId() {
+  let max = 0
+  for (const item of cache) {
+    const match = /^p(\d+)$/.exec(String(item?.id || ''))
+    if (match) max = Math.max(max, Number(match[1]))
+  }
+  return `p${String(max + 1).padStart(3, '0')}`
+}
+
 export async function createProduct(product) {
-  const row = rowFor(product, { sortOrder: sortOrderForNewProduct() })
-  delete row.id
+  /* 显式给 id：不依赖数据库序列（它可能落后于显式导入过的 pNNN）。 */
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const row = rowFor(product, { sortOrder: sortOrderForNewProduct() })
+    row.id = nextProductId()
 
-  /* 只要 `id`（数据库分配的）和 `sort_order`。整行回传等于把刚写进去的
-   * `specs` / `variant_images` 再下载一遍 —— 而我们手里就有这些值。 */
-  const { data, error } = await requireClient()
-    .from('products')
-    .insert(row)
-    .select('id, sort_order')
-    .single()
-  if (error) throw new Error(error.message)
+    /* 只要 `id`（数据库分配的）和 `sort_order`。整行回传等于把刚写进去的
+     * `specs` / `variant_images` 再下载一遍 —— 而我们手里就有这些值。 */
+    const { data, error } = await requireClient()
+      .from('products')
+      .insert(row)
+      .select('id, sort_order')
+      .single()
 
-  cache = [
-    ...cache,
-    withMemberships(rowToProduct({ ...row, id: data.id, sort_order: data.sort_order ?? 0 })),
-  ]
-  orderById.set(data.id, data.sort_order ?? 0)
-  /* A new product lands at `max + 1`, i.e. last — `resort()` is what enforces
-   * that from the data instead of trusting the append. */
-  resort()
-  return data.id
+    if (!error) {
+      cache = [
+        ...cache,
+        withMemberships(rowToProduct({ ...row, id: data.id, sort_order: data.sort_order ?? 0 })),
+      ]
+      orderById.set(data.id, data.sort_order ?? 0)
+      /* A new product lands at `max + 1`, i.e. last — `resort()` is what enforces
+       * that from the data instead of trusting the append. */
+      resort()
+      return data.id
+    }
+
+    /* 并发/缓存过期导致的 id 冲突：刷新一次再试，别的错误直接抛。 */
+    if (!/duplicate key|23505/i.test(String(error.message || ''))) {
+      throw new Error(error.message)
+    }
+    await loadProducts({ silent: true }).catch(() => {})
+  }
+  throw new Error('商品 id 连续冲突，请刷新页面后重试')
 }
 
 export async function updateProduct(id, patch, options = {}) {
