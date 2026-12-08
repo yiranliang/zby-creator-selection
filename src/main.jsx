@@ -17,6 +17,25 @@ import { isConfigured } from './lib/supabase.js'
 import { brandConfig } from './data/products.js'
 import { applyTheme, currentTheme, resolveTheme, THEME_STORAGE_KEY } from './utils/theme.js'
 
+/* 旧标签页 + 新部署 = 找不到旧的 hash chunk（Cloudflare Pages 只保留当前部署）。
+ * 典型报错：Failed to fetch dynamically imported module: /assets/AdminHome-xxxx.js。
+ * 这里捕获 Vite 的 preload 失败，强制刷新一次拿到新 index.html；
+ * sessionStorage 记时间，避免网络异常时无限刷新。 */
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (event) => {
+    event.preventDefault?.()
+    try {
+      const key = 'mako-chunk-reload-at'
+      const last = Number(window.sessionStorage.getItem(key) || 0)
+      if (Date.now() - last < 10000) return
+      window.sessionStorage.setItem(key, String(Date.now()))
+    } catch {
+      /* sessionStorage 不可用时也照样刷新一次 */
+    }
+    window.location.reload()
+  })
+}
+
 /* 皮肤：在 React 挂载**之前**就把 data-theme 画上去，避免首屏闪一下默认色。
  * 默认值来自 brandConfig.theme；只有 `SAODIMALLSU.setTheme()` 会在浏览器里
  * 覆盖它（记在 localStorage），URL 参数不参与 —— 见 utils/theme.js。 */
