@@ -57,6 +57,15 @@ export function useSelection(cap = MAX_CART_ITEMS) {
     saveLines(lines, stampRef.current)
   }, [lines])
 
+  /* 上限来自 brands.max_items（后台可改），不是写死的常量。
+   * 后台调小上限 / 品牌数据到达后，把已选的单子截到新上限。 */
+  useEffect(() => {
+    setLines((prev) => {
+      const next = clampLinesToCap(prev, cap)
+      return next.length === prev.length ? prev : next
+    })
+  }, [cap])
+
   /** Mark the selection as changed *now*. Only user actions call this. */
   const touch = useCallback(() => {
     stampRef.current = Date.now()
