@@ -316,6 +316,19 @@ async function loadCategoryGroups() {
     const names = (data || [])
       .map((row) => String(row.name ?? '').trim())
       .filter(Boolean)
+
+    /* 单品牌视图：这个品牌没有分组就是空列表 —— 不能沿用上一个品牌/全品牌的
+     * 列表，否则新品牌的「分类与分组顺序」会显示别的品牌的分组（还会重复）。 */
+    if (activeBrand) {
+      groupList = names
+      groupOrderByName.clear()
+      for (const row of data || []) {
+        const name = String(row.name ?? '').trim()
+        if (name) groupOrderByName.set(name, row.sort_order ?? 0)
+      }
+      return
+    }
+
     if (!names.length) return
     groupList = names
     groupOrderByName.clear()
