@@ -125,6 +125,19 @@ export default function AdminLayout() {
                 {t('ADMIN CONSOLE')}
               </NavLink>
               <span aria-hidden="true" className="text-charcoal/30">›</span>
+              {brandId && (
+                <>
+                  <NavLink
+                    to="/admin/brands"
+                    className="text-charcoal/70 transition hover:text-charcoal"
+                  >
+                    品牌大厅
+                  </NavLink>
+                  <span aria-hidden="true" className="text-charcoal/30">
+                    ›
+                  </span>
+                </>
+              )}
               <span className="text-charcoal/70">{adminCrumb}</span>
             </nav>
           </div>
