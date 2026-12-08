@@ -72,7 +72,7 @@ export function setCategoryBrand(brandId) {
   sortOrderByName.clear()
   groupByName.clear()
   /* 单品牌：先清空，等它自己的分组回来；全品牌才用内置默认。 */
-  groupList = activeBrand ? [] : [...CATEGORY_GROUP_TITLES]
+  groupList = []
   groupOrderByName.clear()
   groupList.forEach((name, index) => groupOrderByName.set(name, index))
   status = 'idle'
@@ -81,8 +81,9 @@ export function setCategoryBrand(brandId) {
 }
 
 /** 一级分组本身（顺序即展示顺序）。表缺失时退回内置五个。 */
-let groupList = ['Tops', 'Bottoms', 'Sets & Dresses', 'Accessories', 'Shoes']
-const groupOrderByName = new Map(groupList.map((name, index) => [name, index]))
+/* 分组完全由 BD 在后台设置；没有就是空，不用内置默认。 */
+let groupList = []
+const groupOrderByName = new Map()
 
 export function getCategoryGroupStatus() {
   return groupColumnStatus
@@ -331,7 +332,6 @@ async function loadCategoryGroups() {
       return
     }
 
-    if (!names.length) return
     groupList = names
     groupOrderByName.clear()
     for (const row of data || []) {
