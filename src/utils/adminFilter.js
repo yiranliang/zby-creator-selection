@@ -21,7 +21,7 @@
  */
 
 import { matchesQuery } from './sku.js'
-import { soldOutSummary } from './soldOut.js'
+import { soldOutSummary, combinationsOf } from './soldOut.js'
 import { dealWindow } from './deal.js'
 import { TAG_VIEW, matchesTagView, tagTokens } from './navViews.js'
 
@@ -175,6 +175,7 @@ export function filterProducts(
     tagView = ALL_TAGS,
     tagQuery = '',
     hiddenOnly = false,
+    missingAsinOnly = false,
   } = {},
 ) {
   if (!Array.isArray(products)) return []
@@ -221,6 +222,17 @@ export function filterProducts(
 
     /* 「只看已隐藏」：后台唯一能看到被隐藏商品的视图。 */
     if (hiddenOnly && product?.hidden !== true) return false
+
+  /* 「只看缺 ASIN」：任何一个颜色+尺码组合还没有 ASIN 就算缺。 */
+  if (missingAsinOnly) {
+    const sku = String(product?.sku || '').trim()
+    if (!sku) return false
+    const stored = new Set(Object.keys(asinMap[sku] || {}).map((key) => key.toLowerCase()))
+    const missing = combinationsOf(product).filter(
+      (combo) => !stored.has(combo.key.toLowerCase()),
+    ).length
+    if (!missing) return false
+  }
 
     /* 标签筛选：和分类/搜索是 AND 关系（先缩小再搜，和前台一致）。 */
     if (!matchesTagFilter(product, tagView, tagQuery)) return false

@@ -293,6 +293,8 @@ export default function ProductsPage() {
   /* 「只看已隐藏」：隐藏的商品在默认列表里和普通商品混在一起，
    * 这个视图是唯一能把它们单独拎出来的地方。 */
   const [hiddenOnly, setHiddenOnly] = useState(false)
+  /* 「只看缺 ASIN」：列出还有组合没填 ASIN 的商品。 */
+  const [missingAsinOnly, setMissingAsinOnly] = useState(false)
   /* 标签筛选：视图（New / Bestseller / Holiday / 无标签）+ 自由文本。
    * 纯前端，和分类、搜索是 AND 关系（见 utils/adminFilter.js）。 */
   const [tagQuery, setTagQuery] = useState('')
@@ -509,7 +511,7 @@ export default function ProductsPage() {
     }
 
     return filtered
-  }, [products, category, query, asinMap, soldOutOnly, tagView, tagQuery, hiddenOnly, brandId, optimisticOrder])
+  }, [products, category, query, asinMap, soldOutOnly, tagView, tagQuery, hiddenOnly, missingAsinOnly, brandId, optimisticOrder])
 
   /* The pasted 货号, parsed once per keystroke. `filterProducts` parses the same
    * string internally — that is the whole rule in one place — and this copy
@@ -1927,7 +1929,7 @@ export default function ProductsPage() {
             <span className="text-[12px] text-charcoal-light">状态</span>
             <span className="text-charcoal">
               {soldOutOnly || hiddenOnly
-                ? [soldOutOnly ? '断货' : null, hiddenOnly ? '已隐藏' : null]
+                ? [soldOutOnly ? '断货' : null, hiddenOnly ? '已隐藏' : null, missingAsinOnly ? '缺 ASIN' : null]
                     .filter(Boolean)
                     .join(' · ')
                 : '全部'}
@@ -1942,6 +1944,12 @@ export default function ProductsPage() {
               {[
                 { key: 'soldOut', label: '只看断货', value: soldOutOnly, set: setSoldOutOnly },
                 { key: 'hidden', label: '只看已隐藏', value: hiddenOnly, set: setHiddenOnly },
+          {
+            key: 'missingAsin',
+            label: '只看缺 ASIN',
+            value: missingAsinOnly,
+            set: setMissingAsinOnly,
+          },
               ].map((item) => (
                 <button
                   key={item.key}
