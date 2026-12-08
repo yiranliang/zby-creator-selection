@@ -1525,7 +1525,7 @@ export default function ProductEditor({
               {/* 节日特选：独立开关（is_holiday），和标签完全无关。 */}
               <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-white p-3 ring-1 ring-charcoal/5">
                 <div className="min-w-0">
-                  <div className="text-[12px] font-medium text-charcoal">节日特选</div>
+                  <div className="text-[12px] font-medium text-charcoal">主题系列</div>
                 {holidayColumnMissing && (
                   <p className="mt-1.5 rounded-lg bg-amber-50 px-2 py-1.5 text-[10px] leading-relaxed text-amber-800 ring-1 ring-amber-200">
                     这个开关暂时<strong>存不进去</strong>：数据库里没有{' '}
@@ -1538,7 +1538,7 @@ export default function ProductEditor({
                   type="button"
                   role="switch"
                   aria-checked={holidayOn}
-                  aria-label="节日特选开关"
+                  aria-label="主题系列开关"
                   onClick={() => patch('isHoliday', !holidayOn)}
                   className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200 ${
                     holidayOn ? 'bg-accent' : 'bg-charcoal/20'

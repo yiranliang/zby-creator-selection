@@ -962,7 +962,7 @@ export default function ProductsPage() {
     const base = [
       { value: ALL, label: '全部', count: products.length },
       { value: DEAL_ITEMS, label: '秒杀商品', count: dealItemsCount },
-      { value: HOLIDAY_ITEMS, label: '节日特选', count: holidayCount },
+      { value: HOLIDAY_ITEMS, label: '主题系列', count: holidayCount },
     ]
 
     const grouped = new Map()

@@ -79,7 +79,7 @@ export default function SettingsDialog({
     },
     {
       key: 'holiday',
-      title: '节日专区名称',
+      title: '主题系列名称',
       hint: '',
       draft: drafts.holiday,
       setDraft: drafts.setHoliday,
