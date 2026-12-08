@@ -1584,6 +1584,7 @@ const visible = useMemo(() => {
       >
         <SiteNav
           hideDesktopSearch
+          showBrands={cameFromAll}
           brands={brandList}
           brandIds={brandIds}
           onBrandChange={selectBrand}
