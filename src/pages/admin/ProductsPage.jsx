@@ -3427,6 +3427,13 @@ function ImportPreviewDialog({
             value={s.newSkus}
             hint="将被创建，默认隐藏"
           />
+            <PreviewRow
+              tone="new"
+              label="ASIN 数量"
+              value={s.asinsToWrite}
+              unit="个"
+              hint="本次导入写入的变体映射"
+            />
           <PreviewRow
             tone="merge"
             label="已有货号"
@@ -3439,16 +3446,6 @@ function ImportPreviewDialog({
             value={s.errorRows}
             unit="行"
             hint="缺货号/颜色/尺寸，无法建立变体，已跳过"
-          />
-          <PreviewRow
-            tone="new"
-            label="识别为"
-            value={plan.layout === 'staircase' ? '透视表（阶梯）' : '平铺表'}
-            hint={
-              plan.layout === 'staircase'
-                ? '每个字段各占一行，已按 ASIN 向下继承'
-                : '一行一条记录'
-            }
           />
           <PreviewRow
             tone="merge"
