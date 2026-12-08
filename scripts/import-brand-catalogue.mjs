@@ -133,10 +133,19 @@ for (let i = 0; i < rows.length; i += CHUNK) {
 }
 
 /* ── asins：按货号 upsert ────────────────────────────────── */
+/* 只写「本次真的属于这个品牌」的货号：表格里撞到别的品牌时，plan 会把它们
+ * 当作已有货号合并，但 ASIN 表是按货号全局唯一的 —— 盲目 upsert 会把别人
+ * 的变体表整份覆盖掉。 */
+const { data: brandBySku } = await supabase.from('products').select('sku, brand_id')
+const ownSkus = new Set(
+  (brandBySku || []).filter((row) => row.brand_id === brand).map((row) => String(row.sku || '').trim()),
+)
+for (const entry of plan.create) ownSkus.add(String(entry.sku).trim())
+
 let asinRows = 0
 const writes = plan.asinWrites
   .map((entry) => ({ sku: String(entry.sku).trim(), variants: entry.variants || {} }))
-  .filter((entry) => entry.sku && Object.keys(entry.variants).length)
+  .filter((entry) => entry.sku && Object.keys(entry.variants).length && ownSkus.has(entry.sku))
 
 for (let i = 0; i < writes.length; i += CHUNK) {
   const batch = writes.slice(i, i + CHUNK)
