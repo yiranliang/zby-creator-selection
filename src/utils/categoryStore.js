@@ -25,6 +25,7 @@ import { planCategoryRename } from './categoryRename.js'
 let status = isConfigured ? 'idle' : 'ready'
 let cache = isConfigured ? [] : [...DEFAULT_CATEGORIES]
 let inflight = null
+let inflightBrand = null
 
 /**
  * name → sort_order, kept beside `cache` for the same reason the product store
@@ -70,7 +71,8 @@ export function setCategoryBrand(brandId) {
   cache = []
   sortOrderByName.clear()
   groupByName.clear()
-  groupList = [...CATEGORY_GROUP_TITLES]
+  /* 单品牌：先清空，等它自己的分组回来；全品牌才用内置默认。 */
+  groupList = activeBrand ? [] : [...CATEGORY_GROUP_TITLES]
   groupOrderByName.clear()
   groupList.forEach((name, index) => groupOrderByName.set(name, index))
   status = 'idle'
@@ -343,13 +345,15 @@ async function loadCategoryGroups() {
 
 export async function loadCategories({ silent = false } = {}) {
   if (!isConfigured) return cache
-  if (inflight) return inflight
+  /* 切品牌后不能复用上一个品牌的请求：否则新品牌会一直显示旧分组。 */
+  if (inflight && inflightBrand === activeBrand) return inflight
 
   if (!silent) {
     status = 'loading'
     notify()
   }
 
+  inflightBrand = activeBrand
   inflight = (async () => {
     try {
       await loadCategoryGroups()
