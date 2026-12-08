@@ -140,14 +140,23 @@ export async function loadAsins({ silent = false } = {}) {
 
   inflight = (async () => {
     try {
-      const { data, error } = await requireClient().from('asins').select('sku, variants')
-      if (error) throw new Error(error.message)
-
+      /* 分页读：Supabase 单次 select 默认最多 1000 行，品牌一多就会截断，
+       * 后面的货号会"看起来没有任何 ASIN"。 */
+      const PAGE = 1000
       const map = {}
-      for (const row of data || []) {
-        if (row.sku && row.variants && typeof row.variants === 'object') {
-          map[row.sku] = row.variants
+      for (let from = 0; ; from += PAGE) {
+        const { data, error } = await requireClient()
+          .from('asins')
+          .select('sku, variants')
+          .range(from, from + PAGE - 1)
+        if (error) throw new Error(error.message)
+
+        for (const row of data || []) {
+          if (row.sku && row.variants && typeof row.variants === 'object') {
+            map[row.sku] = row.variants
+          }
         }
+        if (!data || data.length < PAGE) break
       }
 
       cache = map
