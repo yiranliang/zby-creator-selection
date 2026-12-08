@@ -1,0 +1,118 @@
+#!/usr/bin/env node
+/**
+ * 品牌商品库导入（服务端）
+ * ═════════════════════════
+ *   npm run import:brand -- --brand=ctg --file="D:/Desktop/商品库/Coutgo商品库.xlsx"          # 预演
+ *   npm run import:brand -- --brand=ctg --file="..." --apply                                  # 真写
+ *
+ * 复用浏览器导入器的同一套 planImport（列识别/ASIN 校验/去重/冲突），
+ * 只是把结果直接写进 Supabase：
+ *   · products：id / sort_order / brand_id 全部按 plan 生成
+ *   · asins：sku → { "颜色|尺码": ASIN }
+ *
+ * 默认只打印计划；加 --apply 才写库。
+ */
+
+import XLSX from 'xlsx'
+import { planImport } from '../src/utils/bulkImport.js'
+import { productToRow } from '../src/store/mapping.js'
+import { loadEnv, printTarget, readArgs, connectAdmin, out, die } from './cli-common.mjs'
+
+const args = readArgs()
+const brand = String(args.get('brand', '')).trim().toLowerCase()
+const file = String(args.get('file', '')).trim()
+const apply = args.has('apply')
+
+if (!brand) die('缺少 --brand=ctg')
+if (!file) die('缺少 --file="…xlsx"')
+
+const envPath = loadEnv(args.get('env', ''))
+printTarget(envPath)
+
+const { supabase } = await connectAdmin()
+
+const wb = XLSX.readFile(file)
+const sheetName = args.get('sheet', wb.SheetNames[0])
+const grid = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, raw: false, defval: '' })
+out(`表格：${sheetName}，${grid.length} 行`)
+
+const { data: products, error } = await supabase.from('products').select('*')
+if (error) die(`读商品失败：${error.message}`)
+
+const { data: brands } = await supabase.from('brands').select('id')
+const knownBrands = (brands || []).map((row) => row.id)
+if (!knownBrands.includes(brand)) die(`brands 表里没有 ${brand}`)
+
+const plan = planImport({
+  grid,
+  dbProducts: products,
+  hideNew: true,
+  brandId: brand,
+  brandLocked: true,
+  knownBrands,
+})
+
+out('\n导入计划：')
+out(`  全新货号 ${plan.create.length} · 已有货号 ${plan.update.length}`)
+out(`  待写入 ASIN ${plan.asinWrites.length} 个货号`)
+out(`  格式错误 ${plan.summary.errorRows} · 缺 ASIN ${plan.summary.missingAsinRows} · ASIN 非法 ${plan.summary.invalidAsinRows}`)
+out(`  品牌冲突 ${plan.brandConflicts.length} · 未知品牌 ${plan.unknownBrands.length}`)
+
+if (!plan.create.length && !plan.asinWrites.length) {
+  out('\n没有需要写入的行。')
+  process.exit(0)
+}
+
+if (!apply) {
+  out('\n预演结束。确认后加 --apply 真正写入。')
+  process.exit(0)
+}
+
+/* ── 分类：复合外键要求 (brand_id, name) 先存在 ──────────── */
+const categoryNames = [...new Set(plan.create.map((row) => String(row.category || 'Uncategorised')))]
+const { error: catError } = await supabase
+  .from('categories')
+  .upsert(
+    categoryNames.map((name) => ({ brand_id: brand, name, sort_order: 0, group_name: '' })),
+    { onConflict: 'brand_id,name', ignoreDuplicates: true },
+  )
+if (catError) die(`分类准备失败：${catError.message}`)
+out(`  分类就绪：${categoryNames.join('、')}`)
+
+/* ── products：分批插入 ───────────────────────────────────── */
+const rows = plan.create.map((row) => ({
+  id: row.id,
+  ...productToRow(row),
+  sort_order: row.sort_order,
+}))
+
+let inserted = 0
+const CHUNK = 100
+for (let i = 0; i < rows.length; i += CHUNK) {
+  const batch = rows.slice(i, i + CHUNK)
+  const { error: insertError } = await supabase.from('products').insert(batch)
+  if (insertError) die(`商品写入失败（第 ${i + 1} 条起）：${insertError.message}`)
+  inserted += batch.length
+  out(`  商品已写入 ${inserted}/${rows.length}`)
+}
+
+/* ── asins：按货号 upsert ────────────────────────────────── */
+let asinRows = 0
+const writes = plan.asinWrites
+  .map((entry) => ({ sku: String(entry.sku).trim(), variants: entry.variants || {} }))
+  .filter((entry) => entry.sku && Object.keys(entry.variants).length)
+
+for (let i = 0; i < writes.length; i += CHUNK) {
+  const batch = writes.slice(i, i + CHUNK)
+  const { error: asinError } = await supabase.from('asins').upsert(batch, { onConflict: 'sku' })
+  if (asinError) die(`ASIN 写入失败（第 ${i + 1} 个货号起）：${asinError.message}`)
+  asinRows += batch.length
+  out(`  ASIN 已写入 ${asinRows}/${writes.length} 个货号`)
+}
+
+const { count } = await supabase
+  .from('products')
+  .select('id', { count: 'exact', head: true })
+  .eq('brand_id', brand)
+
+out(`\n✓ 完成：新增商品 ${inserted}，ASIN 货号 ${asinRows}。该品牌当前共 ${count ?? '?'} 件商品。`)
