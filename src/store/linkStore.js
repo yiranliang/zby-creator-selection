@@ -145,10 +145,20 @@ export async function loadLinks({ silent = false } = {}) {
 
   inflight = (async () => {
     try {
-      const { data, error } = await supabase.from('product_links').select(SELECT_ALL)
-      if (error) throw error
+      /* 分页读：Supabase 单次 select 最多 1000 行。商品超过 1000 件后，
+       * 排在后面的商品会拿不到 product_links 行，前台就把它们当成「没上架」。 */
+      const PAGE = 1000
+      let rows = []
+      for (let from = 0; ; from += PAGE) {
+        const { data, error } = await supabase
+          .from('product_links')
+          .select(SELECT_ALL)
+          .range(from, from + PAGE - 1)
+        if (error) throw error
+        rows = rows.concat(data || [])
+        if (!data || data.length < PAGE) break
+      }
 
-      const rows = data || []
       /* The shape of the rows tells us which version of the view this is: any
        * row carrying `linked_variants` means the newer definition. An empty
        * view cannot tell us anything, so treat it as "not known" — with no rows
