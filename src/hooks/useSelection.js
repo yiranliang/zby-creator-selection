@@ -39,14 +39,14 @@ import {
  * The legacy one-variant keys are cleared on mount (see utils/storage.js for
  * why they are not migrated).
  */
-export function useSelection() {
+export function useSelection(cap = MAX_CART_ITEMS) {
   /* Read localStorage once, during the first render. `readSelection` also
    * decides expiry, so an aged-out draft arrives here already empty — and the
    * first write below persists that emptiness. */
   const [boot] = useState(() => readSelection())
   /* 旧数据兜底：localStorage 里可能躺着超过上限的单子（上限调小之前存的），
    * 加载时静默截断到 `MAX_CART_ITEMS` —— 不报错、也不清空，她选好的前 N 件照样在。 */
-  const [lines, setLines] = useState(() => clampLinesToCap(boot.lines, MAX_CART_ITEMS))
+  const [lines, setLines] = useState(() => clampLinesToCap(boot.lines, cap))
   const stampRef = useRef(boot.updatedAt)
 
   useEffect(() => {
@@ -102,7 +102,7 @@ export function useSelection() {
       touch()
       /* 上限在状态层再兜一次：UI 会先拦并弹 Toast，但连点/并发渲染都可能
        * 让两次 add 挤在同一个 tick 里，这里保证最终状态永远不超过上限。 */
-      setLines((prev) => clampLinesToCap(addLine(prev, product, specs, qty), MAX_CART_ITEMS))
+      setLines((prev) => clampLinesToCap(addLine(prev, product, specs, qty), cap))
     },
     [touch],
   )
@@ -110,7 +110,7 @@ export function useSelection() {
   const increment = useCallback(
     (key) => {
       touch()
-      setLines((prev) => clampLinesToCap(incrementLine(prev, key), MAX_CART_ITEMS))
+      setLines((prev) => clampLinesToCap(incrementLine(prev, key), cap))
     },
     [touch],
   )
@@ -126,7 +126,7 @@ export function useSelection() {
   const setQty = useCallback(
     (key, qty) => {
       touch()
-      setLines((prev) => clampLinesToCap(setLineQty(prev, key, qty), MAX_CART_ITEMS))
+      setLines((prev) => clampLinesToCap(setLineQty(prev, key, qty), cap))
     },
     [touch],
   )
@@ -187,9 +187,9 @@ export function useSelection() {
     /** True only when a non-empty draft was discarded because it had aged out */
     expiredOnLoad: boot.expired,
     /** 购物车上限（件数），UI 用它渲染 `(X / N)` 与置灰 `+` */
-    maxItems: MAX_CART_ITEMS,
+    maxItems: cap,
     /** 已经满了？ */
-    atCap: counts.units >= MAX_CART_ITEMS,
+    atCap: counts.units >= cap,
     totalStyles: counts.styles,
     totalVariants: counts.variants,
     totalUnits: counts.units,

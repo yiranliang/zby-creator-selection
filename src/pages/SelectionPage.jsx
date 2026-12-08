@@ -202,14 +202,21 @@ const showBrandBadges = brandIds.length !== 1
 /* 每品牌件数上限（brands.max_items）：
  *   全品牌视图 → 不限；单品牌 → 该品牌的值；多品牌 → 各品牌之和（跳过空值）。
  * 只统计"当前品牌范围"内的件数，购物车里别的品牌的件数不占这里的额度。 */
-const brandItemLimit = useMemo(() => {
-  if (!brandIds.length) return null
-  const limits = brandIds
-    .map((id) => brandList.find((brand) => brand.id === id)?.maxItems)
-    .filter((value) => Number.isFinite(value) && value > 0)
-  if (!limits.length) return null
-  return limits.reduce((sum, value) => sum + value, 0)
-}, [brandIds, brandList])
+  /* 每个品牌各自的选款上限（brands.max_items）。 */
+  const brandLimits = useMemo(() => {
+    const map = new Map()
+    for (const id of brandIds) {
+      const value = brandList.find((brand) => brand.id === id)?.maxItems
+      if (Number.isFinite(value) && value > 0) map.set(id, value)
+    }
+    return map
+  }, [brandIds, brandList])
+
+  /* 总上限 = 范围内各品牌上限之和；没设上限的品牌不占额度。 */
+  const brandItemLimit = useMemo(() => {
+    if (!brandLimits.size) return null
+    return [...brandLimits.values()].reduce((sum, value) => sum + value, 0)
+  }, [brandLimits])
 
 
 const {
@@ -262,7 +269,7 @@ const {
     maxItems,
     atCap,
     totalUnits,
-  } = useSelection()
+  } = useSelection(brandItemLimit || undefined)
 
   const [detailProduct, setDetailProduct] = useState(null)
   const [cartOpen, setCartOpen] = useState(false)
@@ -939,33 +946,30 @@ const visibleProducts = pageRows
     [lines, cartRowById, byId],
   )
 
-const unitsInBrandScope = useMemo(() => {
-  if (!brandItemLimit) return 0
-  const scope = new Set(brandIds)
-  return cartItems.reduce(
-    (sum, item) => sum + (scope.has(item.product.brandId) ? item.qty : 0),
-    0,
+  const unitsOfBrand = useCallback(
+    (brandId) =>
+      cartItems.reduce(
+        (sum, item) => sum + (String(item.product?.brandId) === String(brandId) ? item.qty : 0),
+        0,
+      ),
+    [cartItems],
   )
-}, [brandItemLimit, brandIds, cartItems])
 
-/* 加件数之前先问一句：会超就返回 true，调用方只弹提示、不写状态。 */
-const wouldExceedBrandLimit = useCallback(
-  (product, qty = 1) => {
-    if (!brandItemLimit) return false
-    if (brandIds.length && !brandIds.includes(product.brandId)) return false
-    return unitsInBrandScope + qty > brandItemLimit
-  },
-  [brandItemLimit, brandIds, unitsInBrandScope],
-)
+  /* 会超过**该商品所属品牌**的上限吗？只影响本地提示，不写状态。 */
+  const wouldExceedBrandLimit = useCallback(
+    (product, qty = 1) => {
+      const limit = brandLimits.get(String(product?.brandId))
+      if (!limit) return false
+      return unitsOfBrand(product.brandId) + qty > limit
+    },
+    [brandLimits, unitsOfBrand],
+  )
 
-const brandLimitMessage = () => {
-  if (!brandItemLimit) return ''
-  const scopeName =
-    brandIds.length === 1
-      ? brandList.find((brand) => brand.id === brandIds[0])?.name || 'this brand'
-      : 'these brands'
-  return `Limit reached: ${brandItemLimit} items for ${scopeName}.`
-}
+  const brandLimitMessage = (product) => {
+    const limit = brandLimits.get(String(product?.brandId))
+    const name = brandList.find((brand) => brand.id === product?.brandId)?.name || "This brand"
+    return `${name} has reached its limit of ${limit} items — please choose another brand.`
+  }
 
   /**
    * Counts come from the visible cart, not from the raw line list. A style
@@ -1067,6 +1071,11 @@ const visible = useMemo(() => {
     }
 
     /* 件数上限（`MAX_CART_ITEMS`）：整单加不进去就明说，不静默吞掉这次点击。 */
+    if (wouldExceedBrandLimit(product)) {
+      showToast(brandLimitMessage(product), 'error', 4000)
+      return
+    }
+
     if (atCap) {
       showToast(`Maximum ${maxItems} items allowed per selection.`, 'error', 3500)
       return
@@ -1093,6 +1102,11 @@ const visible = useMemo(() => {
 
   const handleAddFromDetail = (product, specs) => {
     /* 详情页是加购的主入口，所以拦截也在这里：到上限就只弹提示，不写状态。 */
+    if (wouldExceedBrandLimit(product)) {
+      showToast(brandLimitMessage(product), 'error', 4000)
+      return
+    }
+
     if (atCap) {
       showToast(`Maximum ${maxItems} items allowed per selection.`, 'error', 3500)
       return
