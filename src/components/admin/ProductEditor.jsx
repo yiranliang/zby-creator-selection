@@ -2589,7 +2589,7 @@ function AccSection({ hasAcc, accId, onChange, columnMissing }) {
               type="text"
               value={accId}
               onChange={(event) => onChange('accId', event.target.value)}
-              placeholder="e.g. 7c1f3a2b-9d4e-4c6a-b0f2-1a2b3c4d5e6f"
+              placeholder="e.g. 3OTV6H4OS12PX"
               aria-label="ACC campaign ID"
               className="input-field mt-1 font-mono text-[12px]"
             />
