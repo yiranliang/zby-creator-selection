@@ -1611,6 +1611,9 @@ export default function ProductsPage() {
     if (!file) return
 
     try {
+      /* 预览去重依赖内存里的商品列表：别的标签页删过商品时，过期列表会把
+       * 不存在的货号判成"已存在"。开弹窗之前先拉一次。 */
+      await Promise.all([loadProducts({ silent: true }), loadAsins({ silent: true })]).catch(() => {})
       const grid = await readSheetGrid(file)
       setImportSheet({ grid, fileName: file.name })
     } catch (err) {
