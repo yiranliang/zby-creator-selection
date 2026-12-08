@@ -2253,13 +2253,21 @@ export async function reorderBrandProducts(ids) {
  */
 export async function loadBrandStats() {
   if (!isConfigured) return {}
-  const { data, error } = await requireClient()
-    .from('products')
-    .select('brand_id, updated_at')
-  if (error) return {}
+  /* 分页读：PostgREST 单次最多 1000 行，品牌大厅的件数会被截断。 */
+  const rows = []
+  for (let page = 0; ; page += 1) {
+    const from = page * PAGE_ROWS
+    const { data, error } = await requireClient()
+      .from('products')
+      .select('brand_id, updated_at')
+      .range(from, from + PAGE_ROWS - 1)
+    if (error) return {}
+    rows.push(...(data || []))
+    if (!data || data.length < PAGE_ROWS) break
+  }
 
   const stats = {}
-  for (const row of data || []) {
+  for (const row of rows) {
     const id = String(row.brand_id || '').trim()
     if (!id) continue
     const at = Date.parse(row.updated_at) || 0
