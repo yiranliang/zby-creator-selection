@@ -2595,11 +2595,6 @@ function AccSection({ hasAcc, accId, onChange, columnMissing }) {
             />
           </label>
 
-          <p className="text-[12px] leading-relaxed text-charcoal/45">
-            详情页会显示这个 ID，旁边有一个
-            <span className="font-medium text-charcoal/70">{t('Copy ID')}</span> 按钮。
-            关掉开关会把卡片一起隐藏，但 ID 会留着 —— 别处没有存它的地方。
-          </p>
 
 
           {columnMissing && (
