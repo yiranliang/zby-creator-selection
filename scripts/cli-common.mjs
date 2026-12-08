@@ -78,9 +78,9 @@ export function projectHost(url = '') {
  * Three lines that answer "which database am I about to touch?".
  * Printed by every script that can write, before it writes.
  */
-export function printTarget(envPath = '') {
-  const name = process.env.BRAND_NAME || ''
-  const slug = process.env.BRAND_SLUG || ''
+export function printTarget(envPath = '', brand = null) {
+  const name = brand?.name || process.env.BRAND_NAME || ''
+  const slug = brand?.slug || process.env.BRAND_SLUG || ''
   out(`  env      ${envPath || '(none)'}`)
   out(`  品牌     ${name || '—'}${slug ? `  [${slug}]` : ''}`)
   out(`  目标库   ${projectHost()}`)

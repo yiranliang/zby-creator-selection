@@ -28,7 +28,6 @@ if (!brand) die('缺少 --brand=ctg')
 if (!file) die('缺少 --file="…xlsx"')
 
 const envPath = loadEnv(args.get('env', ''))
-printTarget(envPath)
 
 const { supabase } = await connectAdmin()
 
@@ -41,6 +40,8 @@ const { data: products, error } = await supabase.from('products').select('*')
 if (error) die(`读商品失败：${error.message}`)
 
 const { data: brands } = await supabase.from('brands').select('id, name')
+const brandRow = (brands || []).find((row) => row.id === brand)
+printTarget(envPath, brandRow ? { name: brandRow.name, slug: brandRow.id } : { name: brand, slug: brand })
 const knownBrands = (brands || []).map((row) => row.id)
 if (!knownBrands.includes(brand)) die(`brands 表里没有 ${brand}`)
 
