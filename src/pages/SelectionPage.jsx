@@ -1225,37 +1225,32 @@ const visible = useMemo(() => {
   const sidebarFilters = (
     <div className="space-y-1">
       {/* 多品牌链接：先按品牌收敛，再按分类筛 */}
-      {brandIds.length !== 1 && (
-        <div className="mb-6">
+      {/* 秒杀状态：Active now / Upcoming */}
+      {(isDeals || isCampaign) && (
+        <div className="mt-7">
           <SectionHead
-            label="Brand"
-            open={sidebarOpen.brand ?? true}
-            onToggle={() => toggleSection('brand')}
+            label="Status"
+            open={sidebarOpen.status ?? true}
+            onToggle={() => toggleSection('status')}
           />
-          {sidebarOpen.brand !== false && (
+          {sidebarOpen.status !== false && (
             <nav className="mt-1.5 space-y-0.5 pl-1">
-              <button
-                type="button"
-                onClick={() => setActiveBrandFilter(null)}
-                className={`flex w-full items-baseline justify-between gap-2 py-1.5 text-left text-[14px] ${
-                    !activeBrandFilter ? 'font-medium text-charcoal' : 'text-charcoal/65 hover:text-charcoal'
-                  }`}
-              >
-                All brands
-              </button>
-              {(brandIds.length ? brandIds : brandList.map((brand) => brand.id)).map((id) => {
-                const active = activeBrandFilter === id
-                const name = brandList.find((brand) => brand.id === id)?.name || id.toUpperCase()
+              {[
+                { id: 'all', label: 'All deals' },
+                { id: 'active', label: 'Active now' },
+                { id: 'upcoming', label: 'Upcoming' },
+              ].map((option) => {
+                const active = (dealState || 'all') === option.id
                 return (
                   <button
-                    key={id}
+                    key={option.id}
                     type="button"
-                    onClick={() => setActiveBrandFilter(active ? null : id)}
+                    onClick={() => setDealState(option.id === 'all' ? null : option.id)}
                     className={`flex w-full items-baseline justify-between gap-2 py-1.5 text-left text-[14px] ${
-                        active ? 'font-medium text-charcoal' : 'text-charcoal/65 hover:text-charcoal'
-                      }`}
+                      active ? 'font-medium text-charcoal' : 'text-charcoal/65 hover:text-charcoal'
+                    }`}
                   >
-                    {name}
+                    {option.label}
                   </button>
                 )
               })}
@@ -1264,7 +1259,6 @@ const visible = useMemo(() => {
         </div>
       )}
 
-              {/* 秒杀视图：按折扣力度筛选 */}
               {(isDeals || isCampaign) && (
                 <div className="mt-7">
                   <SectionHead
@@ -1332,6 +1326,46 @@ const visible = useMemo(() => {
                   </div>
                 </div>
               )}
+      {brandIds.length !== 1 && (
+        <div className="mb-6">
+          <SectionHead
+            label="Brand"
+            open={sidebarOpen.brand ?? true}
+            onToggle={() => toggleSection('brand')}
+          />
+          {sidebarOpen.brand !== false && (
+            <nav className="mt-1.5 space-y-0.5 pl-1">
+              <button
+                type="button"
+                onClick={() => setActiveBrandFilter(null)}
+                className={`flex w-full items-baseline justify-between gap-2 py-1.5 text-left text-[14px] ${
+                    !activeBrandFilter ? 'font-medium text-charcoal' : 'text-charcoal/65 hover:text-charcoal'
+                  }`}
+              >
+                All brands
+              </button>
+              {(brandIds.length ? brandIds : brandList.map((brand) => brand.id)).map((id) => {
+                const active = activeBrandFilter === id
+                const name = brandList.find((brand) => brand.id === id)?.name || id.toUpperCase()
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setActiveBrandFilter(active ? null : id)}
+                    className={`flex w-full items-baseline justify-between gap-2 py-1.5 text-left text-[14px] ${
+                        active ? 'font-medium text-charcoal' : 'text-charcoal/65 hover:text-charcoal'
+                      }`}
+                  >
+                    {name}
+                  </button>
+                )
+              })}
+            </nav>
+          )}
+        </div>
+      )}
+
+              {/* 秒杀视图：按折扣力度筛选 */}
 
               
               {/* CATEGORY */}

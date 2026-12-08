@@ -207,7 +207,7 @@ check('the sale price', info.price, '$19.99')
 check('the struck price', info.was, '$39.99')
 check('the computed label', info.label, '50% OFF')
 check('and the numbers behind it', [info.min, info.max], [50, 50])
-check('and the bucket', info.bucket, '40+')
+check('and the bucket', info.bucket, '50+')
 check(
   'no sale price → no price block at all',
   dealPriceInfo(dealProduct({ salePrice: '' })),
@@ -252,7 +252,7 @@ check('discountPercents on a spread', discountPercents('30-50', '15-40'), { min:
  * filter chip cannot disagree. */
 check('a manual label beats the computed one', discountOf(dealProduct({ discountLabel: '70% OFF' })).label, '70% OFF')
 check('and it is marked as manual', discountOf(dealProduct({ discountLabel: '70% OFF' })).source, 'manual')
-check('its numbers feed the bucket', bucketOf(discountOf(dealProduct({ discountLabel: '70% OFF' })).max), '40+')
+check('its numbers feed the bucket', bucketOf(discountOf(dealProduct({ discountLabel: '70% OFF' })).max), '50+')
 check('a manual range label', discountOf(dealProduct({ discountLabel: '15% - 35% OFF' })).max, 35)
 check('computed when there is no label', discountOf(dealProduct({ discountLabel: '' })).source, 'computed')
 check('nothing when there are no prices either', discountOf({ id: 'p1' }).source, 'none')
@@ -606,7 +606,7 @@ check('a live window has nothing left to wait for', dealWindow(deal, START).msUn
 /* ── 9. discount buckets ── */
 console.log('\n[9] bucketOf — left-closed, right-open, max discount')
 
-check('four bands', DEAL_BUCKETS.length, 4)
+check('five bands', DEAL_BUCKETS.length, 5)
 check('and a sentinel that cannot collide with a real category', DEALS_TAB.startsWith('__'), true)
 
 check('9% is not a good deal', bucketOf(9), null)
@@ -617,8 +617,10 @@ check('exactly 20% is the next band', bucketOf(20), '20-30')
 check('29% stays', bucketOf(29), '20-30')
 check('30% is the next band', bucketOf(30), '30-40')
 check('39% stays', bucketOf(39), '30-40')
-check('40% is the top band', bucketOf(40), '40+')
-check('75% is still the top band', bucketOf(75), '40+')
+check('40% starts the 40-50 band', bucketOf(40), '40-50')
+check('50% starts the top band', bucketOf(50), '50+')
+  check('75% is still the top band', bucketOf(75), '50+')
+  check('49% stays in 40-50', bucketOf(49), '40-50')
 check('nothing to bucket', bucketOf(0), null)
 check('NaN', bucketOf(NaN), null)
 check('a string number still buckets', bucketOf('35'), '30-40')
@@ -630,9 +632,9 @@ check(
   '20-30',
 )
 check(
-  'a manual 70% label moves it to 40+',
+  'a manual 70% label moves it to 50+',
   bucketOf(discountOf(dealProduct({ discountLabel: '70% OFF' })).max),
-  '40+',
+  '50+',
 )
 
 /* ── 10. the deals view ── */
@@ -750,12 +752,20 @@ check('counts per band, with All as the true total', bucketCountsOf(countPool), 
   '10-20': 0,
   '20-30': 1,
   '30-40': 1,
-  '40+': 1,
+  '40-50': 0,
+  '50+': 1,
 })
 check('exactly 30% is counted in 30-40', bucketCountsOf([countPool[2]])['30-40'], 1)
 check('a 9% deal lands in no band', bucketCountsOf([countPool[3]])['10-20'], 0)
 check('but it is still a deal', bucketCountsOf([countPool[3]]).all, 1)
-check('empty list', bucketCountsOf([]), { all: 0, '10-20': 0, '20-30': 0, '30-40': 0, '40+': 0 })
+check('empty list', bucketCountsOf([]), {
+  all: 0,
+  '10-20': 0,
+  '20-30': 0,
+  '30-40': 0,
+  '40-50': 0,
+  '50+': 0,
+})
 check('non-array in', bucketCountsOf(null).all, 0)
 
 /* ── 10. the campaign tab label ── */
@@ -942,9 +952,9 @@ check('no filters keeps everything', saleIds({}), ['c30', 'c45', 'r12', 'up12'])
 check('campaign zone only', saleIds({ zones: ['campaign'] }), ['c30', 'c45'])
 check('regular zone only', saleIds({ zones: ['deals'] }), ['r12', 'up12'])
 check('both zones = no filter', saleIds({ zones: ['campaign', 'deals'] }), ['c30', 'c45', 'r12', 'up12'])
-check('one bucket', saleIds({ buckets: ['40+'] }), ['c45'])
-check('two buckets is a union', saleIds({ buckets: ['30-40', '40+'] }), ['c30', 'c45'])
-check('a bucket never leaks into regular deals', saleIds({ zones: ['deals'], buckets: ['40+'] }), [])
+check('one bucket', saleIds({ buckets: ['40-50'] }), ['c45'])
+check('two buckets is a union', saleIds({ buckets: ['30-40', '40-50'] }), ['c30', 'c45'])
+check('a bucket never leaks into regular deals', saleIds({ zones: ['deals'], buckets: ['40-50'] }), [])
 check('active only', saleIds({ states: ['active'] }), ['c30', 'c45', 'r12'])
 check('upcoming only', saleIds({ states: ['upcoming'] }), ['up12'])
 check('active + upcoming = all', saleIds({ states: ['active', 'upcoming'] }), [

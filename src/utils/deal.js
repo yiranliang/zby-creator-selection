@@ -392,7 +392,8 @@ export const DEAL_BUCKETS = [
   { id: '10-20', label: '10% - 20%', min: 10, max: 20 },
   { id: '20-30', label: '20% - 30%', min: 20, max: 30 },
   { id: '30-40', label: '30% - 40%', min: 30, max: 40 },
-  { id: '40+', label: '40%+', min: 40, max: Infinity },
+  { id: '40-50', label: '40% - 50%', min: 40, max: 50 },
+  { id: '50+', label: '50%+', min: 50, max: Infinity },
 ]
 
 const pad2 = (n) => String(n).padStart(2, '0')
