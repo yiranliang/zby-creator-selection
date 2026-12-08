@@ -3354,6 +3354,9 @@ function ImportPreviewDialog({
             <p className="mt-1 text-[12px] leading-relaxed text-charcoal-light">
               支持 4 列 / 6 列 / 透视表导出 · 新货号会用标题当商品名、图片按颜色写入；已有货号只补 ASIN
             </p>
+              <p className="mt-1 text-[12px] leading-relaxed text-charcoal-light/80">
+                标题取自第 6 列「asin标题」：新货号用它当商品名（自动去掉品牌、人群词和末尾的颜色/尺码）；已有货号不改名。
+              </p>
           </div>
         </div>
 
