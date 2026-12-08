@@ -22,6 +22,9 @@ export default function CategoryLayoutEditor({ model }) {
   const [busy, setBusy] = useState(false)
 
   const groups = model.groupList || []
+  /* 每个品牌最多 5 个分组：满了就不给新增入口。 */
+  const MAX_GROUPS = 5
+  const canAddGroup = groups.length < MAX_GROUPS
   const categories = model.categories || [] // [{ name, count }]
   const groupsOf = model.groupsOf || {} // category -> group title
   const loose = categories.filter((item) => !groupsOf[item.name])
@@ -289,7 +292,7 @@ export default function CategoryLayoutEditor({ model }) {
           </div>
         )}
 
-        {!addingGroup ? (
+        {canAddGroup && (!addingGroup ? (
           <button
             type="button"
             onClick={() => setAddingGroup(true)}
@@ -322,7 +325,7 @@ export default function CategoryLayoutEditor({ model }) {
               添加分组
             </button>
           </div>
-        )}
+        ))}
       </div>
     </div>
   )
