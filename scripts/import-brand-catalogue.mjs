@@ -17,6 +17,7 @@ import XLSX from 'xlsx'
 import { planImport } from '../src/utils/bulkImport.js'
 import { productToRow } from '../src/store/mapping.js'
 import { loadEnv, printTarget, readArgs, connectAdmin, out, die } from './cli-common.mjs'
+import { translateColour } from './colour-map.mjs'
 
 const args = readArgs()
 const brand = String(args.get('brand', '')).trim().toLowerCase()
@@ -51,6 +52,39 @@ const plan = planImport({
   brandLocked: true,
   knownBrands,
 })
+
+/* 源表是中文色名时，specs / 颜色图 / ASIN key 一起转英文（--no-translate 可关）。 */
+if (!args.has('no-translate')) {
+  const translateSpecs = (specs) => {
+    const next = { ...(specs || {}) }
+    for (const key of ['Colour', 'Color']) {
+      if (Array.isArray(next[key])) next[key] = next[key].map(translateColour)
+    }
+    return next
+  }
+
+  for (const row of plan.create) {
+    row.specs = translateSpecs(row.specs)
+    const images = row.variantImages?.Colour || row.variantImages?.Color
+    if (images && typeof images === 'object') {
+      const translated = {}
+      for (const [colour, url] of Object.entries(images)) translated[translateColour(colour)] = url
+      row.variantImages = {
+        ...row.variantImages,
+        ...(row.variantImages?.Colour ? { Colour: translated } : { Color: translated }),
+      }
+    }
+  }
+
+  for (const entry of plan.asinWrites) {
+    const next = {}
+    for (const [key, value] of Object.entries(entry.variants || {})) {
+      const [colour, ...rest] = String(key).split('|')
+      next[`${translateColour(colour)}|${rest.join('|')}`] = value
+    }
+    entry.variants = next
+  }
+}
 
 out('\n导入计划：')
 out(`  全新货号 ${plan.create.length} · 已有货号 ${plan.update.length}`)

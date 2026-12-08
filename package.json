@@ -61,7 +61,8 @@
     "test:import-sheet": "node scripts/test-import-sheet.mjs",
     "test:brand": "node scripts/test-brand.mjs",
     "deals:orphans": "node scripts/clean-orphan-deals.mjs",
-    "import:brand": "node scripts/import-brand-catalogue.mjs"
+    "import:brand": "node scripts/import-brand-catalogue.mjs",
+    "brand:clear": "node scripts/clear-brand-products.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
