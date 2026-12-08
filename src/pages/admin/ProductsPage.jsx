@@ -2233,7 +2233,9 @@ export default function ProductsPage() {
            * flash red. Products with no 货号 are left alone — ASINs are keyed by
            * 货号, so the fix there is to add the code, and the editor says so. */
           const missingAsins =
-            asinStatus === 'ready' && product.sku
+            asinStatus === 'ready' &&
+            product.sku &&
+            Object.prototype.hasOwnProperty.call(asinMap, skuOf(product))
               ? (() => {
                   const stored = new Set(
                     Object.keys(asinMap[skuOf(product)] || {}).map((key) => key.toLowerCase()),
