@@ -68,7 +68,7 @@ const GARLAND = Array.from({ length: 12 }, (_, index) => {
  * 圣诞装饰（雪、灯带、积雪边缘）全在这里：纯 CSS + 内联样式，零图片、零请求；
  * 所有装饰层 `aria-hidden` + `pointer-events-none`，不挡点击、不进无障碍树。
  */
-function Header({ influencerName, children, onHome, brands = [], brandIds = [], activeBrandId = null, onBrandTab, onBrandChange, search, canGoBack = false, compactNav = false }) {
+function Header({ influencerName, children, onHome, brands = [], brandIds = [], activeBrandId = null, onBrandTab, onBrandChange, search, canGoBack = false, compactNav = false, onBrandHome }) {
 
   /* 单品牌链接（?brand=fs）时，左上角显示这个品牌的名字与字标；
    * 不带参数 / all / 混合视图时退回站点默认品牌。 */
@@ -122,14 +122,12 @@ function Header({ influencerName, children, onHome, brands = [], brandIds = [], 
           <button
             type="button"
             onClick={() => {
-              /* 只有"从全部品牌进来的"才允许点 logo 回去；
-               * BD 直发的 ?brand=xxx 是品牌专场，点它不做跳转。 */
-              if (canGoBack) onHome?.()
+              /* logo = 回到当前品牌根视图（All products、清空筛选、回顶部），不离开品牌。 */
+              onBrandHome?.()
             }}
-            aria-label={canGoBack ? 'Back to all products' : undefined}
-            aria-disabled={!canGoBack}
+            aria-label="Reset to all products of this brand"
             className={`flex shrink-0 items-center gap-3 rounded-xl text-left transition ${
-              canGoBack ? 'active:scale-[0.98]' : 'cursor-default'
+              'active:scale-[0.98]'
             }`}
           >
             {/* 图标：只有单品牌链接才显示字标/logo；全品牌视图纯文字。 */}

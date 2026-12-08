@@ -1585,6 +1585,10 @@ const visible = useMemo(() => {
         <SiteNav
           hideDesktopSearch
           showBrands={cameFromAll}
+          onBrandHome={() => {
+            handleViewChange('All')
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }}
           brands={brandList}
           brandIds={brandIds}
           onBrandChange={selectBrand}
