@@ -30,6 +30,7 @@ import { getInfluencerRef } from '../utils/storage.js'
 import { generateCodeFromLines, saveRecord } from '../utils/code.js'
 import { UNCATEGORISED, loadProducts, getCatalogueError, isCatalogueLight } from '../store/productStore.js'
 import { setSettingsBrand } from '../utils/settingsStore.js'
+import { setCategoryBrand } from '../utils/categoryStore.js'
 import { amazonUrlFor, listingKnownFor } from '../store/linkStore.js'
 import {
   useCategories,
@@ -424,9 +425,12 @@ const {
    * 只影响商品与数量，不改 URL、顶部 logo、分类导航或页面类型。 */
   const [activeBrandFilter, setActiveBrandFilter] = useState(null)
 
-  /* 设置按品牌隔离：单品牌用该品牌的值，多品牌/全品牌回全局默认。 */
+  /* 设置 / 分类分组都按品牌隔离：单品牌用该品牌的那份，
+   * 这样前台分组顺序与后台设置完全一致；多品牌/全品牌回全局。 */
   useEffect(() => {
-    setSettingsBrand(brandIds.length === 1 ? brandIds[0] : '')
+    const only = brandIds.length === 1 ? brandIds[0] : ''
+    setSettingsBrand(only)
+    setCategoryBrand(only)
   }, [brandIds.join(',')])
   useEffect(() => {
     setActiveBrandFilter(null)
