@@ -1589,6 +1589,9 @@ export default function ProductsPage() {
       hideNew: hideNewSkus,
       brandId: brandId || importBrand,
       brandLocked: Boolean(brandId),
+      /* 标题清洗要知道是哪个品牌：否则只会去掉 Saodimallsu 这个词，
+       * Wenrine / Coutgo 的前缀会留在商品名里。 */
+      brand: brands.find((entry) => entry.id === (brandId || importBrand))?.name || '',
       knownBrands: brands.map((entry) => entry.id),
     })
   }, [importSheet, allProducts, asinMap, hideNewSkus, importBrand, brands])

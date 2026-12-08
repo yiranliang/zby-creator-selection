@@ -40,7 +40,7 @@ out(`表格：${sheetName}，${grid.length} 行`)
 const { data: products, error } = await supabase.from('products').select('*')
 if (error) die(`读商品失败：${error.message}`)
 
-const { data: brands } = await supabase.from('brands').select('id')
+const { data: brands } = await supabase.from('brands').select('id, name')
 const knownBrands = (brands || []).map((row) => row.id)
 if (!knownBrands.includes(brand)) die(`brands 表里没有 ${brand}`)
 
@@ -51,6 +51,7 @@ const plan = planImport({
   brandId: brand,
   brandLocked: true,
   knownBrands,
+  brand: (brands || []).find((row) => row.id === brand)?.name || '',
 })
 
 /* 源表是中文色名时，specs / 颜色图 / ASIN key 一起转英文（--no-translate 可关）。 */
