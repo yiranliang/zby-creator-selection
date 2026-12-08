@@ -24,6 +24,7 @@ export default function FilterMenu({
   panelWidth = 'w-64',
   open: openProp,
   onOpenChange,
+  active = false,
 }) {
   const [selfOpen, setSelfOpen] = useState(false)
   const open = openProp ?? selfOpen
@@ -68,7 +69,11 @@ export default function FilterMenu({
         aria-haspopup="true"
         aria-expanded={open}
         aria-label={ariaLabel || label}
-        className={`flex items-center gap-1.5 rounded-full bg-white py-2.5 pl-3 pr-2 text-[12px] ring-1 ring-charcoal/[0.07] transition hover:ring-charcoal/25 ${maxWidth}`}
+        className={`flex items-center gap-1.5 rounded-full py-2.5 pl-3 pr-2 text-[12px] ring-1 transition hover:ring-charcoal/25 ${maxWidth} ${
+          open || active
+            ? 'bg-cream-dark/70 ring-charcoal/45'
+            : 'bg-white ring-charcoal/[0.07]'
+        }`}
       >
         {label && <span className="shrink-0 text-[12px] text-charcoal-light">{label}</span>}
         <span className="min-w-0 truncate text-charcoal">{current?.label || '—'}</span>

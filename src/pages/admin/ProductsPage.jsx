@@ -410,7 +410,6 @@ export default function ProductsPage() {
       { value: ALL_TAGS, label: '全部', count: products.length },
       { value: TAG_VIEW.NEW, label: 'New', count: tagCounts[TAG_VIEW.NEW] || 0 },
       { value: TAG_VIEW.BESTSELLER, label: 'Bestseller', count: tagCounts[TAG_VIEW.BESTSELLER] || 0 },
-      { value: TAG_VIEW.HOLIDAY, label: 'Holiday', count: tagCounts[TAG_VIEW.HOLIDAY] || 0 },
       { value: NO_TAG, label: '无标签', count: tagCounts[NO_TAG] || 0 },
     ]
 
@@ -1847,6 +1846,7 @@ export default function ProductsPage() {
         <FilterMenu
           panelWidth="w-72"
           open={openFilter === 'category'}
+          active={category !== ALL}
           onOpenChange={(next) => setOpenFilter(next ? 'category' : null)}
           label={t('Category')}
           ariaLabel="Filter by category"
@@ -1867,7 +1867,11 @@ export default function ProductsPage() {
             onClick={() => setOpenFilter((open) => (open === 'tag' ? null : 'tag'))}
             aria-haspopup="true"
             aria-expanded={openFilter === 'tag'}
-            className="flex items-center gap-1.5 rounded-full bg-white py-2.5 pl-3 pr-2 text-[12px] ring-1 ring-charcoal/20 transition hover:ring-charcoal/25"
+            className={`flex items-center gap-1.5 rounded-full py-2.5 pl-3 pr-2 text-[12px] ring-1 transition hover:ring-charcoal/25 ${
+              openFilter === 'tag' || tagView !== ALL_TAGS
+                ? 'bg-cream-dark/70 ring-charcoal/45'
+                : 'bg-white ring-charcoal/[0.07]'
+            }`}
           >
             <span className="text-[12px] text-charcoal-light">标签</span>
             <span className="max-w-[8rem] truncate text-charcoal">
@@ -1924,11 +1928,15 @@ export default function ProductsPage() {
             onClick={() => setOpenFilter((open) => (open === "status" ? null : "status"))}
             aria-haspopup="true"
             aria-expanded={openFilter === 'status'}
-            className="flex items-center gap-1.5 rounded-full bg-white py-2.5 pl-3 pr-2 text-[12px] ring-1 ring-charcoal/20 transition hover:ring-charcoal/25"
+            className={`flex items-center gap-1.5 rounded-full py-2.5 pl-3 pr-2 text-[12px] ring-1 transition hover:ring-charcoal/25 ${
+              openFilter === 'status' || soldOutOnly || hiddenOnly || missingAsinOnly
+                ? 'bg-cream-dark/70 ring-charcoal/45'
+                : 'bg-white ring-charcoal/[0.07]'
+            }`}
           >
             <span className="text-[12px] text-charcoal-light">状态</span>
             <span className="text-charcoal">
-              {soldOutOnly || hiddenOnly
+              {soldOutOnly || hiddenOnly || missingAsinOnly
                 ? [soldOutOnly ? '断货' : null, hiddenOnly ? '已隐藏' : null, missingAsinOnly ? '缺 ASIN' : null]
                     .filter(Boolean)
                     .join(' · ')
