@@ -112,6 +112,9 @@ const CAMPAIGN_COLUMN = 'is_campaign'
 /* 图片数（15-photo-count.sql）。单独一列、单独一个开关：它是**只读**的派生值
  * （触发器维护），前端永远不写；有它，后台列表就能不带 `variant_images`。 */
 const PHOTO_COUNT_COLUMN = 'photo_count'
+
+/** PostgREST 单次返回上限；读全表时按这个分页。 */
+const PAGE_ROWS = 1000
 const OPTIONAL_COLUMNS = [
   'sold_out_variants',
   'badge_color',
@@ -342,12 +345,13 @@ function listColumns() {
     .join(', ')
 }
 
-function queryProducts(columns, brands) {
+function queryProducts(columns, brands, from = 0, to = PAGE_ROWS - 1) {
   let query = requireClient()
     .from('products')
     .select(columns)
     .order('sort_order', { ascending: true })
     .order('id', { ascending: true })
+    .range(from, to)
 
   const ids = Array.isArray(brands) ? brands.filter(Boolean) : []
   if (ids.length) query = query.in('brand_id', ids)
@@ -514,13 +518,28 @@ async function fetchCatalogueRows({ light = false, brands } = {}) {
     /* 轻列表只在 `photo_count` 真的存在时才省得到东西：没有那一列，
      * 「N 张图」只能靠数 `variant_images`，于是老老实实退回全量。 */
     const columns = light && photoCountAvailable ? listColumns() : selectColumns()
-    const { data, error } = await queryProducts(columns, brands)
-    if (!error) return { data, columns }
+
+    /* 分页读：Supabase/PostgREST 单次最多返回 1000 行（项目设置里的 Max rows），
+     * 商品超过 1000 件时，后面的商品会整批消失。 */
+    let all = []
+    let failed = null
+    for (let page = 0; ; page += 1) {
+      const from = page * PAGE_ROWS
+      const { data, error } = await queryProducts(columns, brands, from, from + PAGE_ROWS - 1)
+      if (error) {
+        failed = error
+        break
+      }
+      all = all.concat(data || [])
+      if (!data || data.length < PAGE_ROWS) break
+    }
+
+    if (!failed) return { data: all, columns }
 
     const absent = OPTIONAL_COLUMNS.find(
-      (column) => !missingColumns.has(column) && new RegExp(column, 'i').test(error.message),
+      (column) => !missingColumns.has(column) && new RegExp(column, 'i').test(failed.message),
     )
-    if (!absent) throw new Error(error.message)
+    if (!absent) throw new Error(failed.message)
 
     missingColumns.add(absent)
     warnAbsent(absent)
@@ -1989,32 +2008,35 @@ export async function loadCatalogueIndex({ brands, force = false } = {}) {
 
   const ids = Array.isArray(brands) ? brands.filter(Boolean) : []
 
-  let query = requireClient().from('products').select(indexColumnsFor())
-  /* 单品牌：以后台的品牌内拖拽序为准（brand_sort），再退回全局序。 */
-  if (ids.length === 1) query = query.order('brand_sort', { ascending: true })
-  query = query.order('sort_order', { ascending: true }).order('id', { ascending: true })
+  /* 分页读：PostgREST 单次最多 1000 行，全品牌视图会超过这个数。 */
+  const rows = []
+  for (let page = 0; ; page += 1) {
+    const from = page * PAGE_ROWS
+    let query = requireClient()
+      .from('products')
+      .select(indexColumnsFor())
+      .range(from, from + PAGE_ROWS - 1)
+    /* 单品牌：以后台的品牌内拖拽序为准（brand_sort），再退回全局序。 */
+    if (ids.length === 1) query = query.order('brand_sort', { ascending: true })
+    query = query.order('sort_order', { ascending: true }).order('id', { ascending: true })
 
-  if (ids.length) query = query.in('brand_id', ids)
+    if (ids.length) query = query.in('brand_id', ids)
 
-  const { data, error } = await query
-  if (error) throw new Error(error.message)
+    const { data, error } = await query
+    if (error) throw new Error(error.message)
 
-  const rows = (data || []).map((row) =>
+    rows.push(...(data || []))
+    if (!data || data.length < PAGE_ROWS) break
+  }
+
+  const mapped = rows.map((row) =>
     withMemberships({ ...rowToProduct(row), brandSort: Number(row.brand_sort) || 0 }),
   )
-  indexCache.set(key, rows)
-  return rows
+  indexCache.set(key, mapped)
+  return mapped
 }
 
-/**
- * 拉"内容页"：给定的一批商品 id → 整行（含 variant_images）。
- *
- * 只发一次 `.in('id', …)`，返回顺序与传入 ids 一致 —— 顺序由前端的筛选/排序
- * 决定（索引里算好），这里只负责把内容补齐。
- *
- * @param {string[]} ids
- * @returns {Promise<Object[]>}
- */
+
 export async function loadProductRows(ids) {
   const wanted = (Array.isArray(ids) ? ids : []).map(String).filter(Boolean)
   if (!wanted.length || !isConfigured) return []
