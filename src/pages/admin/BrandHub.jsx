@@ -90,13 +90,18 @@ export default function BrandHub() {
                 <BrandLogo brand={brand} className="max-h-full w-auto max-w-full object-contain" />
               </div>
 
-              {/* 底部一行：更新时间 + 商品数 */}
+              {/* 底部一行：更新时间 + 前台在展 / 总件数 */}
               <div className="mt-3 flex items-center justify-between gap-3">
-                <span className="truncate text-[12.5px] leading-relaxed text-charcoal/55">
+                <span className="min-w-0 truncate text-[12.5px] leading-relaxed text-charcoal/55">
                   {relativeTime(stat.updatedAt)}
                 </span>
-                <span className="ds-btn ds-btn-primary h-7 shrink-0 px-2.5 text-[12px] tabular-nums">
-                  {stat.count} 件
+                <span className="flex shrink-0 items-center gap-2">
+                  <span className="text-[12px] tabular-nums text-charcoal/45">
+                    前台 {stat.visibleCount ?? 0}
+                  </span>
+                  <span className="ds-btn ds-btn-primary h-7 px-2.5 text-[12px] tabular-nums">
+                    {stat.count} 件
+                  </span>
                 </span>
               </div>
             </Link>

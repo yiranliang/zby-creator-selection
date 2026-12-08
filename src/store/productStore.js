@@ -2264,11 +2264,16 @@ export async function loadBrandStats() {
     (brands || []).map(async (row) => {
       const id = String(row.id || '').trim()
       if (!id) return
-      const [countResult, latestResult] = await Promise.all([
+      const [countResult, visibleResult, latestResult] = await Promise.all([
         requireClient()
           .from('products')
           .select('*', { count: 'exact', head: true })
           .eq('brand_id', id),
+        requireClient()
+          .from('products')
+          .select('*', { count: 'exact', head: true })
+          .eq('brand_id', id)
+          .eq('hidden', false),
         requireClient()
           .from('products')
           .select('updated_at')
@@ -2278,6 +2283,7 @@ export async function loadBrandStats() {
       ])
       stats[id] = {
         count: countResult.count ?? 0,
+        visibleCount: visibleResult.count ?? 0,
         updatedAt: Date.parse(latestResult.data?.[0]?.updated_at) || 0,
       }
     }),
