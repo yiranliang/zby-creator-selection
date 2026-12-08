@@ -496,6 +496,7 @@ export default function ProductsPage() {
       tagView,
       tagQuery,
       hiddenOnly,
+      missingAsinOnly,
     })
     /* 品牌控制台的顺序来自 brand_sort（拖拽/置顶写的就是它），
      * 不能用全站的 sort_order —— 否则拖完看起来没反应。 */
