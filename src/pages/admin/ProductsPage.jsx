@@ -306,7 +306,13 @@ export default function ProductsPage() {
   /* The grid is kept, not the plan: the "hide new 货号" checkbox re-plans from
      the same grid, and re-planning is a pure function over data the page
      already has. */
-  const [importSheet, setImportSheet] = useState(null) // { grid, fileName }
+  const [importSheet, setImportSheet] = useState(null)
+  /* 标题清洗选项：默认去品牌前缀、去人群词，不去数字。 */
+  const [titleOptions, setTitleOptions] = useState({
+    stripBrand: true,
+    stripAudience: true,
+    stripNumbers: false,
+  }) // { grid, fileName }
   /* 本次导入的品牌（必选）。表格第 7 列写了品牌时，列优先。 */
   /* 品牌控制台里导入品牌锁定为当前品牌；全部商品总览时才需要手选。 */
   const [importBrand, setImportBrand] = useState('')
@@ -1593,8 +1599,9 @@ export default function ProductsPage() {
        * Wenrine / Coutgo 的前缀会留在商品名里。 */
       brand: brands.find((entry) => entry.id === (brandId || importBrand))?.name || '',
       knownBrands: brands.map((entry) => entry.id),
+      titleOptions,
     })
-  }, [importSheet, allProducts, asinMap, hideNewSkus, importBrand, brands])
+  }, [importSheet, allProducts, asinMap, hideNewSkus, importBrand, brands, titleOptions])
 
   const handleImportFile = async (event) => {
     const file = event.target.files?.[0]
@@ -2654,6 +2661,8 @@ export default function ProductsPage() {
         brands={brands}
         brandLocked={Boolean(brandId)}
         lockedBrandName={brandId ? brandName(brandId) : ''}
+        titleOptions={titleOptions}
+        onTitleOptionsChange={setTitleOptions}
         onCancel={() => setImportSheet(null)}
         onConfirm={runImport}
       />
@@ -3323,6 +3332,8 @@ function ImportPreviewDialog({
   onBrandChange,
   brandLocked = false,
   lockedBrandName = '',
+  titleOptions = {},
+  onTitleOptionsChange,
   brands,
   onCancel,
   onConfirm,
@@ -3351,12 +3362,6 @@ function ImportPreviewDialog({
             <h2 className="truncate text-[15px] font-semibold leading-snug text-charcoal">
               {fileName}
             </h2>
-            <p className="mt-1 text-[12px] leading-relaxed text-charcoal-light">
-              支持 4 列 / 6 列 / 透视表导出 · 新货号会用标题当商品名、图片按颜色写入；已有货号只补 ASIN
-            </p>
-              <p className="mt-1 text-[12px] leading-relaxed text-charcoal-light/80">
-                标题取自第 6 列「asin标题」：新货号用它当商品名（自动去掉品牌、人群词和末尾的颜色/尺码）；已有货号不改名。
-              </p>
           </div>
         </div>
 
@@ -3366,9 +3371,6 @@ function ImportPreviewDialog({
             <div className="text-[22px] font-extrabold leading-tight tracking-tight text-amber-950">
               ⚠️ 你正在向【{lockedBrandName || brandName(brand) || brand}】导入商品！
             </div>
-            <p className="mt-1.5 text-[12px] leading-relaxed text-amber-900/85">
-              请再确认一次这是目标店铺。导入后，新商品会全部归到这个品牌；表格里写了其他品牌的行会被直接拒绝。
-            </p>
           </div>
         )}
 
@@ -3395,12 +3397,27 @@ function ImportPreviewDialog({
             align="left"
             onChange={onBrandChange}
           />
-          <p className="mt-1 text-[10px] leading-relaxed text-charcoal-light/70">
-              {brandLocked
-              ? `已锁定为「${lockedBrandName || brandName(brand)}」：本页新增/导入的商品都属于这个品牌。`
-              : '只作用于新货号；已有货号不会被改品牌。表格第 7 列写了品牌缩写（如 fs）时以表格为准。'}
-          </p>
-        </div>
+        
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-charcoal/75">
+            {[
+              ['stripBrand', '去掉品牌前缀'],
+              ['stripAudience', '去掉人群词'],
+              ['stripNumbers', '去掉数字'],
+            ].map(([key, label]) => (
+              <label key={key} className="inline-flex items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  checked={titleOptions[key] !== false}
+                  onChange={(event) =>
+                    onTitleOptionsChange?.({ ...titleOptions, [key]: event.target.checked })
+                  }
+                  className="h-3.5 w-3.5 accent-accent"
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+</div>
 
         {/* The four numbers that decide whether to run this sheet */}
         <div className="mt-4 space-y-2">

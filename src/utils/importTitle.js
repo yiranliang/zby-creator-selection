@@ -87,14 +87,24 @@ function endsWithPhrase(parts, phrase) {
  *   colours = 本货号在本表里出现过的颜色（不是全局别名表 —— 表里写什么就是什么）
  * @returns {{ name: string, stripped: string[] }}
  */
-export function cleanProductName(rawTitle, { colours = [], sizes = [], brand = DEFAULT_BRAND } = {}) {
+export function cleanProductName(
+  rawTitle,
+  {
+    colours = [],
+    sizes = [],
+    brand = DEFAULT_BRAND,
+    stripBrand = true,
+    stripAudience = true,
+    stripNumbers = false,
+  } = {},
+) {
   const stripped = []
   let parts = words(rawTitle).map((word) => word.replace(LEADING_JUNK, ''))
 
   if (!parts.length) return { name: '', stripped }
 
   /* ── 1. 品牌词 ── */
-  const brandWords = words(brand)
+  const brandWords = stripBrand ? words(brand) : []
   const head = parts.slice(0, brandWords.length)
   const sameBrand =
     brandWords.length > 0 &&
@@ -106,10 +116,21 @@ export function cleanProductName(rawTitle, { colours = [], sizes = [], brand = D
   }
 
   /* ── 2. 人群词（可能连续多个） ── */
-  const audience = new Set(AUDIENCE_WORDS.map((word) => word.toLowerCase()))
-  while (parts.length > 1 && audience.has(parts[0].toLowerCase().replace(/[^a-z']/g, ''))) {
-    stripped.push(parts[0])
-    parts = parts.slice(1)
+  if (stripAudience) {
+    const audience = new Set(AUDIENCE_WORDS.map((word) => word.toLowerCase()))
+    while (parts.length > 1 && audience.has(parts[0].toLowerCase().replace(/[^a-z']/g, ''))) {
+      stripped.push(parts[0])
+      parts = parts.slice(1)
+    }
+  }
+
+  /* ── 2b. 纯数字词（年份、款号等） ── */
+  if (stripNumbers && parts.length > 1) {
+    const kept = parts.filter((part) => !/^\d+$/.test(part))
+    if (kept.length) {
+      stripped.push(...parts.filter((part) => /^\d+$/.test(part)))
+      parts = kept
+    }
   }
 
   /* ── 3. 末尾颜色标签（长词优先，可能连续多个） ── */

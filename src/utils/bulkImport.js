@@ -233,6 +233,7 @@ export function planImport({
   /* 新商品的品牌：表格第 7 列优先，其次弹窗里选的。已有商品不改品牌。 */
   brandId = '',
   brandLocked = false,
+  titleOptions = {},
   knownBrands,
 } = {}) {
   const parsed = parseSheetGrid(grid)
@@ -275,6 +276,7 @@ export function planImport({
       colours: entry.colours,
       sizes: entry.sizes,
       brand,
+      ...titleOptions,
     })
     entry.name = cleaned.name
     entry.stripped = cleaned.stripped
