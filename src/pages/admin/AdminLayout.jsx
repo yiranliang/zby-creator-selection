@@ -12,6 +12,7 @@ import { useBrands } from '../../hooks/useBrands.js'
 import { useBrandCatalogue } from '../../hooks/useBrandCatalogue.js'
 import { setBrandMaxItems } from '../../store/brandStore.js'
 import { setCategoryBrand } from '../../utils/categoryStore.js'
+import { setLinkBrand } from '../../store/linkStore.js'
 import { setSettingsBrand } from '../../utils/settingsStore.js'
 import { useAdminPresence, trackPresence, colorOf } from '../../utils/presence.js'
 import { Search, Bag, Calendar, LogOut } from '../../components/icons.jsx'
@@ -55,6 +56,7 @@ export default function AdminLayout() {
   /* 分类 / 分组按品牌隔离：进某个品牌就只看这个品牌的那份。 */
   useEffect(() => {
     setCategoryBrand(brandId || '')
+    setLinkBrand(brandId || '')
     setSettingsBrand(brandId || '')
     trackPresence({ brand: brandId || '' })
   }, [brandId])

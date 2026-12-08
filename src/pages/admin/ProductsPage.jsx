@@ -198,6 +198,16 @@ export default function ProductsPage() {
   const products = brandId ? brandScope.products : allProducts
 
   const [editing, setEditing] = useState(null) // product being edited
+
+  /* 只加载当前品牌的 ASIN：全站几万货号不该整表读进浏览器。 */
+  useEffect(() => {
+    if (!brandId || !allProducts.length) return
+    const skus = allProducts
+      .filter((item) => String(item.brandId || '') === String(brandId))
+      .map((item) => item.sku)
+      .filter(Boolean)
+    if (skus.length) loadAsins({ silent: true, skus }).catch(() => {})
+  }, [allProducts, brandId])
   const [creating, setCreating] = useState(false)
   /* 正在为哪个商品补"整行"数据（轻列表里只有列表列）。弹层已经打开，表单区
    * 盖着骨架屏；`error` 非空时骨架屏变成"加载失败 + 重试"。 */
@@ -251,6 +261,8 @@ export default function ProductsPage() {
 
   const openEditor = (product) => {
     if (!product) return
+    /* 只读这个货号的 ASIN，避免把整张 asins 表拉进内存。 */
+    if (product?.sku) loadAsins({ silent: true, skus: [product.sku] }).catch(() => {})
     trackPresence({ editingSku: String(product.sku || '') })
     setEditing(product)
     setCreating(false)
@@ -309,6 +321,10 @@ export default function ProductsPage() {
      the same grid, and re-planning is a pure function over data the page
      already has. */
   const [importSheet, setImportSheet] = useState(null)
+  /* 导入预览只需要表格里出现的货号。 */
+  const importSheetSkus = importSheet?.grid
+    ? [...new Set(importSheet.grid.slice(1).map((row) => String(row[0] || '').trim()).filter(Boolean))]
+    : []
   /* 标题清洗选项：默认去品牌前缀、去人群词，不去数字。 */
   const [titleOptions, setTitleOptions] = useState({
     stripBrand: true,
@@ -1575,7 +1591,7 @@ export default function ProductsPage() {
    * case where the socket dropped (laptop asleep, tunnel, flaky wifi). */
   const handleRefresh = async () => {
     try {
-      await Promise.all([loadProducts({ silent: true }), loadAsins({ silent: true })])
+      await Promise.all([loadProducts({ silent: true }), loadAsins({ silent: true, skus: importSheetSkus })])
       showToast?.('商品库已刷新', 'success')
     } catch (err) {
       showToast?.(err.message, 'error')
@@ -1617,7 +1633,7 @@ export default function ProductsPage() {
     try {
       /* 预览去重依赖内存里的商品列表：别的标签页删过商品时，过期列表会把
        * 不存在的货号判成"已存在"。开弹窗之前先拉一次。 */
-      await Promise.all([loadProducts({ silent: true }), loadAsins({ silent: true })]).catch(() => {})
+      await Promise.all([loadProducts({ silent: true }), loadAsins({ silent: true, skus: importSheetSkus })]).catch(() => {})
       const grid = await readSheetGrid(file)
       setImportSheet({ grid, fileName: file.name })
     } catch (err) {
@@ -1643,7 +1659,7 @@ export default function ProductsPage() {
       /* The stores already updated themselves row by row; this is the
          after-the-fact read-back that also picks up the ids the database
          assigned to the new products. */
-      await Promise.all([loadProducts({ silent: true }), loadAsins({ silent: true })])
+      await Promise.all([loadProducts({ silent: true }), loadAsins({ silent: true, skus: importSheetSkus })])
       setImportSheet(null)
       setImportResult(stats)
       showToast?.(

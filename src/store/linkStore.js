@@ -43,6 +43,7 @@ const AMAZON_BASE = 'https://www.amazon.com/dp/'
 const SELECT_ALL = '*'
 
 let cache = {}
+let linkBrand = ''
 let status = isConfigured ? 'idle' : 'ready'
 let inflight = null
 
@@ -134,6 +135,16 @@ export function listingKnownFor(productId, colour, size) {
 
 /* ── loading ─────────────────────────────────────────────────────────────── */
 
+export function setLinkBrand(brandId) {
+  const next = String(brandId || '').trim()
+  if (next === linkBrand) return
+  linkBrand = next
+  cache = {}
+  status = 'idle'
+  notify()
+  if (isConfigured) loadLinks({ silent: true }).catch(() => {})
+}
+
 export async function loadLinks({ silent = false } = {}) {
   if (!isConfigured) return cache
   if (inflight) return inflight
@@ -148,15 +159,33 @@ export async function loadLinks({ silent = false } = {}) {
       /* 分页读：Supabase 单次 select 最多 1000 行。商品超过 1000 件后，
        * 排在后面的商品会拿不到 product_links 行，前台就把它们当成「没上架」。 */
       const PAGE = 1000
-      let rows = []
-      for (let from = 0; ; from += PAGE) {
-        const { data, error } = await supabase
-          .from('product_links')
-          .select(SELECT_ALL)
-          .range(from, from + PAGE - 1)
-        if (error) throw error
-        rows = rows.concat(data || [])
-        if (!data || data.length < PAGE) break
+
+      const fetchAll = async (scoped) => {
+        const rows = []
+        for (let from = 0; ; from += PAGE) {
+          let query = supabase
+            .from('product_links')
+            .select(SELECT_ALL)
+            .range(from, from + PAGE - 1)
+          if (scoped && linkBrand) query = query.eq('brand_id', linkBrand)
+          const { data, error } = await query
+          if (error) throw error
+          rows.push(...(data || []))
+          if (!data || data.length < PAGE) break
+        }
+        return rows
+      }
+
+      /* 视图还没加 brand_id（迁移未跑）时退回全量，功能不受影响。 */
+      let rows
+      try {
+        rows = await fetchAll(Boolean(linkBrand))
+      } catch (error) {
+        if (linkBrand && /brand_id/i.test(String(error?.message || ''))) {
+          rows = await fetchAll(false)
+        } else {
+          throw error
+        }
       }
 
       /* The shape of the rows tells us which version of the view this is: any

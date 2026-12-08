@@ -2253,27 +2253,34 @@ export async function reorderBrandProducts(ids) {
  */
 export async function loadBrandStats() {
   if (!isConfigured) return {}
-  /* 分页读：PostgREST 单次最多 1000 行，品牌大厅的件数会被截断。 */
-  const rows = []
-  for (let page = 0; ; page += 1) {
-    const from = page * PAGE_ROWS
-    const { data, error } = await requireClient()
-      .from('products')
-      .select('brand_id, updated_at')
-      .range(from, from + PAGE_ROWS - 1)
-    if (error) return {}
-    rows.push(...(data || []))
-    if (!data || data.length < PAGE_ROWS) break
-  }
+
+  /* 只查计数 + 最近更新时间：不再把整张 products 表拉下来自己数。
+   * 20 万商品时这是 9 个很小的请求，而不是 200 次分页。 */
+  const { data: brands, error: brandError } = await requireClient().from('brands').select('id')
+  if (brandError) return {}
 
   const stats = {}
-  for (const row of rows) {
-    const id = String(row.brand_id || '').trim()
-    if (!id) continue
-    const at = Date.parse(row.updated_at) || 0
-    const entry = stats[id] || (stats[id] = { count: 0, updatedAt: 0 })
-    entry.count += 1
-    if (at > entry.updatedAt) entry.updatedAt = at
-  }
+  await Promise.all(
+    (brands || []).map(async (row) => {
+      const id = String(row.id || '').trim()
+      if (!id) return
+      const [countResult, latestResult] = await Promise.all([
+        requireClient()
+          .from('products')
+          .select('*', { count: 'exact', head: true })
+          .eq('brand_id', id),
+        requireClient()
+          .from('products')
+          .select('updated_at')
+          .eq('brand_id', id)
+          .order('updated_at', { ascending: false })
+          .limit(1),
+      ])
+      stats[id] = {
+        count: countResult.count ?? 0,
+        updatedAt: Date.parse(latestResult.data?.[0]?.updated_at) || 0,
+      }
+    }),
+  )
   return stats
 }

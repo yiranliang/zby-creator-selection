@@ -31,6 +31,7 @@ import { generateCodeFromLines, saveRecord } from '../utils/code.js'
 import { UNCATEGORISED, loadProducts, getCatalogueError, isCatalogueLight } from '../store/productStore.js'
 import { setSettingsBrand } from '../utils/settingsStore.js'
 import { setCategoryBrand } from '../utils/categoryStore.js'
+import { setLinkBrand } from '../store/linkStore.js'
 import { amazonUrlFor, listingKnownFor } from '../store/linkStore.js'
 import {
   useCategories,
@@ -431,6 +432,7 @@ const {
     const only = brandIds.length === 1 ? brandIds[0] : ''
     setSettingsBrand(only)
     setCategoryBrand(only)
+    setLinkBrand(only)
   }, [brandIds.join(',')])
   useEffect(() => {
     setActiveBrandFilter(null)

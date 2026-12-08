@@ -129,7 +129,11 @@ export function __setAsinsForTests(map) {
 
 /* ── loading ─────────────────────────────────────────────────────────────── */
 
-export async function loadAsins({ silent = false } = {}) {
+/**
+ * @param {{ silent?: boolean, skus?: string[] }} [options]
+ *   skus 指定时只读这些货号（按品牌/当前列表范围），避免把整张 asins 表搬进内存。
+ */
+export async function loadAsins({ silent = false, skus = null } = {}) {
   if (!isConfigured) return cache
   if (inflight) return inflight
 
@@ -144,6 +148,31 @@ export async function loadAsins({ silent = false } = {}) {
        * 后面的货号会"看起来没有任何 ASIN"。 */
       const PAGE = 1000
       const map = {}
+      const wanted = Array.isArray(skus)
+        ? [...new Set(skus.map((sku) => String(sku || '').trim()).filter(Boolean))]
+        : null
+
+      if (wanted) {
+        /* 只读本次范围（一个品牌/一张导入表）的货号，分块 in(...)。 */
+        for (let i = 0; i < wanted.length; i += PAGE) {
+          const chunk = wanted.slice(i, i + PAGE)
+          const { data, error } = await requireClient()
+            .from('asins')
+            .select('sku, variants')
+            .in('sku', chunk)
+          if (error) throw new Error(error.message)
+          for (const row of data || []) {
+            if (row.sku && row.variants && typeof row.variants === 'object') {
+              map[row.sku] = row.variants
+            }
+          }
+        }
+
+        cache = { ...cache, ...map }
+        status = 'ready'
+        return cache
+      }
+
       for (let from = 0; ; from += PAGE) {
         const { data, error } = await requireClient()
           .from('asins')
