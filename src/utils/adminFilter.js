@@ -176,6 +176,7 @@ export function filterProducts(
     tagQuery = '',
     hiddenOnly = false,
     missingAsinOnly = false,
+    visibleOnly = false,
   } = {},
 ) {
   if (!Array.isArray(products)) return []
@@ -222,6 +223,8 @@ export function filterProducts(
 
     /* 「只看已隐藏」：后台唯一能看到被隐藏商品的视图。 */
     if (hiddenOnly && product?.hidden !== true) return false
+  /* 「只看未隐藏」：隐藏的在后台默认也混在列表里，这里只看前台能看到的。 */
+  if (visibleOnly && product?.hidden === true) return false
 
   /* 「只看缺 ASIN」：任何一个颜色+尺码组合还没有 ASIN 就算缺。 */
   if (missingAsinOnly) {

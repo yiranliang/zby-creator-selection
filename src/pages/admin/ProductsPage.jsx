@@ -293,6 +293,8 @@ export default function ProductsPage() {
   /* 「只看已隐藏」：隐藏的商品在默认列表里和普通商品混在一起，
    * 这个视图是唯一能把它们单独拎出来的地方。 */
   const [hiddenOnly, setHiddenOnly] = useState(false)
+  /* 「只看未隐藏」：与「只看已隐藏」互斥。 */
+  const [visibleOnly, setVisibleOnly] = useState(false)
   /* 「只看缺 ASIN」：列出还有组合没填 ASIN 的商品。 */
   const [missingAsinOnly, setMissingAsinOnly] = useState(false)
   /* 标签筛选：视图（New / Bestseller / Holiday / 无标签）+ 自由文本。
@@ -496,6 +498,7 @@ export default function ProductsPage() {
       tagView,
       tagQuery,
       hiddenOnly,
+      visibleOnly,
       missingAsinOnly,
     })
     /* 品牌控制台的顺序来自 brand_sort（拖拽/置顶写的就是它），
@@ -517,7 +520,7 @@ export default function ProductsPage() {
     }
 
     return filtered
-  }, [products, category, query, asinMap, soldOutOnly, tagView, tagQuery, hiddenOnly, missingAsinOnly, brandId, optimisticOrder])
+  }, [products, category, query, asinMap, soldOutOnly, tagView, tagQuery, hiddenOnly, visibleOnly, missingAsinOnly, brandId, optimisticOrder])
 
   /* The pasted 货号, parsed once per keystroke. `filterProducts` parses the same
    * string internally — that is the whole rule in one place — and this copy
@@ -1943,7 +1946,7 @@ export default function ProductsPage() {
             aria-haspopup="true"
             aria-expanded={openFilter === 'status'}
             className={`flex items-center gap-1.5 rounded-full py-2.5 pl-3 pr-2 text-[12px] ring-1 transition hover:ring-charcoal/25 ${
-              openFilter === 'status' || soldOutOnly || hiddenOnly || missingAsinOnly
+              openFilter === 'status' || soldOutOnly || hiddenOnly || visibleOnly || missingAsinOnly
                 ? 'bg-cream-dark/70 ring-charcoal/45'
                 : 'bg-white ring-charcoal/[0.07]'
             }`}
@@ -1951,7 +1954,7 @@ export default function ProductsPage() {
             <span className="text-[12px] text-charcoal-light">状态</span>
             <span className="text-charcoal">
               {soldOutOnly || hiddenOnly || missingAsinOnly
-                ? [soldOutOnly ? '断货' : null, hiddenOnly ? '已隐藏' : null, missingAsinOnly ? '缺 ASIN' : null]
+                ? [soldOutOnly ? '断货' : null, hiddenOnly ? '已隐藏' : null, visibleOnly ? '未隐藏' : null, missingAsinOnly ? '缺 ASIN' : null]
                     .filter(Boolean)
                     .join(' · ')
                 : '全部'}
@@ -1965,7 +1968,13 @@ export default function ProductsPage() {
             <div className="absolute right-0 top-full z-30 mt-1 w-48 rounded-xl bg-white p-1.5 shadow-xl shadow-charcoal/10 ring-1 ring-charcoal/20">
               {[
                 { key: 'soldOut', label: '只看断货', value: soldOutOnly, set: setSoldOutOnly },
-                { key: 'hidden', label: '只看已隐藏', value: hiddenOnly, set: setHiddenOnly },
+                { key: 'hidden', label: '只看已隐藏', value: hiddenOnly, set: (next) => { setHiddenOnly(next); if (next) setVisibleOnly(false) } },
+                {
+                  key: 'visible',
+                  label: '只看未隐藏',
+                  value: visibleOnly,
+                  set: (next) => { setVisibleOnly(next); if (next) setHiddenOnly(false) },
+                },
           {
             key: 'missingAsin',
             label: '只看缺 ASIN',
@@ -2022,13 +2031,6 @@ export default function ProductsPage() {
         </button>
       </div>
 
-      {hiddenOnly && (
-        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl bg-charcoal/[0.04] px-3 py-2.5 ring-1 ring-charcoal/20">
-          <p className="min-w-0 flex-1 text-[12px] leading-snug text-charcoal/80">
-            这里只显示<strong>已隐藏</strong>的商品（前台看不到）。勾选后点上方「显示」即可重新上架。
-          </p>
-        </div>
-      )}
 
       {soldOutOnly && (
         <div className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl bg-red-50/70 px-3 py-2.5 ring-1 ring-red-100">
