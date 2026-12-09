@@ -83,6 +83,24 @@ export function asinsToText(result) {
   return collectAsins(result).join('\n')
 }
 
+/** 选品码里出现的所有货号，按出现顺序去重（空值丢弃）。 */
+export function collectSkus(result) {
+  const out = []
+  const seen = new Set()
+  for (const item of result?.items || []) {
+    const sku = typeof item?.sku === 'string' ? item.sku.trim() : ''
+    if (!sku || seen.has(sku)) continue
+    seen.add(sku)
+    out.push(sku)
+  }
+  return out
+}
+
+/** 一行一个货号，直接贴进 ERP / Excel。 */
+export function skusToText(result) {
+  return collectSkus(result).join('\n')
+}
+
 /**
  * 亚马逊商品页前缀。变体级 ASIN 直接拼在后面就是红人能点的那一页。
  */

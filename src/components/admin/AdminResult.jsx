@@ -8,6 +8,8 @@ import {
   copyToClipboard,
   collectAsins,
   asinsToText,
+  collectSkus,
+  skusToText,
   selectionListText,
 } from '../../utils/clipboard.js'
 
@@ -23,10 +25,12 @@ import {
 export default function AdminResult({ result, code, onReset, showToast }) {
   const [copied, setCopied] = useState(false)
   const [copiedAsins, setCopiedAsins] = useState(false)
+  const [copiedSkus, setCopiedSkus] = useState(false)
 
   /* Every ASIN in this selection, in code order, deduped, blanks dropped.
    * Computed once per render so the button label and the copy agree. */
   const asins = collectAsins(result)
+  const skus = collectSkus(result)
 
   const when = result.createdAtMs
     ? new Date(result.createdAtMs).toLocaleString('en-GB', {
@@ -132,6 +136,16 @@ export default function AdminResult({ result, code, onReset, showToast }) {
     } else {
       showToast?.('Copy failed — please select manually', 'error')
     }
+
+  const handleCopySkus = async () => {
+    if (!skus.length) return
+    const ok = await copyToClipboard(skusToText(result))
+    if (ok) {
+      setCopiedSkus(true)
+      showToast?.(`${skus.length} 个货号已复制`, 'success')
+      setTimeout(() => setCopiedSkus(false), 2000)
+    }
+  }
   }
 
   return (
@@ -309,12 +323,21 @@ export default function AdminResult({ result, code, onReset, showToast }) {
           {copiedAsins ? <Check className="h-3.5 w-3.5" /> : <Barcode className="h-3.5 w-3.5" />}
           {!asins.length ? '没有可复制的 ASIN' : copiedAsins ? '已复制' : '复制全部 ASIN'}
         </button>
-        <a
-          href="#/admin/developer"
-          className="flex items-center justify-center gap-2 rounded-full bg-white py-2.5 text-[12px] font-medium text-charcoal ring-1 ring-charcoal/10 transition hover:ring-charcoal/25 active:scale-[0.97]"
+        <button
+          type="button"
+          onClick={handleCopySkus}
+          disabled={!skus.length}
+          title={skus.length ? '复制所有货号，一行一个' : '这次选品里没有货号'}
+          className={`flex items-center justify-center gap-2 rounded-full py-2.5 text-[12px] font-medium transition active:scale-[0.98] ${
+    !skus.length
+      ? 'cursor-not-allowed bg-white text-charcoal/40 ring-1 ring-charcoal/[0.07]'
+      : copiedSkus
+        ? 'bg-emerald-600 text-white'
+        : 'bg-white text-charcoal ring-1 ring-charcoal/10 hover:ring-charcoal/25'
+  }`}
         >
-          {t('Open in Developer')}
-        </a>
+          {copiedSkus ? '已复制' : '复制货号'}
+        </button>
       </div>
 
       <button
