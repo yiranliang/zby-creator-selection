@@ -51,7 +51,7 @@ import {useCategories, useCategoryGroups, useCategoryGroupList } from '../../hoo
 import {ensureCategoryForBrand, addCategory, renameCategory, removeCategory, moveCategory, setCategoryGroup, addCategoryGroup, removeCategoryGroup, moveCategoryGroup, saveMenuLayout, renameCategoryGroup } from '../../utils/categoryStore.js'
 import { useAsins, useAsinsStatus } from '../../hooks/useAsins.js'
 import { useAuth } from '../../hooks/useAuth.js'
-import { removeAsins, loadAsins, saveVariantAsins, moveAsins } from '../../utils/asinStore.js'
+import { removeAsins, loadAsins, saveVariantAsins, saveVariantAsinsBulk, moveAsins } from '../../utils/asinStore.js'
 import { combinationsOf, soldOutListOf } from '../../utils/soldOut.js'
 import { readSheetGrid } from '../../utils/sheetFile.js'
 import { planImport, executeImport, planIsEmpty, parseSheetGrid } from '../../utils/bulkImport.js'
@@ -1734,6 +1734,7 @@ export default function ProductsPage() {
         createProduct,
         updateProductSpecs,
         saveVariantAsins,
+        saveVariantAsinsBulk,
       })
       /* The stores already updated themselves row by row; this is the
          after-the-fact read-back that also picks up the ids the database

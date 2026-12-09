@@ -2248,6 +2248,22 @@ export async function reorderBrandProducts(ids) {
   /* 本地缓存同步 brandSort：只写库不更新缓存的话，界面顺序要等下次刷新才变，
    * 看起来就像"拖了没反应"。 */
 
+  /* 拖完再拉一次该品牌：并发编辑时数据库才是真相，顺带修正极端情况下
+   * 被"跳过未变化行"漏掉的那一行。只读一次，失败不影响界面。 */
+  const refreshBrandAfterReorder = async () => {
+    const first = list[0]
+    const brand = [...brandCaches.values()]
+      .flat()
+      .find((product) => String(product.id) === String(first))?.brandId
+    if (!brand) return
+    try {
+      await loadBrandCatalogue(brand, { silent: true })
+    } catch {
+      /* 读失败就保持乐观顺序，下次刷新会自愈。 */
+    }
+  }
+  refreshBrandAfterReorder()
+
   /* 品牌控制台用的是独立缓存（brandCaches），两处都要跟着改，否则要等刷新。 */
   const applyRank = (products) =>
     products.map((product) =>

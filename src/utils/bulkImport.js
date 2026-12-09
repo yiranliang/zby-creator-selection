@@ -469,6 +469,7 @@ export async function executeImport(plan, deps = {}) {
     createProduct,
     updateProductSpecs,
     saveVariantAsins,
+    saveVariantAsinsBulk,
     onProgress,
   } = deps
 
@@ -527,10 +528,25 @@ export async function executeImport(plan, deps = {}) {
     step('update')
   }
 
-  for (const write of plan.asinWrites) {
-    /* An ASIN row for a 货号 whose product write just failed is an orphan:
-     * searchable, exported, and pointing at nothing. Skip it. */
-    if (!written.has(write.sku)) continue
+  /* 有批量写入器就一次写完；失败再退回逐条，保证不会整批丢掉。 */
+  const pending = plan.asinWrites.filter((write) => written.has(write.sku))
+  let bulkDone = false
+  if (typeof saveVariantAsinsBulk === 'function' && pending.length > 1) {
+    try {
+      await saveVariantAsinsBulk(
+        pending.map((write) => ({ sku: write.sku, variants: write.variants })),
+      )
+      for (const write of pending) {
+        stats.asinsAdded += write.added
+        stats.asinsUpdated += write.updated
+      }
+      bulkDone = true
+    } catch {
+      bulkDone = false
+    }
+  }
+
+  for (const write of bulkDone ? [] : pending) {
     try {
       await saveVariantAsins(write.sku, write.variants)
       stats.asinsAdded += write.added
@@ -538,8 +554,8 @@ export async function executeImport(plan, deps = {}) {
     } catch (error) {
       stats.skipped.push({ sku: write.sku, error: error?.message || String(error) })
     }
-    step('asins')
   }
+  for (const write of pending) step('asins')
 
   stats.variantsWithoutAsin = plan.variantsWithoutAsin
   return stats

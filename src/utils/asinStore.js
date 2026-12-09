@@ -281,6 +281,36 @@ export function isValidAsin(value) {
  * Admin-only by construction: `asins` has no grant at all for `anon`, and the
  * write policies require `is_admin()` (supabase/01-schema.sql §5.3).
  */
+/** 批量写多个货号的 ASIN：一次 upsert 多行，减少往返与事务开销。 */
+export async function saveVariantAsinsBulk(rows) {
+  const list = (Array.isArray(rows) ? rows : [])
+    .map((row) => {
+      const sku = String(row?.sku ?? '').trim()
+      const clean = {}
+      for (const [variant, asin] of Object.entries(row?.variants || {})) {
+        const value = normaliseAsin(asin)
+        if (variant && value) clean[variant] = value
+      }
+      return { sku, variants: clean }
+    })
+    .filter((row) => row.sku)
+
+  if (!list.length) return 0
+
+  const CHUNK = 200
+  for (let start = 0; start < list.length; start += CHUNK) {
+    const slice = list.slice(start, start + CHUNK)
+    const { error } = await requireClient()
+      .from('asins')
+      .upsert(slice, { onConflict: 'sku' })
+    if (error) throw new Error(error.message)
+    for (const row of slice) cache = { ...cache, [row.sku]: row.variants }
+  }
+
+  notify()
+  return list.length
+}
+
 export async function saveVariantAsins(sku, variants) {
   const key = String(sku ?? '').trim()
   if (!key) throw new Error('存 ASIN 必须先有货号')

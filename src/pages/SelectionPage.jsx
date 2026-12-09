@@ -460,12 +460,23 @@ const {
     setActiveBrandFilter(null)
   }, [brandIds.join(",")])
 
+  /* 按品牌预建索引：切品牌时直接取该品牌的数组，不再对全部商品逐个 filter。 */
+  const catalogueByBrand = useMemo(() => {
+    const map = new Map()
+    for (const product of catalogue) {
+      const id = String(product.brandId || '')
+      if (!map.has(id)) map.set(id, [])
+      map.get(id).push(product)
+    }
+    return map
+  }, [catalogue])
+
   const visibleCatalogue = useMemo(
     () =>
       activeBrandFilter
-        ? catalogue.filter((product) => String(product.brandId || "") === String(activeBrandFilter))
+        ? catalogueByBrand.get(String(activeBrandFilter)) || []
         : catalogue,
-    [catalogue, activeBrandFilter],
+    [catalogueByBrand, activeBrandFilter, catalogue],
   )
 
   /* ⚡ / 🔥 两个秒杀专区 —— 同一批 `sale_*` 数据的两个切片，不是两张表。
