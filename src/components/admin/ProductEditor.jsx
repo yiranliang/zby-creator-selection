@@ -2350,6 +2350,8 @@ function DealSection({
   slotCount = 0,
   /* 这场活动归哪个专区：大促 / 常规秒杀。导入时选的，编辑器只读。 */
   campaign = false,
+  /* 货号：秒杀档期链接要用；DealSection 拿不到父组件的 product。 */
+  sku = '',
 }) {
   /* Collapse state is local and only seeded once: arming the switch must reveal
    * the fields, but folding the card must not clear them — the values still go
@@ -2450,7 +2452,7 @@ function DealSection({
           这件商品共有 <strong className="text-charcoal">{slotCount}</strong> 个档期，
           这里显示的是最早开始的那一档 ·
           <a
-            href={`#/admin/periods?sku=${encodeURIComponent(String(product?.sku || ''))}`}
+            href={`#/admin/periods?sku=${encodeURIComponent(String(sku || ''))}`}
             className="ml-0.5 underline underline-offset-2 hover:text-charcoal"
           >
             查看全部排期
