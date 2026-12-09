@@ -94,14 +94,13 @@ console.log('\n1. parseSheetGrid')
     ),
   )
 
-  check('keeps the row that only lacks an ASIN', parsed.records.length, 2)
-  check('rejects exactly the rows that cannot become a variant', parsed.rejected.length, 3)
-  check('rejected rows carry their row number', parsed.rejected.map((r) => r.row), [4, 5, 6])
-  check(
-    'rejection says which field was missing',
-    parsed.rejected.map((r) => r.reason),
-    ['空字段：货号', '空字段：颜色', '空字段：尺寸'],
-  )
+check('keeps rows that lack an ASIN (and inherits a merged 货号)', parsed.records.length, 3)
+check('rejects exactly the rows that cannot become a variant', parsed.rejected.length, 2)
+check('rejected rows carry their row number', parsed.rejected.map((r) => r.row), [5, 6])
+check('rejection says which field was missing', parsed.rejected.map((r) => r.reason), [
+  '空字段：颜色',
+  '空字段：尺寸',
+])
   check('blank rows are counted separately', parsed.blankRows, 1)
   check('the ASIN-less row keeps its colour and size', parsed.records[1].colour + parsed.records[1].size, 'BlueL')
   check('its asin is empty', parsed.records[1].asin, '')

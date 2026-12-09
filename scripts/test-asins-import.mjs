@@ -81,8 +81,8 @@ const grid = [
 const read = readTable(grid)
 check('header recognised', read.headerLooksRight, true)
 check('blank rows counted', read.blankRows, 2)
-check('kept rows', read.records.length, 3)
-check('rejected rows', read.rejected.length, 3)
+check('kept rows (a blank 货号 inherits the row above — merged cells)', read.records.length, 4)
+check('rejected rows', read.rejected.length, 2)
 check('first record', read.records[0], {
   row: 2, sku: 'P9B013', asin: 'B0H6XHHZ8N', colour: 'Black', size: 'S', asinCased: false,
 })
@@ -91,7 +91,14 @@ check('lowercase ASIN uppercased', read.records[2].asin, 'B0H6XKRR81')
 check('lowercase ASIN flagged', read.records[2].asinCased, true)
 check('bad ASIN reason', read.rejected[0].reason.startsWith('ASIN 格式不对'), true)
 check('missing size reason', read.rejected[1].reason, '空字段：尺寸')
-check('missing sku reason', read.rejected[2].reason, '空字段：货号')
+check('blank 货号 inherited from the row above', read.records[3].sku, 'P9B013')
+
+/* 第一行就没有货号时仍然拒绝（没有可继承的上文）。 */
+const noSku = readTable([
+  ['货号', 'ASIN', '颜色', '尺寸'],
+  ['', 'B0H6XKRR81', 'Black', 'M'],
+])
+check('missing sku reason', noSku.rejected[0].reason, '空字段：货号')
 
 const englishHeader = readTable([['SKU', 'ASIN', 'Color', 'Size'], ['P1', 'B0H6XKRR81', 'Black', 'S']])
 check('english header recognised', englishHeader.headerLooksRight, true)

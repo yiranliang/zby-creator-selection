@@ -139,6 +139,8 @@ export function readTable(rows, { allowMissingAsin = false } = {}) {
   const records = []
   const rejected = []
   let blankRows = 0
+  /* 合并单元格：货号只写在第一行，下面为空 —— 向下继承。 */
+  let lastSku = ''
 
   for (let i = 1; i < grid.length; i++) {
     const row = grid[i] || []
@@ -156,9 +158,13 @@ export function readTable(rows, { allowMissingAsin = false } = {}) {
       colour: columnIndex(header, 'colour', 2),
       size: columnIndex(header, 'size', 3),
     }
-    const [sku, rawAsin, colour, size] = [col.sku, col.asin, col.colour, col.size].map(
-      (index) => cells[index] ?? '',
+    const [rawSku, rawAsin, colour, size] = [col.sku, col.asin, col.colour, col.size].map(
+      (index) => fold(index < 0 ? '' : row[index] ?? ''),
     )
+    /* 合并单元格：当前行没写货号时沿用上一行的（仅当本行确实有变体数据）。 */
+    const sku = rawSku || ((rawAsin || colour || size) ? lastSku : '')
+    if (sku) lastSku = sku
+    else lastSku = ''
     const missing = []
     if (!sku) missing.push('货号')
     if (!allowMissingAsin && !rawAsin) missing.push('ASIN')
@@ -602,18 +608,29 @@ export function findHeaderRow(grid, hints = HEADER_HINTS) {
  * 找到就用表头，找不到才退回原来的列序。
  */
 const COLUMN_ALIASES = {
-  sku: ['货号', 'sku', '货品编号', '商品编码'],
-  asin: ['asin', 'asin码', 'asin号'],
-  colour: ['颜色', 'colour', 'color'],
-  size: ['尺寸', 'size', '尺码'],
-  image: ['图片', 'image', '图片链接'],
-  title: ['标题', 'title', '商品标题'],
+  sku: ['货号', '货品编号', '商品编码', '款号', 'sku'],
+  /* 优先子 ASIN：亚马逊变体表里「父ASIN」是款式级，「子ASIN」才是颜色/尺码的。 */
+  asin: ['子asin', '子 asin', 'asin', 'asin码', 'asin号'],
+  colour: ['颜色', '颜色名称', 'colour', 'color'],
+  size: ['尺寸', '尺码', 'size'],
+  image: ['图片', '图片链接', '主图', 'image'],
+  title: ['标题', '商品标题', '产品标题', 'title'],
   brand: ['品牌', 'brand'],
 }
 
 function columnIndex(header, key, fallback) {
   const names = COLUMN_ALIASES[key]
-  const index = header.findIndex((cell) => names.some((name) => cell === name || cell.includes(name)))
+  const matches = (cell, name) => cell === name || cell.includes(name)
+
+  /* ASIN 列有父子两列：先找「子ASIN」，并排除「父ASIN」。 */
+  if (key === 'asin') {
+    const child = header.findIndex((cell) => /子\s*asin/.test(cell))
+    if (child >= 0) return child
+    const any = header.findIndex((cell) => matches(cell, 'asin') && !cell.includes('父'))
+    return any >= 0 ? any : fallback
+  }
+
+  const index = header.findIndex((cell) => names.some((name) => matches(cell, name)))
   return index >= 0 ? index : fallback
 }
 
@@ -740,6 +757,10 @@ export function readSheet(grid, { allowMissingAsin = true, layout } = {}) {
   const records = []
   const rejected = []
   let blankRows = 0
+  /* 合并单元格：货号/标题/图片只写在第一行，下面为空 —— 向下继承。 */
+  let lastSku = ''
+  let lastTitle = ''
+  let lastImage = ''
 
   for (let i = headerRow + 1; i < rows.length; i += 1) {
     const row = rows[i] || []
@@ -755,16 +776,26 @@ export function readSheet(grid, { allowMissingAsin = true, layout } = {}) {
       brand: columnIndex(header, 'brand', 6),
     }
     const cells = [col.sku, col.asin, col.colour, col.size].map((index) => fold(row[index]))
-    const image = /^https?:\/\//i.test(fold(row[col.image])) ? fold(row[col.image]) : ''
-    const title = fold(row[col.title])
+    const rowImage = /^https?:\/\//i.test(fold(row[col.image])) ? fold(row[col.image]) : ''
+    const rowTitle = fold(row[col.title])
     const brand = fold(row[col.brand])
+
+    /* 合并单元格：当前行有变体数据但没写货号/标题/图片 → 沿用上一行。 */
+    const hasVariantData = cells.slice(1).some((cell) => !isBlankCell(cell))
+    const skuCell = cells[0] || (hasVariantData ? lastSku : '')
+    const image = rowImage || (hasVariantData ? lastImage : '')
+    const title = rowTitle || (hasVariantData ? lastTitle : '')
+    if (cells[0]) lastSku = cells[0]
+    if (rowImage) lastImage = rowImage
+    if (rowTitle) lastTitle = rowTitle
 
     if (cells.every((cell) => isBlankCell(cell)) && !image && !title) {
       blankRows += 1
       continue
     }
 
-    const [sku, rawAsin, colour, rawSize] = cells
+    const [, rawAsin, colour, rawSize] = cells
+const sku = skuCell
     const size = rawSize
     const missing = []
     if (!sku || sku === PIVOT_BLANK) missing.push('货号')
