@@ -201,7 +201,7 @@ export function useSelection(cap = MAX_CART_ITEMS) {
     /** True only when a non-empty draft was discarded because it had aged out */
     expiredOnLoad: boot.expired,
     /** 购物车上限（件数），UI 用它渲染 `(X / N)` 与置灰 `+` */
-    maxItems: limit,
+    maxItems: capReady ? limit : null,
     /** 已经满了？ */
     atCap: capReady ? counts.units >= limit : false,
     totalStyles: counts.styles,

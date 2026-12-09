@@ -216,10 +216,6 @@ const showBrandBadges = brandIds.length !== 1
   }, [brandIds, brandList])
 
   /* 总上限 = 范围内各品牌上限之和；没设上限的品牌不占额度。 */
-  const brandItemLimit = useMemo(() => {
-    if (!brandLimits.size) return null
-    return [...brandLimits.values()].reduce((sum, value) => sum + value, 0)
-  }, [brandLimits])
 
 
 const {
@@ -277,7 +273,7 @@ const {
     maxItems,
     atCap,
     totalUnits,
-  } = useSelection(brandStatus === 'ready' ? brandItemLimit || undefined : null)
+  } = useSelection(null)
 
   const [detailProduct, setDetailProduct] = useState(null)
   const [cartOpen, setCartOpen] = useState(false)

@@ -36,7 +36,7 @@ export default function CartDrawer({
   units,
   /* 单子最多几件（`MAX_CART_ITEMS`）。UI 只负责显示 `(X / N)` 和置灰 `+`，
    * 真正的拦截在 useSelection 里 —— 组件不该是唯一一道防线。 */
-  maxItems = MAX_CART_ITEMS,
+  maxItems = null,
   atCap = false,
   onIncrement,
   onDecrement,
@@ -95,7 +95,7 @@ export default function CartDrawer({
                   atCap ? 'text-red-500' : 'text-charcoal-light'
                 }`}
               >
-                ({units} / {maxItems})
+                {maxItems ? `(${units} / ${maxItems})` : `(${units})`}
               </span>
             </div>
             <p className="mt-0.5 text-[12px] text-charcoal-light">
