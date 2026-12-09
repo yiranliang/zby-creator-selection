@@ -29,7 +29,7 @@ import { useAmazonLinks } from '../hooks/useAmazonLinks.js'
 import { getInfluencerRef } from '../utils/storage.js'
 import { generateCodeFromLines, saveRecord } from '../utils/code.js'
 import { UNCATEGORISED, loadProducts, getCatalogueError, isCatalogueLight } from '../store/productStore.js'
-import { setSettingsBrand } from '../utils/settingsStore.js'
+import { setSettingsBrand, getRawSettingValue } from '../utils/settingsStore.js'
 import { setCategoryBrand } from '../utils/categoryStore.js'
 import { setLinkBrand } from '../store/linkStore.js'
 import { amazonUrlFor, listingKnownFor } from '../store/linkStore.js'
@@ -245,12 +245,32 @@ const {
   } = useSettings()
   const campaignTabLabel = campaignTabLabelOf(dealsTabLabel)
   /* 节日专区在导航上的名字来自 settings（`holiday_label`），换季时运营自己改。 */
-  /* 单品牌用该品牌自己的名字；合并页用中性默认名，
-   * 不沿用全局旧值（换季之后 "Christmas" 会一直挂在那里）。 */
+  /* 主题系列命名：
+   *   单品牌 → 用该品牌设置的名字（没设就是 Occasion）；
+   *   合并页 → 两个品牌名字一样就用那个名字，不一样就用 Occasion，并在侧栏列出各自的名字。 */
+  const occasionChoices = useMemo(
+    () =>
+      brandIds.map((id) => ({
+        brandId: id,
+        name: brandName(id),
+        label: (() => {
+          const scoped = String(getRawSettingValue(`brand:${id}:holiday_label`) || '').trim()
+          return scoped || HOLIDAY_TAB_DEFAULT_LABEL
+        })(),
+      })),
+    [brandIds.join(','), brandName, holidayTabLabel],
+  )
+
+  const occasionDiffer =
+    occasionChoices.length > 1 &&
+    new Set(occasionChoices.map((item) => item.label.toLowerCase())).size > 1
+
   const holidayLabel =
-    brandIds.length === 1
-      ? holidayTabLabel || HOLIDAY_TAB_DEFAULT_LABEL
-      : HOLIDAY_TAB_DEFAULT_LABEL
+    occasionChoices.length === 1
+      ? occasionChoices[0].label
+      : occasionDiffer
+        ? HOLIDAY_TAB_DEFAULT_LABEL
+        : occasionChoices[0]?.label || HOLIDAY_TAB_DEFAULT_LABEL
   // Subscribed so the cards re-render when the ASIN map lands
   useAmazonLinks()
 
@@ -1376,7 +1396,45 @@ const visible = useMemo(() => {
               {/* 秒杀视图：按折扣力度筛选 */}
 
               
-              {/* CATEGORY */}
+              {/* 合并页：两个品牌的主题系列命名不同 → 列出各自的名字（点一个就切到该品牌） */}
+        {occasionDiffer && (
+          <div className="mt-7">
+            <SectionHead
+              label={holidayLabel}
+              open={sidebarOpen.occasion ?? true}
+              onToggle={() => toggleSection('occasion')}
+            />
+            {sidebarOpen.occasion !== false && (
+              <nav className="mt-1.5 space-y-0.5 pl-1">
+                {occasionChoices.map((item) => {
+                  const active =
+                    activeBrandFilter === item.brandId &&
+                    String(tagView || '') === String(TAG_VIEW.HOLIDAY)
+                  return (
+                    <button
+                      key={item.brandId}
+                      type="button"
+                      onClick={() => {
+                        setActiveBrandFilter(item.brandId)
+                        handleViewChange(TAG_VIEW.HOLIDAY)
+                      }}
+                      className={`flex w-full items-baseline justify-between gap-2 py-1.5 text-left text-[14px] ${
+                        active ? 'font-medium text-charcoal' : 'text-charcoal/65 hover:text-charcoal'
+                      }`}
+                    >
+                      <span className="truncate">{item.label}</span>
+                      <span className="shrink-0 text-[10px] uppercase tracking-[0.08em] text-charcoal/35">
+                        {item.name}
+                      </span>
+                    </button>
+                  )
+                })}
+              </nav>
+            )}
+          </div>
+        )}
+
+        {/* CATEGORY */}
               <SectionHead
                 label="Category"
                 open={sidebarOpen.category}

@@ -146,6 +146,11 @@ function notify() {
 
 /* ── reads ───────────────────────────────────────────────────────────────── */
 
+/** 原始 key 的值（不受当前品牌影响）：用于比较多个品牌各自的命名。 */
+export function getRawSettingValue(key) {
+  return rowsByKey.get(String(key)) ?? ''
+}
+
 export function getSettings() {
   return cache
 }
