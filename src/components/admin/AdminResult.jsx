@@ -282,27 +282,11 @@ export default function AdminResult({ result, code, onReset, showToast }) {
         <button
           type="button"
           onClick={handleExportCSV}
-          className="flex items-center justify-center gap-2 rounded-full bg-charcoal py-3 text-[13px] font-medium text-cream transition active:scale-[0.97]"
+          className="flex items-center justify-center gap-2 rounded-full bg-charcoal py-3 text-[13px] font-medium text-white transition active:scale-[0.98]"
         >
           <Download className="h-4 w-4" />
           {t('Export CSV')}
         </button>
-        <button
-          type="button"
-          onClick={handleCopyText}
-          title="Copy a list you can send the creator as is — name, options, qty, Amazon link"
-          className={`flex items-center justify-center gap-2 rounded-full py-3 text-[13px] font-medium transition active:scale-[0.97] ${
-            copied
-              ? 'bg-emerald-600 text-white'
-              : 'bg-white text-charcoal ring-1 ring-charcoal/10 hover:ring-charcoal/25'
-          }`}
-        >
-          {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-          {copied ? '已复制' : '复制清单'}
-        </button>
-      </div>
-
-      <div className="mt-2.5 grid grid-cols-2 gap-2.5">
         <button
           type="button"
           onClick={handleCopyAsins}
@@ -312,7 +296,7 @@ export default function AdminResult({ result, code, onReset, showToast }) {
               ? 'Copy every matched ASIN, one per line'
               : 'No variant in this selection has a matching ASIN'
           }
-          className={`flex items-center justify-center gap-2 rounded-full py-2.5 text-[12px] font-medium transition active:scale-[0.97] ${
+          className={`flex items-center justify-center gap-2 rounded-full py-3 text-[13px] font-medium transition active:scale-[0.98] ${
             !asins.length
               ? 'cursor-not-allowed bg-white text-charcoal/40 ring-1 ring-charcoal/[0.07]'
               : copiedAsins
@@ -320,25 +304,43 @@ export default function AdminResult({ result, code, onReset, showToast }) {
                 : 'bg-white text-charcoal ring-1 ring-charcoal/10 hover:ring-charcoal/25'
           }`}
         >
-          {copiedAsins ? <Check className="h-3.5 w-3.5" /> : <Barcode className="h-3.5 w-3.5" />}
+          {copiedAsins ? <Check className="h-4 w-4" /> : <Barcode className="h-4 w-4" />}
           {!asins.length ? '没有可复制的 ASIN' : copiedAsins ? '已复制' : '复制全部 ASIN'}
+        </button>
+      </div>
+
+      <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          onClick={handleCopyText}
+          title="Copy a list you can send the creator as is — name, options, qty, Amazon link"
+          className={`flex items-center justify-center gap-2 rounded-full py-3 text-[13px] font-medium transition active:scale-[0.98] ${
+            copied
+              ? 'bg-emerald-600 text-white'
+              : 'bg-white text-charcoal ring-1 ring-charcoal/10 hover:ring-charcoal/25'
+          }`}
+        >
+          {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+          {copied ? '已复制' : '复制清单'}
         </button>
         <button
           type="button"
           onClick={handleCopySkus}
           disabled={!skus.length}
           title={skus.length ? '复制所有货号，一行一个' : '这次选品里没有货号'}
-          className={`flex items-center justify-center gap-2 rounded-full py-2.5 text-[12px] font-medium transition active:scale-[0.98] ${
-    !skus.length
-      ? 'cursor-not-allowed bg-white text-charcoal/40 ring-1 ring-charcoal/[0.07]'
-      : copiedSkus
-        ? 'bg-emerald-600 text-white'
-        : 'bg-white text-charcoal ring-1 ring-charcoal/10 hover:ring-charcoal/25'
-  }`}
+          className={`flex items-center justify-center gap-2 rounded-full py-3 text-[13px] font-medium transition active:scale-[0.98] ${
+            !skus.length
+              ? 'cursor-not-allowed bg-white text-charcoal/40 ring-1 ring-charcoal/[0.07]'
+              : copiedSkus
+                ? 'bg-emerald-600 text-white'
+                : 'bg-white text-charcoal ring-1 ring-charcoal/10 hover:ring-charcoal/25'
+          }`}
         >
-          {copiedSkus ? '已复制' : '复制货号'}
+          {copiedSkus ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+          {!skus.length ? '没有可复制的货号' : copiedSkus ? '已复制' : '复制货号'}
         </button>
       </div>
+
 
       <button
         type="button"
