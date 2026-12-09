@@ -733,7 +733,20 @@ export default function ProductsPage() {
         const droppedTag =
           dealNowOff && dropsCampaignTag(editing, draft) ? String(editing?.subTag || '').trim() : ''
         const payload = droppedTag ? { ...draft, subTag: '', subBadgeColor: '' } : draft
-        await updateProduct(payload.id, payload, { expectedUpdatedAt: editing?.updatedAt })
+
+      /* 换品牌：先确保目标品牌有该分类，否则复合外键 (brand_id, category) 会拒绝。 */
+      const nextBrand = String(payload.brandId || '').trim()
+      const prevBrand = String(editing?.brandId || '').trim()
+      const brandMoved = Boolean(nextBrand && prevBrand && nextBrand !== prevBrand)
+      if (brandMoved) await ensureCategoryForBrand(nextBrand, payload.category)
+        try {
+          await updateProduct(payload.id, payload, { expectedUpdatedAt: editing?.updatedAt })
+        } catch (error) {
+          if (error?.code !== 'conflict') throw error
+          /* 别人刚保存过：用最新时间戳重试一次，避免运营被一句"刷新后再试"卡死。 */
+          const fresh = await loadProduct(payload.id)
+          await updateProduct(payload.id, payload, { expectedUpdatedAt: fresh?.updatedAt })
+        }
         const savedMsg = brandMoved
         ? `已移到「${brands.find((entry) => entry.id === nextBrand)?.name || nextBrand}」`
         : droppedTag
