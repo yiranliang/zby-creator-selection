@@ -42,6 +42,9 @@ const AMAZON_BASE = 'https://www.amazon.com/dp/'
  */
 const SELECT_ALL = '*'
 
+const CACHE_TTL = 15 * 60 * 1000
+const cacheKey = (brand) => `mako:links:v2:${brand || 'all'}`
+
 let cache = {}
 let linkBrand = ''
 let status = isConfigured ? 'idle' : 'ready'
@@ -149,6 +152,22 @@ export function setLinkBrand(brandId) {
 
 export async function loadLinks({ silent = false } = {}) {
   if (!isConfigured) return cache
+
+  /* 同一浏览器会话内重复进入同一品牌：直接用缓存，第二次 0 流量。 */
+  try {
+    const raw = sessionStorage.getItem(cacheKey(linkBrand))
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (parsed?.at && Date.now() - parsed.at < CACHE_TTL) {
+        cache = parsed.rows || {}
+        status = 'ready'
+        notify()
+        return cache
+      }
+    }
+  } catch {
+    /* ignore */
+  }
   if (inflight) return inflight
 
   if (!silent) {
@@ -260,6 +279,11 @@ export async function loadLinks({ silent = false } = {}) {
       status = 'ready'
       variantsKnown = haveVariants
       cache = next
+      try {
+        sessionStorage.setItem(cacheKey(linkBrand), JSON.stringify({ at: Date.now(), rows: next }))
+      } catch {
+        /* 配额满了就算了 */
+      }
       notify()
       return next
     } catch (err) {
@@ -305,6 +329,17 @@ export async function ensureLinkVariants(productId) {
     },
   }
   notify()
+}
+
+/** 商品/ASIN 变化时调用：清掉会话缓存，下一次读取拿最新数据。 */
+export function invalidateLinksCache() {
+  try {
+    for (const key of Object.keys(sessionStorage)) {
+      if (key.startsWith('mako:links:v2:')) sessionStorage.removeItem(key)
+    }
+  } catch {
+    /* ignore */
+  }
 }
 
 export function __setLinksForTests(next) {

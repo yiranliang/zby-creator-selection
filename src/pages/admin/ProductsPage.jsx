@@ -760,7 +760,7 @@ export default function ProductsPage() {
     } catch (err) {
       if (err?.code === 'conflict') {
         showToast?.('这个商品刚被其他人保存过，请刷新后再修改', 'error', 6000)
-        loadProducts({ silent: true }).catch(() => {})
+        loadProducts({ silent: true, light: true }).catch(() => {})
         return
       }
       /* 最后一道：底层闸门仍然会拒绝"没加载完就写整行"（这是防丢图的红线）。
@@ -1599,7 +1599,7 @@ export default function ProductsPage() {
    * case where the socket dropped (laptop asleep, tunnel, flaky wifi). */
   const handleRefresh = async () => {
     try {
-      await Promise.all([loadProducts({ silent: true }), loadAsins({ silent: true, skus: importSheetSkus })])
+      await Promise.all([loadProducts({ silent: true, light: true }), loadAsins({ silent: true, skus: importSheetSkus })])
       showToast?.('商品库已刷新', 'success')
     } catch (err) {
       showToast?.(err.message, 'error')
@@ -1643,7 +1643,7 @@ export default function ProductsPage() {
     try {
       /* 预览去重依赖内存里的商品列表：别的标签页删过商品时，过期列表会把
        * 不存在的货号判成"已存在"。开弹窗之前先拉一次。 */
-      await Promise.all([loadProducts({ silent: true }), loadAsins({ silent: true, skus: importSheetSkus })]).catch(() => {})
+      await Promise.all([loadProducts({ silent: true, light: true }), loadAsins({ silent: true, skus: importSheetSkus })]).catch(() => {})
       const grid = await readSheetGrid(file)
       setImportSheet({ grid, fileName: file.name })
     } catch (err) {
@@ -1669,7 +1669,7 @@ export default function ProductsPage() {
       /* The stores already updated themselves row by row; this is the
          after-the-fact read-back that also picks up the ids the database
          assigned to the new products. */
-      await Promise.all([loadProducts({ silent: true }), loadAsins({ silent: true, skus: importSheetSkus })])
+      await Promise.all([loadProducts({ silent: true, light: true }), loadAsins({ silent: true, skus: importSheetSkus })])
       setImportSheet(null)
       setImportResult(stats)
       showToast?.(
