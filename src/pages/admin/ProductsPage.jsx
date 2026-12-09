@@ -3500,10 +3500,10 @@ function ImportPreviewDialog({
           {s.unmatched > 0 && (
             <PreviewRow
               tone="error"
-              label="规格对不上"
+              label="已有货号 · 规格对不上"
               value={s.unmatched}
               unit="条"
-              hint="颜色/尺码不在该商品现有规格里，已跳过（不会新增颜色）"
+              hint="这些行所属的货号在商品库里已经存在；它现有的颜色/尺码里没有这一行，已跳过"
             />
           )}
           <PreviewRow
