@@ -15,7 +15,7 @@ import { Component } from 'react'
 export default class ErrorBoundary extends Component {
   constructor(props) {
     super(props)
-    this.state = { error: null }
+    this.state = { error: null, info: null }
   }
 
   static getDerivedStateFromError(error) {
@@ -23,11 +23,12 @@ export default class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
+    this.setState({ info })
     console.error('[Mako] render failed', error, info?.componentStack)
   }
 
   render() {
-    const { error } = this.state
+    const { error, info } = this.state
     if (!error) return this.props.children
 
     const { compact = false, label = 'This page' } = this.props
@@ -51,6 +52,16 @@ export default class ErrorBoundary extends Component {
         <pre className="mt-3 overflow-x-auto rounded-xl bg-cream-dark/70 px-3 py-2 text-[10.5px] leading-relaxed text-charcoal-light">
           {String(error?.message || error)}
         </pre>
+        {/* 出问题时把堆栈留在界面上：用户截一张图就能定位，不用再开 DevTools。 */}
+        {(error?.stack || info?.componentStack) && (
+          <details className="mt-2">
+            <summary className="cursor-pointer text-[11px] text-charcoal/50">Details</summary>
+            <pre className="mt-1 max-h-56 overflow-auto whitespace-pre-wrap rounded-xl bg-cream-dark/70 px-3 py-2 text-[10px] leading-relaxed text-charcoal/60">
+              {String(error?.stack || '')}
+              {info?.componentStack ? '\n\nComponent stack:' + info.componentStack : ''}
+            </pre>
+          </details>
+        )}
         <div className="mt-3 flex gap-2">
           <button
             type="button"
