@@ -215,7 +215,7 @@ export default function SettingsDialog({
                         }}
                         className="h-3.5 w-3.5 accent-charcoal"
                       />
-                      <span className="truncate">{name}</span>
+                      <span className="truncate">{name === '节日特选' ? '主题系列' : name}</span>
                     </label>
                   )
                 })}

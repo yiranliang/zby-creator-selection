@@ -1043,8 +1043,8 @@ export default function ProductsPage() {
       await setProductsHoliday(gate.products.map((product) => product.id), next)
       showToast?.(
         next
-          ? `已把 ${gate.products.length} 件商品设为节日特选`
-          : `已取消 ${gate.products.length} 件商品的节日特选`,
+          ? `已把 ${gate.products.length} 件商品设为主题系列`
+          : `已取消 ${gate.products.length} 件商品的主题系列`,
         'success',
       )
       setSelectedIds(new Set())
@@ -2131,7 +2131,7 @@ export default function ProductsPage() {
             disabled={bulkHolidayBusy}
             className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95 disabled:opacity-40"
           >
-            批量设为节日特选
+            批量设为主题系列
           </button>
           <button
             type="button"
@@ -2139,7 +2139,7 @@ export default function ProductsPage() {
             disabled={bulkHolidayBusy}
             className="rounded-full bg-white px-2.5 py-1 text-[12px] font-medium text-charcoal ring-1 ring-charcoal/20 transition hover:ring-charcoal/25 active:scale-95 disabled:opacity-40"
           >
-            取消节日特选
+            取消主题系列
           </button>
             <button
               type="button"
