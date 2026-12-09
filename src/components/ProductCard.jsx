@@ -8,7 +8,7 @@ import { PLACEHOLDER_IMAGE, specTypeLabel } from '../utils/variantImage.js'
 import { soldOutSummary } from '../utils/soldOut.js'
 import { listingKnownFor } from '../store/linkStore.js'
 import { badgeStyle } from '../utils/badge.js'
-import { isTeaser, TEASER_BADGE } from '../utils/teaser.js'
+import { isTeaser } from '../utils/teaser.js'
 import {
   BADGE_ZONE,
   cardCountdown,
@@ -169,14 +169,6 @@ function ProductCard({
           </span>
         )}
 
-        {teaser && (
-          <span
-            className="pointer-events-none absolute left-2 top-2 z-10 rounded-full px-2 py-0.5 text-[10px] font-medium text-white"
-            style={{ backgroundColor: TEASER_BADGE.value }}
-          >
-            {TEASER_BADGE.text}
-          </span>
-        )}
 
         <ProductImage
           src={sizedImage(previewSrc || product.image, 320)}
