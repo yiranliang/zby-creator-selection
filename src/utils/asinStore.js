@@ -40,6 +40,8 @@ import { variantKey } from './sku.js'
  * state — ASINs are allowlist-only data and only ever come from Postgres.
  */
 
+/* 已按范围加载过的货号：realtime 只刷新这些，绝不整表重读。 */
+const loadedSkus = new Set()
 let status = isConfigured ? 'idle' : 'ready'
 let cache = {}
 let inflight = null
@@ -200,6 +202,13 @@ export async function loadAsins({ silent = false, skus = null } = {}) {
   })()
 
   return inflight
+}
+
+/** realtime 里用：只重读已经加载过的货号（上限 500，避免一次写库触发大请求）。 */
+export async function refreshAsins() {
+  const skus = [...loadedSkus].slice(0, 500)
+  if (!skus.length) return cache
+  return loadAsins({ silent: true, skus })
 }
 
 export async function ensureAsins() {

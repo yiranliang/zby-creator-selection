@@ -27,6 +27,7 @@
 
 import { supabase } from './supabase.js'
 import { applyProductEvent, isCatalogueLight, loadProducts } from '../store/productStore.js'
+import { refreshAsins } from '../utils/asinStore.js'
 import { loadDealSlots } from '../store/dealStore.js'
 import { loadLinks } from '../store/linkStore.js'
 import { loadCategories } from '../utils/categoryStore.js'
@@ -78,7 +79,8 @@ async function flush() {
     if (tables.has('deals')) await loadDealSlots({ silent: true })
   if (tables.has('settings')) await loadSettings({ silent: true })
     if (tables.has('asins')) {
-      await loadAsins({ silent: true })
+      /* 只刷新已加载的货号；整表重读在 20 万行时会把页面拖垮。 */
+      await refreshAsins()
       await loadLinks({ silent: true })
     }
   } catch {

@@ -199,15 +199,6 @@ export default function ProductsPage() {
 
   const [editing, setEditing] = useState(null) // product being edited
 
-  /* 只加载当前品牌的 ASIN：全站几万货号不该整表读进浏览器。 */
-  useEffect(() => {
-    if (!brandId || !allProducts.length) return
-    const skus = allProducts
-      .filter((item) => String(item.brandId || '') === String(brandId))
-      .map((item) => item.sku)
-      .filter(Boolean)
-    if (skus.length) loadAsins({ silent: true, skus }).catch(() => {})
-  }, [allProducts, brandId])
   const [creating, setCreating] = useState(false)
   /* 正在为哪个商品补"整行"数据（轻列表里只有列表列）。弹层已经打开，表单区
    * 盖着骨架屏；`error` 非空时骨架屏变成"加载失败 + 重试"。 */
@@ -307,6 +298,8 @@ export default function ProductsPage() {
   const [hiddenOnly, setHiddenOnly] = useState(false)
   /* 「只看未隐藏」：与「只看已隐藏」互斥。 */
   const [visibleOnly, setVisibleOnly] = useState(false)
+  /* 一次只渲染这么多张卡：2 万件商品不能一次性挂到 DOM 上。 */
+  const [listLimit, setListLimit] = useState(120)
   /* 「只看缺 ASIN」：列出还有组合没填 ASIN 的商品。 */
   const [missingAsinOnly, setMissingAsinOnly] = useState(false)
   /* 标签筛选：视图（New / Bestseller / Holiday / 无标签）+ 自由文本。
@@ -540,6 +533,18 @@ export default function ProductsPage() {
 
     return filtered
   }, [products, category, query, asinMap, soldOutOnly, tagView, tagQuery, hiddenOnly, visibleOnly, missingAsinOnly, brandId, optimisticOrder])
+
+  /* 分页渲染：筛选条件变化时回到第一页。 */
+  const shown = useMemo(() => visible.slice(0, listLimit), [visible, listLimit])
+
+  /* 只按当前渲染出来的这一页加载 ASIN：几万货号不该整表读进浏览器。 */
+  useEffect(() => {
+    const skus = shown.map((item) => item.sku).filter(Boolean)
+    if (skus.length) loadAsins({ silent: true, skus }).catch(() => {})
+  }, [shown])
+  useEffect(() => {
+    setListLimit(120)
+  }, [products, category, query, hiddenOnly, visibleOnly, missingAsinOnly, tagView])
 
   /* The pasted 货号, parsed once per keystroke. `filterProducts` parses the same
    * string internally — that is the whole rule in one place — and this copy
@@ -2198,7 +2203,7 @@ export default function ProductsPage() {
           strategy={rectSortingStrategy}
         >
       <div className="grid grid-cols-1 gap-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-        {visible.map((product) => {
+        {shown.map((product) => {
           const index = products.findIndex((p) => p.id === product.id)
           const specSummary = Object.entries(product.specs || {})
             .map(([type, options]) => `${type}: ${options.length}`)
@@ -2563,7 +2568,18 @@ export default function ProductsPage() {
           </div>
         )}
       </div>
-        </SortableContext>
+        {visible.length > shown.length && (
+  <div className="mt-4 flex justify-center">
+  <button
+  type="button"
+  onClick={() => setListLimit((value) => value + 120)}
+  className="rounded-full bg-cream-dark px-4 py-2 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70"
+  >
+  显示更多（还有 {visible.length - shown.length} 件）
+  </button>
+  </div>
+  )}
+  </SortableContext>
       </DndContext>
 
       {/* Footer actions */}
