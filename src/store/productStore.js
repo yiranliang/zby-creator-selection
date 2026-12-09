@@ -2054,9 +2054,21 @@ export async function loadCatalogueIndex({ brands, force = false } = {}) {
     if (!data || data.length < PAGE_ROWS) break
   }
 
-  const mapped = rows.map((row) =>
+  let mapped = rows.map((row) =>
     withMemberships({ ...rowToProduct(row), brandSort: Number(row.brand_sort) || 0 }),
   )
+
+  /* 合并页：按 URL 里的品牌顺序分块，每块内部用该品牌自己的 brand_sort（后台拖拽序）。
+   * 单品牌不走这里 —— SQL 已经按 brand_sort 排好。 */
+  if (ids.length > 1) {
+    const brandOrderRank = new Map(ids.map((id, index) => [String(id), index]))
+    mapped = mapped.slice().sort((a, b) => {
+      const rankA = brandOrderRank.get(String(a.brandId)) ?? ids.length
+      const rankB = brandOrderRank.get(String(b.brandId)) ?? ids.length
+      if (rankA !== rankB) return rankA - rankB
+      return (Number(a.brandSort) || 0) - (Number(b.brandSort) || 0)
+    })
+  }
   indexCache.set(key, mapped)
   return mapped
 }
