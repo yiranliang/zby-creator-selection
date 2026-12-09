@@ -137,6 +137,9 @@ export default function AdminResult({ result, code, onReset, showToast }) {
       showToast?.('Copy failed — please select manually', 'error')
     }
 
+
+  }
+
   const handleCopySkus = async () => {
     if (!skus.length) return
     const ok = await copyToClipboard(skusToText(result))
@@ -145,7 +148,6 @@ export default function AdminResult({ result, code, onReset, showToast }) {
       showToast?.(`${skus.length} 个货号已复制`, 'success')
       setTimeout(() => setCopiedSkus(false), 2000)
     }
-  }
   }
 
   return (
