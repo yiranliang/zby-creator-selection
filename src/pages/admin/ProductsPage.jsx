@@ -1689,7 +1689,15 @@ export default function ProductsPage() {
        * 不存在的货号判成"已存在"。开弹窗之前先拉一次。 */
       await Promise.all([loadProducts({ silent: true, light: true }), loadAsins({ silent: true, skus: importSheetSkus })]).catch(() => {})
       const grid = await readSheetGrid(file)
-      setImportSheet({ grid, fileName: file.name })
+      /* 中文颜色先过词库：认识的就替换，不认识的开弹窗让 BD 翻译。 */
+      await loadColourTerms()
+      const records = parseSheetGrid(grid).records
+      const unknown = unknownColours(records.map((record) => record.colour))
+      if (unknown.length) {
+        setColourPending({ grid, fileName: file.name, values: unknown })
+        return
+      }
+      setImportSheet({ grid: translateGridColours(grid), fileName: file.name })
     } catch (err) {
       showToast?.(`读不了 ${file.name}：${err.message}`, 'error', 6000)
     }
