@@ -2218,15 +2218,28 @@ export async function reorderBrandProducts(ids) {
   }
   notifyBrand()
 
+  /* 只写真正变了的行：拖一次如果顺序没变（比如拖回原位），
+   * 以前会把整个品牌重写一遍，白白烧磁盘 IO。 */
+  const currentRank = new Map()
+  for (const rows of [...brandCaches.values(), cache]) {
+    for (const product of rows) {
+      const id = String(product.id)
+      if (!currentRank.has(id)) currentRank.set(id, Number(product.brandSort) || 0)
+    }
+  }
+  const changed = []
+  list.forEach((id, index) => {
+    const target = index + 1
+    if (currentRank.get(String(id)) !== target) changed.push({ id, target })
+  })
+  if (!changed.length) return 0
+
   const CHUNK = 100
-  for (let start = 0; start < list.length; start += CHUNK) {
-    const slice = list.slice(start, start + CHUNK)
+  for (let start = 0; start < changed.length; start += CHUNK) {
+    const slice = changed.slice(start, start + CHUNK)
     await Promise.all(
-      slice.map(async (id, offset) => {
-        const { error } = await client
-          .from('products')
-          .update({ brand_sort: start + offset + 1 })
-          .eq('id', id)
+      slice.map(async ({ id, target }) => {
+        const { error } = await client.from('products').update({ brand_sort: target }).eq('id', id)
         if (error) throw new Error(error.message)
       }),
     )
