@@ -53,7 +53,14 @@ import { useAuth } from '../../hooks/useAuth.js'
 import { removeAsins, loadAsins, saveVariantAsins, moveAsins } from '../../utils/asinStore.js'
 import { combinationsOf, soldOutListOf } from '../../utils/soldOut.js'
 import { readSheetGrid } from '../../utils/sheetFile.js'
-import { planImport, executeImport, planIsEmpty } from '../../utils/bulkImport.js'
+import { planImport, executeImport, planIsEmpty, parseSheetGrid } from '../../utils/bulkImport.js'
+import {
+  loadColourTerms,
+  unknownColours,
+  translateGridColours,
+  saveColourTerms,
+} from '../../store/colourStore.js'
+import ColourGlossaryDialog from '../../components/admin/ColourGlossaryDialog.jsx'
 import { useBrands } from '../../hooks/useBrands.js'
 import { setBrandMaxItems } from '../../store/brandStore.js'
 import { useBrandCatalogue } from '../../hooks/useBrandCatalogue.js'
@@ -317,6 +324,9 @@ export default function ProductsPage() {
   /* 新增位置：最顶部 / 最底部（单个新增与批量导入各自独立）。 */
   const [createPosition, setCreatePosition] = useState('bottom')
   const [importPlaceTop, setImportPlaceTop] = useState(false)
+  /* 有待翻译的中文颜色时，暂存这次表格，等 BD 填完再打开预览。 */
+  const [colourPending, setColourPending] = useState(null)
+  const [colourSaving, setColourSaving] = useState(false)
   /* 导入预览只需要表格里出现的货号。 */
   const importSheetSkus = importSheet?.grid
     ? [...new Set(importSheet.grid.slice(1).map((row) => String(row[0] || '').trim()).filter(Boolean))]
@@ -1651,6 +1661,23 @@ export default function ProductsPage() {
     }
   }
 
+  const handleColourConfirm = async (draft) => {
+    if (!colourPending) return
+    setColourSaving(true)
+    try {
+      await saveColourTerms(draft)
+      setImportSheet({
+        grid: translateGridColours(colourPending.grid),
+        fileName: colourPending.fileName,
+      })
+      setColourPending(null)
+    } catch (error) {
+      showToast?.(`颜色词库保存失败：${error.message}`, 'error', 5000)
+    } finally {
+      setColourSaving(false)
+    }
+  }
+
   const runImport = async () => {
     if (!importPlan || importBusy) return
     /* 新货号必须有品牌：弹窗里没选、表格第 7 列也没写 → 直接拦下。 */
@@ -2692,6 +2719,13 @@ export default function ProductsPage() {
         />
 
       {/* Import — nothing is written until 确认导入 in this dialog */}
+      <ColourGlossaryDialog
+        open={Boolean(colourPending)}
+        values={colourPending?.values || []}
+        busy={colourSaving}
+        onCancel={() => setColourPending(null)}
+        onConfirm={handleColourConfirm}
+      />
       <ImportPreviewDialog
         open={!!importSheet && !!importPlan}
         plan={importPlan}

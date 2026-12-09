@@ -64,7 +64,8 @@
     "import:brand": "node scripts/import-brand-catalogue.mjs",
     "brand:clear": "node scripts/clear-brand-products.mjs",
     "audit:catalog": "node scripts/audit-catalog.mjs",
-    "fix:asin-keys": "node scripts/fix-asin-keys.mjs"
+    "fix:asin-keys": "node scripts/fix-asin-keys.mjs",
+    "colour:seed": "node scripts/seed-colour-terms.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

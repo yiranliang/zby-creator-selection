@@ -17,7 +17,7 @@ import XLSX from 'xlsx'
 import { planImport } from '../src/utils/bulkImport.js'
 import { productToRow } from '../src/store/mapping.js'
 import { loadEnv, printTarget, readArgs, connectAdmin, out, die } from './cli-common.mjs'
-import { translateColour } from './colour-map.mjs'
+import { CHINESE_COLOURS } from '../src/data/colourMap.js'
 
 const args = readArgs()
 const brand = String(args.get('brand', '')).trim().toLowerCase()
@@ -56,6 +56,23 @@ const plan = planImport({
   appendNewSpecs: true,
   brand: (brands || []).find((row) => row.id === brand)?.name || '',
 })
+
+/* 颜色词库：数据库里的对照优先，代码里的内置映射兜底。 */
+const colourMap = new Map(Object.entries(CHINESE_COLOURS))
+{
+  const { data: terms } = await supabase.from('colour_terms').select('zh, en')
+  for (const row of terms || []) {
+    const zh = String(row.zh || '').trim()
+    const en = String(row.en || '').trim()
+    if (zh && en) colourMap.set(zh, en)
+  }
+}
+const hasChinese = (value) => /[\u4e00-\u9fa5]/.test(String(value || ''))
+const translateColour = (value) => {
+  const raw = String(value ?? '').trim()
+  if (!raw || !hasChinese(raw)) return raw
+  return colourMap.get(raw) || raw
+}
 
 /* 源表是中文色名时，specs / 颜色图 / ASIN key 一起转英文（--no-translate 可关）。 */
 if (!args.has('no-translate')) {
@@ -146,6 +163,17 @@ for (const entry of plan.update) {
   specsUpdated += 1
 }
 if (specsUpdated) out(`  已合并规格：${specsUpdated} 个货号`)
+
+/* 翻译后仍有中文颜色：先补词库再导入，避免半中半英。 */
+const leftover = new Set()
+for (const row of plan.create) {
+  for (const value of row.specs?.Colour || []) {
+    if (hasChinese(value)) leftover.add(value)
+  }
+}
+if (leftover.size) {
+  die(`还有中文颜色没有对照：${[...leftover].join('、')}\n先在后台导入时手动翻译，或插入 colour_terms 后再跑。`)
+}
 
 /* ── asins：按货号 upsert ────────────────────────────────── */
 /* 只写「本次真的属于这个品牌」的货号：表格里撞到别的品牌时，plan 会把它们
