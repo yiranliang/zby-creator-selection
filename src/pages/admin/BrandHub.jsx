@@ -95,13 +95,8 @@ export default function BrandHub() {
                 <span className="min-w-0 truncate text-[12.5px] leading-relaxed text-charcoal/55">
                   {relativeTime(stat.updatedAt)}
                 </span>
-                <span className="flex shrink-0 items-center gap-2">
-                  <span className="text-[12px] tabular-nums text-charcoal/45">
-                    前台 {stat.visibleCount ?? 0}
-                  </span>
-                  <span className="ds-btn ds-btn-primary h-7 px-2.5 text-[12px] tabular-nums">
-                    {stat.count} 件
-                  </span>
+                <span className="ds-btn ds-btn-primary h-7 shrink-0 px-2.5 text-[12px] tabular-nums">
+                  前台 {stat.visibleCount ?? 0}/{stat.count ?? 0} 件
                 </span>
               </div>
             </Link>
