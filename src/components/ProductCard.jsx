@@ -8,7 +8,7 @@ import { PLACEHOLDER_IMAGE, specTypeLabel } from '../utils/variantImage.js'
 import { soldOutSummary } from '../utils/soldOut.js'
 import { listingKnownFor } from '../store/linkStore.js'
 import { badgeStyle } from '../utils/badge.js'
-import { isTeaser } from '../utils/teaser.js'
+import { isTeaser, TEASER_BADGE } from '../utils/teaser.js'
 import {
   BADGE_ZONE,
   cardCountdown,
@@ -169,6 +169,15 @@ function ProductCard({
           </span>
         )}
 
+        {teaser && (
+          <span
+            className="pointer-events-none absolute left-2 top-2 z-10 rounded-full px-2 py-0.5 text-[10px] font-medium text-white"
+            style={{ backgroundColor: TEASER_BADGE.value }}
+          >
+            {TEASER_BADGE.text}
+          </span>
+        )}
+
         <ProductImage
           src={sizedImage(previewSrc || product.image, 320)}
           srcSet={imageSrcSet(previewSrc || product.image)}
@@ -259,9 +268,9 @@ function ProductCard({
             View on Amazon
             <span aria-hidden="true">↗</span>
           </a>
-        ) : (
+        ) : !teaser ? (
           <span className="mt-1 text-[12px] text-charcoal-light/45">Listing not linked yet</span>
-        )}
+        ) : null}
 
         {/* Variants */}
         <div className="mt-1 min-h-[18px]">
@@ -373,6 +382,10 @@ function ProductCard({
               <span className="tabular-nums text-charcoal/45">{lines.length}</span>
               <ChevronDown className="h-3 w-3" />
             </button>
+          ) : teaser ? (
+            <span className="inline-flex min-h-[44px] items-center text-[11.5px] font-medium text-charcoal/45 sm:text-xs">
+              Coming Soon
+            </span>
           ) : !orderable ? (
             <span className="inline-flex min-h-[44px] items-center text-[11.5px] font-medium text-charcoal/35 sm:text-xs">
               Sold out
