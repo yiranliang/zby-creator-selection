@@ -235,6 +235,7 @@ export function planImport({
   brandLocked = false,
   titleOptions = {},
   placeAtTop = false,
+  appendNewSpecs = false,
   knownBrands,
 } = {}) {
   const parsed = parseSheetGrid(grid)
@@ -311,9 +312,25 @@ export function planImport({
     else bySkuNew[sku] = variants
   }
 
-  /* 只有新货号会写商品行：已有商品**不追加颜色/尺码**（表里有什么就是什么，
-   * 对不上就跳过），所以 planProducts 的 update 分支这里拿不到任何东西。 */
-  const { create, update } = planProducts(dbProducts, bySkuNew, { hideNew, meta, placeAtTop })
+  /* appendNewSpecs：表格里出现的新颜色/尺码追加到已有商品的规格里
+   * （默认关闭，保持"已有商品不被改写"的旧行为；后台导入时打开）。 */
+  const mergeExisting = appendNewSpecs === true
+  const { create, update } = planProducts(
+    dbProducts,
+    mergeExisting ? { ...bySkuNew, ...bySkuExisting } : bySkuNew,
+    { hideNew, meta, placeAtTop },
+  )
+
+  /* 只保留真的新增了颜色/尺码的更新，避免把几千个商品全部重写一遍。 */
+  const specsAfter = new Map()
+  const updates = []
+  for (const entry of update) {
+    /* 货号撞到别的品牌：不碰它的规格，也不写它的 ASIN。 */
+    const owner = String(entry.product.brand_id || '').trim()
+    if (brandId && owner && owner !== brandId) continue
+    specsAfter.set(entry.product.sku, entry.specs)
+    if (mergeExisting && entry.added && Object.keys(entry.added).length) updates.push(entry)
+  }
 
   const asinWrites = []
   const unmatched = []
@@ -326,7 +343,9 @@ export function planImport({
     /* 已有商品：严格匹配。颜色/尺码不在该商品的规格里 → 跳过并报出来，
      * 绝不新增颜色 —— 那会让前台多出一个几乎一样的颜色胶囊。 */
     if (existingProduct) {
-      const specs = existingProduct.specs || {}
+      const owner = String(existingProduct.brand_id || '').trim()
+      if (brandId && owner && owner !== brandId) continue
+      const specs = specsAfter.get(sku) || existingProduct.specs || {}
       const colourAxis = specs.Colour || specs.Color || specs.colour || []
       const sizeAxis = specs.Size || specs.size || []
       for (const key of Object.keys(variants)) {
@@ -397,7 +416,7 @@ export function planImport({
     brandConflicts,
     meta,
     create,
-    update,
+    update: updates,
     asinWrites,
     bySku,
     details,

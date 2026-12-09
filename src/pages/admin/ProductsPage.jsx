@@ -1624,6 +1624,7 @@ export default function ProductsPage() {
       knownBrands: brands.map((entry) => entry.id),
       titleOptions,
       placeAtTop: importPlaceTop,
+      appendNewSpecs: true,
     })
   }, [importSheet, allProducts, asinMap, hideNewSkus, importBrand, brands, titleOptions, importPlaceTop])
 
@@ -3503,7 +3504,7 @@ function ImportPreviewDialog({
               label="已有货号 · 规格对不上"
               value={s.unmatched}
               unit="条"
-              hint="这些行所属的货号在商品库里已经存在；它现有的颜色/尺码里没有这一行，已跳过"
+              hint="这些行没能匹配到商品的规格类型（例如商品用 Color、表格写 颜色），已跳过"
             />
           )}
           <PreviewRow

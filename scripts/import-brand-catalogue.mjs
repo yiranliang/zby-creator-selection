@@ -53,6 +53,7 @@ const plan = planImport({
   brandLocked: true,
   knownBrands,
   placeAtTop: args.has('top'),
+  appendNewSpecs: true,
   brand: (brands || []).find((row) => row.id === brand)?.name || '',
 })
 
@@ -132,6 +133,19 @@ for (let i = 0; i < rows.length; i += CHUNK) {
   inserted += batch.length
   out(`  商品已写入 ${inserted}/${rows.length}`)
 }
+
+/* ── 已有货号：把新增的颜色/尺码合并进规格（只动本品牌的商品） ── */
+let specsUpdated = 0
+for (const entry of plan.update) {
+  if (String(entry.product.brand_id || '') !== brand) continue
+  const { error: specError } = await supabase
+    .from('products')
+    .update({ specs: entry.specs })
+    .eq('id', entry.product.id)
+  if (specError) die(`${entry.product.sku} 规格更新失败：${specError.message}`)
+  specsUpdated += 1
+}
+if (specsUpdated) out(`  已合并规格：${specsUpdated} 个货号`)
 
 /* ── asins：按货号 upsert ────────────────────────────────── */
 /* 只写「本次真的属于这个品牌」的货号：表格里撞到别的品牌时，plan 会把它们
