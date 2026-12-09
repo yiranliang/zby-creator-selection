@@ -113,7 +113,7 @@ export function useSelection(cap = MAX_CART_ITEMS) {
        * 让两次 add 挤在同一个 tick 里，这里保证最终状态永远不超过上限。 */
       setLines((prev) => clampLinesToCap(addLine(prev, product, specs, qty), cap))
     },
-    [touch],
+    [touch, cap],
   )
 
   const increment = useCallback(
@@ -121,7 +121,7 @@ export function useSelection(cap = MAX_CART_ITEMS) {
       touch()
       setLines((prev) => clampLinesToCap(incrementLine(prev, key), cap))
     },
-    [touch],
+    [touch, cap],
   )
 
   const decrement = useCallback(
@@ -137,7 +137,7 @@ export function useSelection(cap = MAX_CART_ITEMS) {
       touch()
       setLines((prev) => clampLinesToCap(setLineQty(prev, key, qty), cap))
     },
-    [touch],
+    [touch, cap],
   )
 
   const remove = useCallback(
