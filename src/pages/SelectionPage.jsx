@@ -1802,7 +1802,8 @@ const visible = useMemo(() => {
         {/* 推荐位：只在 All + 无搜索时出现在网格上方，下方目录顺序不受影响。 */}
         {showFeatured && (
           <FeaturedSection
-            products={featuredRows}
+            /* 整行还没回来时先用索引行渲染（图占位），不要留白等网络。 */
+            products={featuredRows.length ? featuredRows : featured}
             seed={featuredSeed}
             size={featuredSize}
             onSizeChange={changeFeaturedSize}
