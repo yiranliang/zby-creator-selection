@@ -1420,7 +1420,7 @@ const visible = useMemo(() => {
                 {occasionChoices.map((item) => {
                   const active =
                     activeBrandFilter === item.brandId &&
-                    String(tagView || '') === String(TAG_VIEW.HOLIDAY)
+                    String(activeCategory || '') === String(TAG_VIEW.HOLIDAY)
                   return (
                     <button
                       key={item.brandId}
