@@ -40,13 +40,17 @@ import {
  * why they are not migrated).
  */
 export function useSelection(cap = MAX_CART_ITEMS) {
+  /* cap === null：品牌上限还没加载完 —— 先不要截断，
+   * 否则刷新页面会把 20 件的单子立刻砍到默认 15。 */
+  const capReady = Number.isFinite(Number(cap)) && Number(cap) > 0
+  const limit = capReady ? Number(cap) : MAX_CART_ITEMS
   /* Read localStorage once, during the first render. `readSelection` also
    * decides expiry, so an aged-out draft arrives here already empty — and the
    * first write below persists that emptiness. */
   const [boot] = useState(() => readSelection())
   /* 旧数据兜底：localStorage 里可能躺着超过上限的单子（上限调小之前存的），
    * 加载时静默截断到 `MAX_CART_ITEMS` —— 不报错、也不清空，她选好的前 N 件照样在。 */
-  const [lines, setLines] = useState(() => clampLinesToCap(boot.lines, cap))
+  const [lines, setLines] = useState(() => boot.lines)
   const stampRef = useRef(boot.updatedAt)
 
   useEffect(() => {
@@ -60,11 +64,12 @@ export function useSelection(cap = MAX_CART_ITEMS) {
   /* 上限来自 brands.max_items（后台可改），不是写死的常量。
    * 后台调小上限 / 品牌数据到达后，把已选的单子截到新上限。 */
   useEffect(() => {
+    if (!capReady) return
     setLines((prev) => {
-      const next = clampLinesToCap(prev, cap)
+      const next = clampLinesToCap(prev, limit)
       return next.length === prev.length ? prev : next
     })
-  }, [cap])
+  }, [capReady, limit])
 
   /** Mark the selection as changed *now*. Only user actions call this. */
   const touch = useCallback(() => {
@@ -111,7 +116,7 @@ export function useSelection(cap = MAX_CART_ITEMS) {
       touch()
       /* 上限在状态层再兜一次：UI 会先拦并弹 Toast，但连点/并发渲染都可能
        * 让两次 add 挤在同一个 tick 里，这里保证最终状态永远不超过上限。 */
-      setLines((prev) => clampLinesToCap(addLine(prev, product, specs, qty), cap))
+      setLines((prev) => (capReady ? clampLinesToCap(addLine(prev, product, specs, qty), limit) : addLine(prev, product, specs, qty)))
     },
     [touch, cap],
   )
@@ -119,7 +124,7 @@ export function useSelection(cap = MAX_CART_ITEMS) {
   const increment = useCallback(
     (key) => {
       touch()
-      setLines((prev) => clampLinesToCap(incrementLine(prev, key), cap))
+      setLines((prev) => (capReady ? clampLinesToCap(incrementLine(prev, key), limit) : incrementLine(prev, key)))
     },
     [touch, cap],
   )
@@ -135,7 +140,7 @@ export function useSelection(cap = MAX_CART_ITEMS) {
   const setQty = useCallback(
     (key, qty) => {
       touch()
-      setLines((prev) => clampLinesToCap(setLineQty(prev, key, qty), cap))
+      setLines((prev) => (capReady ? clampLinesToCap(setLineQty(prev, key, qty), limit) : setLineQty(prev, key, qty)))
     },
     [touch, cap],
   )
@@ -196,9 +201,9 @@ export function useSelection(cap = MAX_CART_ITEMS) {
     /** True only when a non-empty draft was discarded because it had aged out */
     expiredOnLoad: boot.expired,
     /** 购物车上限（件数），UI 用它渲染 `(X / N)` 与置灰 `+` */
-    maxItems: cap,
+    maxItems: limit,
     /** 已经满了？ */
-    atCap: counts.units >= cap,
+    atCap: capReady ? counts.units >= limit : false,
     totalStyles: counts.styles,
     totalVariants: counts.variants,
     totalUnits: counts.units,

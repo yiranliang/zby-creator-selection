@@ -114,7 +114,7 @@ export default function SelectionPage() {
  * 1200 件商品时不再一次拉全量：索引（轻列）用来算计数/筛选/排序，卡片内容
  * 只取当前这一页（60 件整行）。品牌过滤同时下推到查询（见 loadCatalogueIndex）。
  */
-const { brands: brandList, nameOf: brandName } = useBrands()
+const { brands: brandList, nameOf: brandName, status: brandStatus } = useBrands()
 /* 左侧栏筛选：颜色 / 尺码，多选为 AND（Match all）。 */
 
 const [sidebarOpen, setSidebarOpen] = useState({})
@@ -277,7 +277,7 @@ const {
     maxItems,
     atCap,
     totalUnits,
-  } = useSelection(brandItemLimit || undefined)
+  } = useSelection(brandStatus === 'ready' ? brandItemLimit || undefined : null)
 
   const [detailProduct, setDetailProduct] = useState(null)
   const [cartOpen, setCartOpen] = useState(false)
