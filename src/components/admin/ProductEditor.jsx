@@ -89,6 +89,8 @@ export default function ProductEditor({
   loadError = '',
   onReload,
   onSave,
+  /* 另一个 BD 正在编辑同一件商品：本次只读，保存按钮禁用。 */
+  lockedBy = '',
   onClose,
   showToast,
   newPosition = 'bottom',
@@ -1998,8 +2000,11 @@ export default function ProductEditor({
             >{t('Cancel')}</button>
             <button
               type="button"
-              onClick={handleSave}
-              disabled={saving}
+              onClick={() => {
+                if (lockedBy) return
+                handleSave()
+              }}
+              disabled={saving || Boolean(lockedBy)}
               className="flex flex-[1.6] items-center justify-center gap-2 rounded-full bg-accent py-3 text-[13px] font-medium text-white shadow-lg shadow-accent/20 transition hover:bg-accent-dark active:scale-[0.98] disabled:cursor-wait disabled:opacity-80"
             >
               {loading || queuedSave ? (
@@ -2018,6 +2023,8 @@ export default function ProductEditor({
                   />
                   保存中…
                 </>
+              ) : lockedBy ? (
+                `${lockedBy} 正在编辑，只读`
               ) : isNew ? (
                 '创建商品'
               ) : (
