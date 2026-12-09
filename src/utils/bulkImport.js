@@ -234,6 +234,7 @@ export function planImport({
   brandId = '',
   brandLocked = false,
   titleOptions = {},
+  placeAtTop = false,
   knownBrands,
 } = {}) {
   const parsed = parseSheetGrid(grid)
@@ -312,7 +313,7 @@ export function planImport({
 
   /* 只有新货号会写商品行：已有商品**不追加颜色/尺码**（表里有什么就是什么，
    * 对不上就跳过），所以 planProducts 的 update 分支这里拿不到任何东西。 */
-  const { create, update } = planProducts(dbProducts, bySkuNew, { hideNew, meta })
+  const { create, update } = planProducts(dbProducts, bySkuNew, { hideNew, meta, placeAtTop })
 
   const asinWrites = []
   const unmatched = []

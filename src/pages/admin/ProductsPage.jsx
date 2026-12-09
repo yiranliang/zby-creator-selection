@@ -321,6 +321,9 @@ export default function ProductsPage() {
      the same grid, and re-planning is a pure function over data the page
      already has. */
   const [importSheet, setImportSheet] = useState(null)
+  /* 新增位置：最顶部 / 最底部（单个新增与批量导入各自独立）。 */
+  const [createPosition, setCreatePosition] = useState('bottom')
+  const [importPlaceTop, setImportPlaceTop] = useState(false)
   /* 导入预览只需要表格里出现的货号。 */
   const importSheetSkus = importSheet?.grid
     ? [...new Set(importSheet.grid.slice(1).map((row) => String(row[0] || '').trim()).filter(Boolean))]
@@ -683,7 +686,7 @@ export default function ProductsPage() {
 
     try {
       if (creating) {
-        const id = await createProduct(brandId ? { ...draft, brandId } : draft)
+        const id = await createProduct(brandId ? { ...draft, brandId } : draft, { position: createPosition })
         /* One toast only — `useToast` keeps the newest one, so the warning has
          * to ride along with the success message or it would replace it. */
         showToast?.(
@@ -1620,8 +1623,9 @@ export default function ProductsPage() {
       brand: brands.find((entry) => entry.id === (brandId || importBrand))?.name || '',
       knownBrands: brands.map((entry) => entry.id),
       titleOptions,
+      placeAtTop: importPlaceTop,
     })
-  }, [importSheet, allProducts, asinMap, hideNewSkus, importBrand, brands, titleOptions])
+  }, [importSheet, allProducts, asinMap, hideNewSkus, importBrand, brands, titleOptions, importPlaceTop])
 
   const handleImportFile = async (event) => {
     const file = event.target.files?.[0]
@@ -2610,7 +2614,9 @@ export default function ProductsPage() {
           setDetailState({ id: '', loading: false, error: '' })
         }}
         showToast={showToast}
-      />
+              newPosition={createPosition}
+        onNewPositionChange={setCreatePosition}
+/>
 
       {/* Single delete — a slip of the mouse must not destroy a 货号, so it is
           gated behind its own modal that names the exact product. */}
@@ -2689,7 +2695,9 @@ export default function ProductsPage() {
         onTitleOptionsChange={setTitleOptions}
         onCancel={() => setImportSheet(null)}
         onConfirm={runImport}
-      />
+              placeAtTop={importPlaceTop}
+        onPlaceAtTopChange={setImportPlaceTop}
+/>
 
       <ImportResultDialog
         open={!!importResult}
@@ -3357,6 +3365,8 @@ function ImportPreviewDialog({
   brandLocked = false,
   lockedBrandName = '',
   titleOptions = {},
+  placeAtTop = false,
+  onPlaceAtTopChange,
   onTitleOptionsChange,
   brands,
   onCancel,
@@ -3440,6 +3450,15 @@ function ImportPreviewDialog({
                 {label}
               </label>
             ))}
+            <label className="inline-flex items-center gap-1.5">
+              <input
+                type="checkbox"
+                checked={placeAtTop}
+                onChange={(event) => onPlaceAtTopChange?.(event.target.checked)}
+                className="h-3.5 w-3.5 accent-accent"
+              />
+              新商品放在最顶部
+            </label>
           </div>
 </div>
 

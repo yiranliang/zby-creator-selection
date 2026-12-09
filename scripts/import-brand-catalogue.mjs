@@ -52,6 +52,7 @@ const plan = planImport({
   brandId: brand,
   brandLocked: true,
   knownBrands,
+  placeAtTop: args.has('top'),
   brand: (brands || []).find((row) => row.id === brand)?.name || '',
 })
 

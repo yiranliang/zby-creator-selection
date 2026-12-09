@@ -91,6 +91,8 @@ export default function ProductEditor({
   onSave,
   onClose,
   showToast,
+  newPosition = 'bottom',
+  onNewPositionChange,
 }) {
   /* 打开编辑器时补拉「同时归入」：缓存里的商品可能缺 categories 这一列 */
   useEffect(() => {
@@ -1200,17 +1202,18 @@ export default function ProductEditor({
           <div>
           {/* ── Basics ── */}
           <div className="mt-6 space-y-4 lg:mt-0">
-            <Field label="货号 / Item code" hint="as it appears in your spreadsheet">
+            <Field label="货号 / Item code">
               <input
                 type="text"
                 value={draft.sku}
                 onChange={(e) => patch('sku', e.target.value)}
                 placeholder="AMZ-1003"
-                className="input-field font-mono text-[13px]"
+                readOnly={!isNew}
+                className={`input-field font-mono text-[13px] ${isNew ? '' : 'cursor-default bg-cream-dark/40 text-charcoal/70'}`}
               />
             </Field>
 
-            <Field label="Name" hint="blank → uses the 货号">
+            <Field label="Name">
               <input
                 type="text"
                 value={draft.name}
@@ -1219,6 +1222,29 @@ export default function ProductEditor({
                 className="input-field text-[13px]"
               />
             </Field>
+
+            {isNew && (
+              <div className="flex flex-wrap items-center gap-2 text-[12px]">
+                <span className="text-charcoal-light">位置</span>
+                {[
+                  ['top', '放在最顶部'],
+                  ['bottom', '放在最底部'],
+                ].map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => onNewPositionChange?.(value)}
+                    className={`rounded-full px-3 py-1.5 text-[12px] transition ${
+                      newPosition === value
+                        ? 'bg-charcoal text-white'
+                        : 'bg-cream-dark/70 text-charcoal/70 hover:text-charcoal'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
 
             {/* Category and Badge each get the full column. They used to sit
                 side by side in two half-width cells, which was fine while a
@@ -1685,7 +1711,6 @@ export default function ProductEditor({
                         <Trash className="h-3.5 w-3.5" />
                       </button>
                     </div>
-
 
                     {/* Colour options get a URL field + live thumbnail; every
                         other group stays a compact chip row. */}
@@ -2580,7 +2605,6 @@ function AccSection({ hasAcc, accId, onChange, columnMissing }) {
         </button>
       </div>
 
-
       {open && (
         <div className="space-y-2.5 border-t border-charcoal/20 px-3 py-3">
           <label className="block">
@@ -2594,8 +2618,6 @@ function AccSection({ hasAcc, accId, onChange, columnMissing }) {
               className="input-field mt-1 font-mono text-[12px]"
             />
           </label>
-
-
 
           {columnMissing && (
             <p className="rounded-lg bg-amber-50 px-2 py-1.5 text-[10px] leading-relaxed text-amber-800 ring-1 ring-amber-200">

@@ -131,7 +131,6 @@ function normaliseAsinCell(value) {
     .replace(/[^A-Z0-9]/g, '')
 }
 
-
 export function readTable(rows, { allowMissingAsin = false } = {}) {
   const grid = Array.isArray(rows) ? rows : []
   const header = (grid[0] || []).map((cell) => fold(cell).toLowerCase())
@@ -804,17 +803,19 @@ export function readSheet(grid, { allowMissingAsin = true, layout } = {}) {
 export function planProducts(
   dbProducts,
   bySku,
-  { order = DEFAULT_SPEC_ORDER, hideNew = false, meta = {} } = {},
+  { order = DEFAULT_SPEC_ORDER, hideNew = false, meta = {}, placeAtTop = false } = {},
 ) {
   const list = Array.isArray(dbProducts) ? dbProducts : []
   const bySkuIndex = new Map()
   let maxId = 0
   let maxSort = -1
+  let minSort = Number.POSITIVE_INFINITY
 
   for (const product of list) {
     if (product.sku) bySkuIndex.set(product.sku, product)
     maxId = Math.max(maxId, idNumber(product.id))
     maxSort = Math.max(maxSort, Number(product.sort_order) || 0)
+    minSort = Math.min(minSort, Number(product.sort_order) || 0)
   }
 
   const create = []
@@ -850,8 +851,19 @@ export function planProducts(
       ...(info.brandId ? { brandId: info.brandId } : {}),
       hidden: Boolean(hideNew),
       tag: '',
-      sort_order: maxSort + create.length + 1,
+      /* 放在商品库最顶部时用递减的负数序号，始终排在最前。 */
+      sort_order: placeAtTop
+        ? (Number.isFinite(minSort) ? minSort : 0) - create.length - 1
+        : maxSort + create.length + 1,
       variantCount: Object.keys(variants).length,
+    })
+  }
+
+  /* 放在最顶部：按「表格顺序」从上到下排，所以第一行要拿到最小序号。 */
+  if (placeAtTop && create.length) {
+    const base = Number.isFinite(minSort) ? minSort : 0
+    create.forEach((row, index) => {
+      row.sort_order = base - (create.length - index)
     })
   }
 

@@ -818,9 +818,16 @@ export async function ensureCatalogue() {
 
 /* ── writes ──────────────────────────────────────────────────────────────── */
 
-function sortOrderForNewProduct() {
+function sortOrderForNewProduct(position = 'bottom') {
   let max = -1
-  for (const value of orderById.values()) max = Math.max(max, Number(value) || 0)
+  let min = Number.POSITIVE_INFINITY
+  for (const value of orderById.values()) {
+    const n = Number(value)
+    if (!Number.isFinite(n)) continue
+    max = Math.max(max, n)
+    min = Math.min(min, n)
+  }
+  if (position === 'top') return (Number.isFinite(min) ? min : 0) - 1
   return max + 1
 }
 
@@ -845,10 +852,14 @@ function nextProductId() {
   return `p${String(max + 1).padStart(3, '0')}`
 }
 
-export async function createProduct(product) {
+export async function createProduct(product, { position = 'bottom' } = {}) {
   /* 显式给 id：不依赖数据库序列（它可能落后于显式导入过的 pNNN）。 */
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    const row = rowFor(product, { sortOrder: sortOrderForNewProduct() })
+    /* 导入的行自带 sort_order（批量放最前/最后）；单条新增按 position 计算。 */
+    const explicitOrder = Number(product?.sort_order)
+    const row = rowFor(product, {
+      sortOrder: Number.isFinite(explicitOrder) ? explicitOrder : sortOrderForNewProduct(position),
+    })
     row.id = nextProductId()
 
     /* 只要 `id`（数据库分配的）和 `sort_order`。整行回传等于把刚写进去的
@@ -2036,7 +2047,6 @@ export async function loadCatalogueIndex({ brands, force = false } = {}) {
   return mapped
 }
 
-
 export async function loadProductRows(ids) {
   const wanted = (Array.isArray(ids) ? ids : []).map(String).filter(Boolean)
   if (!wanted.length || !isConfigured) return []
@@ -2128,7 +2138,6 @@ export function subscribeBrandCatalogue(listener) {
 export function invalidateBrandCatalogue(brandId) {
   brandCaches.delete(String(brandId))
 }
-
 
 /**
  * 品牌内拖拽排序：只写这些商品的 `brand_sort`（1,2,3…）。
@@ -2241,7 +2250,6 @@ export async function reorderBrandProducts(ids) {
   notifyBrand()
   return list.length
 }
-
 
 /**
  * 品牌大厅用的小统计：每个品牌的商品数 + 最近一次更新时间。
