@@ -122,6 +122,23 @@ export function getCategoryGroupList() {
 }
 
 /** 新增一个一级分组（排在最后）。返回 false 表示重名或空。 */
+/**
+ * 确保某个品牌下存在这个分类名。
+ * 商品换品牌时，复合外键 (brand_id, category) 要求目标品牌已有这一行。
+ */
+export async function ensureCategoryForBrand(brandId, name) {
+  const brand = String(brandId || '').trim()
+  const category = String(name || '').trim()
+  if (!brand || !category) return
+  const { error } = await requireClient()
+    .from('categories')
+    .upsert([{ brand_id: brand, name: category, sort_order: 0, group_name: '' }], {
+      onConflict: 'brand_id,name',
+      ignoreDuplicates: true,
+    })
+  if (error && !/brand_id|group_name/i.test(error.message)) throw new Error(error.message)
+}
+
 export async function addCategoryGroup(name) {
   const value = String(name ?? '').trim()
   if (!value) return false

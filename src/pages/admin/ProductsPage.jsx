@@ -27,6 +27,7 @@ import {
   updateProductSpecs,
   deleteProducts,
   setProductsHidden,
+  setProductsBrand,
   setProductsBadge,
   setProductsDeals,
   clearProductsDeals,
@@ -47,7 +48,7 @@ import {
   getBrandColumnStatus, reorderBrandProducts, setBrandSort } from '../../store/productStore.js'
 import { deleteDealSlotsBySku } from '../../store/dealStore.js'
 import {useCategories, useCategoryGroups, useCategoryGroupList } from '../../hooks/useCategories.js'
-import {addCategory, renameCategory, removeCategory, moveCategory, setCategoryGroup, addCategoryGroup, removeCategoryGroup, moveCategoryGroup, saveMenuLayout, renameCategoryGroup } from '../../utils/categoryStore.js'
+import {ensureCategoryForBrand, addCategory, renameCategory, removeCategory, moveCategory, setCategoryGroup, addCategoryGroup, removeCategoryGroup, moveCategoryGroup, saveMenuLayout, renameCategoryGroup } from '../../utils/categoryStore.js'
 import { useAsins, useAsinsStatus } from '../../hooks/useAsins.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { removeAsins, loadAsins, saveVariantAsins, moveAsins } from '../../utils/asinStore.js'
@@ -217,6 +218,9 @@ export default function ProductsPage() {
   /* 批量秒杀 / 批量分类。三个弹窗互斥打开（同一个按钮条，一次只想改一件事）。 */
   const [batchDealOpen, setBatchDealOpen] = useState(false)
   const [batchCategoryOpen, setBatchCategoryOpen] = useState(false)
+  const [batchBrandOpen, setBatchBrandOpen] = useState(false)
+  const [batchBrandValue, setBatchBrandValue] = useState('')
+  const [batchBrandBusy, setBatchBrandBusy] = useState(false)
   const [bulkHolidayBusy, setBulkHolidayBusy] = useState(false)
 
   /* ── 轻列表 ──
@@ -730,7 +734,11 @@ export default function ProductsPage() {
           dealNowOff && dropsCampaignTag(editing, draft) ? String(editing?.subTag || '').trim() : ''
         const payload = droppedTag ? { ...draft, subTag: '', subBadgeColor: '' } : draft
         await updateProduct(payload.id, payload, { expectedUpdatedAt: editing?.updatedAt })
-        const savedMsg = droppedTag ? `已保存 · 旧活动标「${droppedTag}」已清除` : '已保存'
+        const savedMsg = brandMoved
+        ? `已移到「${brands.find((entry) => entry.id === nextBrand)?.name || nextBrand}」`
+        : droppedTag
+          ? `已保存 · 旧活动标「${droppedTag}」已清除`
+          : '已保存'
         showToast?.(
           badgeDropped ? `${badgeWarning}${droppedTag ? ` 旧活动标「${droppedTag}」已清除。` : ''}` : savedMsg,
           badgeDropped ? 'error' : 'success',
@@ -1108,6 +1116,32 @@ export default function ProductsPage() {
       showToast?.(err.message, 'error')
     }
   }
+  const handleBatchBrand = async () => {
+    const target = String(batchBrandValue || '').trim()
+    if (!target) return
+    setBatchBrandBusy(true)
+    try {
+      const categories = [...new Set(selectedProducts.map((product) => product.category).filter(Boolean))]
+      for (const category of categories) await ensureCategoryForBrand(target, category)
+      const moved = await setProductsBrand(
+        selectedProducts.map((product) => product.id),
+        target,
+      )
+      showToast?.(
+        `已把 ${moved} 件商品移到「${brands.find((entry) => entry.id === target)?.name || target}」`,
+        'success',
+        4000,
+      )
+      setBatchBrandOpen(false)
+      setBatchBrandValue('')
+      setSelectedIds(new Set())
+    } catch (error) {
+      showToast?.(`批量改品牌失败：${error.message}`, 'error', 6000)
+    } finally {
+      setBatchBrandBusy(false)
+    }
+  }
+
 
   /** 改前台 Tab 名。空输入 = 恢复默认（规整函数负责这件事）。 */
   const handleSaveTabLabel = async () => {
@@ -2178,6 +2212,11 @@ export default function ProductsPage() {
               onClick={() => setBatchCategoryOpen(true)}
               className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95"
             >批量分类</button>
+        <button
+          type="button"
+          onClick={() => setBatchBrandOpen(true)}
+          className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70"
+        >批量改品牌</button>
             <button
               type="button"
               onClick={() => setConfirmBulkDelete(true)}
@@ -2717,6 +2756,43 @@ export default function ProductsPage() {
       
         groups={groupedCategoryChoices}
         />
+
+      {batchBrandOpen && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-charcoal/30 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl">
+            <h2 className="text-base font-semibold tracking-tight text-charcoal">批量改品牌</h2>
+            <p className="mt-1 text-[12px] text-charcoal-light">
+              已选 {selectedProducts.length} 件商品，确认后移到目标品牌。
+            </p>
+            <div className="mt-4">
+              <InlineSelect
+                value={batchBrandValue}
+                options={brands.map((entry) => ({ value: entry.id, label: entry.name }))}
+                placeholder="选择目标品牌…"
+                ariaLabel="批量改品牌"
+                width="w-full"
+                align="left"
+                onChange={setBatchBrandValue}
+              />
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setBatchBrandOpen(false)}
+                className="rounded-full bg-cream-dark px-4 py-2 text-[12px] font-medium text-charcoal"
+              >取消</button>
+              <button
+                type="button"
+                disabled={!batchBrandValue || batchBrandBusy}
+                onClick={handleBatchBrand}
+                className={`rounded-full px-4 py-2 text-[12px] font-medium text-white ${
+                  !batchBrandValue || batchBrandBusy ? 'cursor-not-allowed bg-charcoal/30' : 'bg-charcoal'
+                }`}
+              >{batchBrandBusy ? '移动中…' : '确认移动'}</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Import — nothing is written until 确认导入 in this dialog */}
       <ColourGlossaryDialog

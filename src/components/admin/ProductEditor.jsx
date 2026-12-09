@@ -1261,13 +1261,15 @@ export default function ProductEditor({
                     >
                       品牌
                     </span>
-                    <div
-                      id="product-brand"
-                      aria-label="Brand"
-                      className="w-full rounded-xl bg-cream-dark/60 px-3 py-2.5 text-[13px] text-charcoal/80"
-                    >
-                      {brands.find((entry) => entry.id === draft.brandId)?.name || 'Saodimallsu'}
-                    </div>
+                    <InlineSelect
+                      value={draft.brandId || ''}
+                      options={brands.map((entry) => ({ value: entry.id, label: entry.name }))}
+                      placeholder="选择品牌…"
+                      ariaLabel="Brand"
+                      width="w-full"
+                      align="left"
+                      onChange={(next) => patch('brandId', next)}
+                    />
                   </div>
 
                   </div>
