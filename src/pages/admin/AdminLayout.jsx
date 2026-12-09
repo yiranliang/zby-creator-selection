@@ -174,7 +174,7 @@ export default function AdminLayout() {
                 </button>
 
                 {onlineOpen && (
-                  <div className="absolute right-0 top-full z-30 mt-1.5 w-48 rounded-xl bg-white p-2 shadow-xl shadow-charcoal/10 ring-1 ring-charcoal/10">
+                  <div className="absolute right-0 top-full z-50 mt-1.5 w-48 rounded-xl bg-white p-2 shadow-xl shadow-charcoal/10 ring-1 ring-charcoal/10">
                     <p className="px-1 pb-1 text-[10px] font-medium uppercase tracking-wider text-charcoal-light/60">
                       在线
                     </p>
