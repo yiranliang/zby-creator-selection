@@ -1632,7 +1632,7 @@ const visible = useMemo(() => {
       {/* 面包屑：Home > Collection > 当前视图（参考站的做法，只有层级不抢戏） */}
       <nav
         aria-label="Breadcrumb"
-        className="mx-auto w-full max-w-[88rem] px-5 sm:px-8 lg:px-10 pt-4 text-[11.5px] text-charcoal/55 sm:px-8"
+        className="sticky top-[var(--site-nav-h,0px)] z-30 mx-auto w-full max-w-[88rem] bg-cream px-5 pt-4 pb-2 text-[11.5px] text-charcoal/55 sm:px-8 lg:px-10"
       >
         <ol className="flex items-center gap-2">
           <li>
