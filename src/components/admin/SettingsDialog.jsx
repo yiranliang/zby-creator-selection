@@ -278,15 +278,6 @@ export default function SettingsDialog({
                       )
                     })}
                 </div>
-                <div className="mt-3 flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => setHiddenCategories([...hiddenDraft])}
-                    className="ds-btn ds-btn-primary"
-                  >
-                    保存显示设置
-                  </button>
-                </div>
 
               <div className="mt-3 flex justify-end">
                 <button

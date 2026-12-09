@@ -312,7 +312,7 @@ function ProductCard({
             手机上点起来和原来的胶囊一样大，只是看起来轻。 */}
       {/* 颜色预览：圆点用该颜色的主图，悬停换图、点击进尺码面板 */}
       {colourNames.length > 1 && (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <div className="mt-2 mb-1 flex flex-wrap items-center gap-1.5">
           {colourNames.slice(0, 6).map((colour) => {
             const active = previewColour === colour
             return (
@@ -356,7 +356,7 @@ function ProductCard({
         </div>
       )}
 
-        <div className="mt-auto flex items-center">
+        <div className="relative z-10 mt-auto flex min-h-[44px] items-center bg-cream pt-1">
           {single ? (
             <QuantityStepper
               qty={lines[0].qty}
