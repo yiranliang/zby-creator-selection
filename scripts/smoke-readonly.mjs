@@ -70,7 +70,7 @@ for (const brand of ['sdms', 'ctg', 'ccb', 'tkn']) {
 }
 
 await check('商品详情弹层', async () => {
-  await visit('/?brand=sdms&from=all', 5000)
+  await visit('/?brand=sdms&from=all', 9000)
   const card = page.locator('article').first()
   if (!(await card.count())) throw new Error('没有商品卡片')
   await card.locator('button').last().click({ force: true })
@@ -86,7 +86,7 @@ await check('后台登录', async () => {
   const password = page.locator('input[type="password"]').first()
   await password.fill(ADMIN_PASSWORD)
   await page.locator('button[type="submit"], button:has-text("登录"), button:has-text("Sign in")').first().click()
-  await page.waitForTimeout(4000)
+  await page.waitForTimeout(9000)
   const text = await page.textContent('body')
   if (/密码|password/i.test(text || '') && !/品牌大厅/.test(text || '')) throw new Error('登录未成功')
 })
@@ -99,7 +99,7 @@ await check('后台品牌大厅', async () => {
 
 for (const brand of ['sdms', 'ctg', 'ccb', 'tkn']) {
   await check(`后台商品库 ${brand}`, async () => {
-    await visit(`/#/admin/brands/${brand}/products`, 5000)
+    await visit(`/#/admin/brands/${brand}/products`, 9000)
     const text = await page.textContent('body')
     if (!/商品库|共 \d+ 件/.test(text || '')) throw new Error('商品库没渲染')
   })

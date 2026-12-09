@@ -244,7 +244,7 @@ export async function loadLinks({ silent = false } = {}) {
        * view cannot tell us anything, so treat it as "not known" — with no rows
        * there is nothing to hint about anyway. */
       const haveVariants = rows.some((row) => row && 'linked_variants' in row)
-      if (!haveVariants && rows.length > 0) {
+      if (!light && !haveVariants && rows.length > 0) {
         console.warn(
           '[mako] product_links has no `linked_variants` — links work, the ' +
             'per-variant hint is off. Re-run supabase/04-product-links.sql to restore it.',
