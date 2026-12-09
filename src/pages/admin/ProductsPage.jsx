@@ -1769,10 +1769,6 @@ export default function ProductsPage() {
           await setCategoryGroup(name, group)
           showToast?.('分组已更新', 'success')
         },
-        setCategoryGroup: async (name, group) => {
-          await setCategoryGroup(name, group)
-          showToast?.('分组已更新', 'success')
-        },
           categories: managedCategories,
           addGroup: handleAddCategoryGroup,
           renameGroup: handleRenameCategoryGroup,

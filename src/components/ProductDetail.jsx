@@ -10,7 +10,7 @@ import { specTypeLabel } from '../utils/variantImage.js'
 import { isSoldOut, isOptionAvailable } from '../utils/soldOut.js'
 import { specPair } from '../utils/sku.js'
 import { useAmazonLinks } from '../hooks/useAmazonLinks.js'
-import { amazonUrlFor, hasListingFor, listingKnownFor } from '../store/linkStore.js'
+import { amazonUrlFor, ensureLinkVariants, hasListingFor, listingKnownFor } from '../store/linkStore.js'
 import { badgeStyle } from '../utils/badge.js'
 import { sizedImage, imageSrcSet, DETAIL_IMAGE_SIZES } from '../utils/image.js'
 import { isTeaser } from '../utils/teaser.js'
@@ -126,6 +126,11 @@ export default function ProductDetail({
   }, [product?.id, open])
 
   useEffect(() => () => clearTimeout(endedTimer.current), [])
+
+  /* 商品列表只读了 linked_count；详情页需要逐变体的上架状态。 */
+  useEffect(() => {
+    if (product?.id) ensureLinkVariants(product.id).catch(() => {})
+  }, [product?.id])
 
   useEffect(() => {
     if (!open || !product) return undefined

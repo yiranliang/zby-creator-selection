@@ -107,6 +107,8 @@ export function amazonUrlFor(productId) {
 export function hasListingFor(productId, colour, size) {
   const entry = entryFor(productId)
   if (!entry) return false
+  /* 轻量模式没有逐变体明细：有任意上架组合就先当作可买。 */
+  if (!entry.linked) return Number(entry.linkedCount || 0) > 0
   if (!entry.variantsKnown) return true
 
   const key = variantKey(colour, size)
@@ -160,12 +162,12 @@ export async function loadLinks({ silent = false } = {}) {
        * 排在后面的商品会拿不到 product_links 行，前台就把它们当成「没上架」。 */
       const PAGE = 1000
 
-      const fetchAll = async (scoped) => {
+      const fetchAll = async (scoped, columns = SELECT_ALL) => {
         const rows = []
         for (let from = 0; ; from += PAGE) {
           let query = supabase
             .from('product_links')
-            .select(SELECT_ALL)
+            .select(columns)
             .range(from, from + PAGE - 1)
           if (scoped && linkBrand) query = query.eq('brand_id', linkBrand)
           const { data, error } = await query
@@ -176,15 +178,45 @@ export async function loadLinks({ silent = false } = {}) {
         return rows
       }
 
-      /* 视图还没加 brand_id（迁移未跑）时退回全量，功能不受影响。 */
+      /* 先读轻量列（每商品只有计数）—— 20 万商品时全量变体 key 列表太重。
+       * 37 迁移没跑时退回 '*'，功能不受影响。 */
+      let light = true
       let rows
-      try {
-        rows = await fetchAll(Boolean(linkBrand))
-      } catch (error) {
-        if (linkBrand && /brand_id/i.test(String(error?.message || ''))) {
-          rows = await fetchAll(false)
-        } else {
-          throw error
+      const lightUnsupported = (() => {
+        try {
+          return sessionStorage.getItem('mako:links:light') === 'no'
+        } catch {
+          return false
+        }
+      })()
+
+      if (!lightUnsupported) {
+        try {
+          rows = await fetchAll(
+            Boolean(linkBrand),
+            'product_id, asin, brand_id, linked_count',
+          )
+        } catch {
+          light = false
+        }
+      } else {
+        light = false
+      }
+
+      if (!light) {
+        try {
+          rows = await fetchAll(Boolean(linkBrand))
+        } catch (error) {
+          if (linkBrand && /brand_id/i.test(String(error?.message || ''))) {
+            rows = await fetchAll(false)
+          } else {
+            throw error
+          }
+        }
+        try {
+          sessionStorage.setItem('mako:links:light', 'no')
+        } catch {
+          /* ignore */
         }
       }
 
@@ -203,6 +235,15 @@ export async function loadLinks({ silent = false } = {}) {
       const next = {}
       for (const row of rows) {
         if (!row?.product_id) continue
+        if (!('linked_variants' in row)) {
+          next[String(row.product_id)] = {
+            asin: row.asin ? String(row.asin) : '',
+            linked: null,
+            linkedCount: Number(row.linked_count) || 0,
+            variantsKnown: false,
+          }
+          continue
+        }
         const linked = {}
         const raw = row.linked_variants
         if (raw && typeof raw === 'object') {
@@ -211,6 +252,7 @@ export async function loadLinks({ silent = false } = {}) {
         next[String(row.product_id)] = {
           asin: row.asin ? String(row.asin) : '',
           linked,
+          linkedCount: Object.keys(linked).length,
           variantsKnown: haveVariants,
         }
       }
@@ -236,6 +278,35 @@ export async function loadLinks({ silent = false } = {}) {
 }
 
 /** Test seam — lets the Node suites exercise the helpers without a network */
+/** 打开详情时补这个商品的变体明细（轻量模式用）。 */
+export async function ensureLinkVariants(productId) {
+  const id = String(productId || '')
+  if (!id || !isConfigured) return
+  if (cache[id]?.linked) return
+
+  const { data, error } = await supabase
+    .from('product_links')
+    .select('product_id, asin, linked_variants')
+    .eq('product_id', id)
+    .maybeSingle()
+  if (error || !data) return
+
+  const linked = {}
+  if (data.linked_variants && typeof data.linked_variants === 'object') {
+    for (const key of Object.keys(data.linked_variants)) linked[key] = true
+  }
+  cache = {
+    ...cache,
+    [id]: {
+      asin: data.asin ? String(data.asin) : '',
+      linked,
+      linkedCount: Object.keys(linked).length,
+      variantsKnown: true,
+    },
+  }
+  notify()
+}
+
 export function __setLinksForTests(next) {
   cache = next && typeof next === 'object' ? next : {}
   status = 'ready'
