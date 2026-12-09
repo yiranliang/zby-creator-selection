@@ -996,10 +996,24 @@ export async function deleteProducts(ids) {
   const list = (Array.isArray(ids) ? ids : [ids]).filter(Boolean)
   if (!list.length) return
 
-  const { error } = await requireClient().from('products').delete().in('id', list)
+  /* 先记下货号：商品删掉之后 asins 还留着就是孤儿行（搜索结果、审计里都会
+   * 一直挂着这个货号）。这里顺手把它的 ASIN 行一起删掉。 */
+  const drop = new Set(list)
+  const skus = cache
+    .filter((product) => drop.has(product.id))
+    .map((product) => String(product.sku || '').trim())
+    .filter(Boolean)
+
+  const client = requireClient()
+  const { error } = await client.from('products').delete().in('id', list)
   if (error) throw new Error(error.message)
 
-  const drop = new Set(list)
+  if (skus.length) {
+    /* 删 ASIN 失败不回滚商品删除：孤儿行之后可以用 audit 清，商品已经删了
+     * 不该又冒出来。 */
+    await client.from('asins').delete().in('sku', skus)
+  }
+
   cache = cache.filter((product) => !drop.has(product.id))
   for (const id of list) orderById.delete(id)
   notify()
