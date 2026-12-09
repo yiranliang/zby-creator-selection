@@ -25,7 +25,7 @@ export const TAG_VIEW = {
 export const TAG_VIEW_LIST = [TAG_VIEW.NEW, TAG_VIEW.BESTSELLER, TAG_VIEW.AMAZON, TAG_VIEW.HOLIDAY]
 
 /** 节日专区的默认名。运营可以在后台改成 `Christmas Shop` / `Spring Picks`。 */
-export const HOLIDAY_TAB_DEFAULT_LABEL = 'Holiday Picks'
+export const HOLIDAY_TAB_DEFAULT_LABEL = 'Occasion'
 
 /**
  * 任意输入 → 一个能上屏的专区名。
