@@ -73,6 +73,7 @@ import { useGridColumns } from '../hooks/useGridColumns.js'
 import { useDealSlots } from '../hooks/useDealSlots.js'
 import { applyDealSlots } from '../utils/dealSlots.js'
 import {
+  HOLIDAY_TAB_DEFAULT_LABEL,
   FEATURED_SIZE_DEFAULT,
   FEATURED_SIZE_MAX,
   FEATURED_SIZE_MIN,
@@ -248,7 +249,12 @@ const {
   } = useSettings()
   const campaignTabLabel = campaignTabLabelOf(dealsTabLabel)
   /* 节日专区在导航上的名字来自 settings（`holiday_label`），换季时运营自己改。 */
-  const holidayLabel = holidayTabLabel || 'CHRISTMAS'
+  /* 单品牌用该品牌自己的名字；合并页用中性默认名，
+   * 不沿用全局旧值（换季之后 "Christmas" 会一直挂在那里）。 */
+  const holidayLabel =
+    brandIds.length === 1
+      ? holidayTabLabel || HOLIDAY_TAB_DEFAULT_LABEL
+      : HOLIDAY_TAB_DEFAULT_LABEL
   // Subscribed so the cards re-render when the ASIN map lands
   useAmazonLinks()
 
