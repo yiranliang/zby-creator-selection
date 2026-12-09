@@ -218,20 +218,18 @@ export function storefrontOrder(list) {
   if (items.length < 2) return items.slice()
 
   const live = []
-  const teasers = []
   const hidden = []
 
   for (const product of items) {
+    /* Coming Soon 仍然按正常顺序展示（只锁购买，不沉底）。 */
     if (product?.hidden === true) hidden.push(product)
-    else if (isTeaser(product)) teasers.push(product)
     else live.push(product)
   }
 
-  /* Nothing to reorder — skip the concat so the common case (all live, already
-   * in drag order) costs one allocation. */
-  if (!teasers.length && !hidden.length) return items.slice()
+  /* Nothing to reorder — skip the concat so the common case stays one allocation. */
+  if (!hidden.length) return items.slice()
 
-  return live.concat(teasers, hidden)
+  return live.concat(hidden)
 }
 
 /**

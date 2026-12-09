@@ -422,11 +422,11 @@ const mixed = [
 ]
 
 check(
-  'live keeps catalogue order, teasers and hidden sink',
+    'live keeps catalogue order and only hidden sinks',
   skus(storefrontOrder(mixed)),
-  ['A01', 'A03', 'A05', 'A07', 'A02', 'A04', 'A06', 'A08'],
+      ['A01', 'A02', 'A03', 'A04', 'A05', 'A07', 'A06', 'A08'],
 )
-check('a badged teaser sinks with the other teasers', skus(storefrontOrder(mixed)).indexOf('A04'), 5)
+check('a badged teaser keeps its catalogue position', skus(storefrontOrder(mixed)).indexOf('A04'), 3)
 check('nothing gained or lost', storefrontOrder(mixed).length, mixed.length)
 check('the input is untouched', skus(mixed), ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07', 'A08'])
 check('a fresh array every time', storefrontOrder(mixed) === mixed, false)
@@ -462,19 +462,18 @@ const firstBatch = slicePage(orderedShop, 24)
 const secondBatch = slicePage(orderedShop.slice(24), 24)
 
 check('the first batch is a full page', firstBatch.length, 24)
-check('every card in it can be ordered', firstBatch.every(isShoppable), true)
-check('no teaser slipped in', firstBatch.filter((item) => item.isTeaser).length, 0)
+check('the first page starts with the teasers (in catalogue order)', firstBatch.slice(0, 10).every((item) => item.isTeaser), true)
+check('all 10 teasers stay on the first page', firstBatch.filter((item) => item.isTeaser).length, 10)
 check('no hidden row slipped in', firstBatch.filter((item) => item.hidden).length, 0)
-check('the badged styles still lead', firstBatch.slice(0, 10).every(hasBadge), true)
+check('badged live styles follow the teasers', firstBatch.slice(10, 20).every(hasBadge), true)
 check('the first batch ends on plain live styles', firstBatch[23].tag, '')
 
-/* 40 live / 10 teasers / 10 hidden: page 2 is where the teasers start showing,
- * so it is "no hidden" rather than "all shoppable" — 16 live + 8 teasers. */
+  /* 由前到后：10 个 teaser、10 个 badged、40 个 live、10 个 hidden。 */
 check('the second batch has no hidden rows', secondBatch.every((item) => !item.hidden), true)
-check('the teasers begin exactly at slot 40', secondBatch.filter((item) => item.isTeaser).length, 8)
+check('the teasers have already appeared (none left on page 2)', secondBatch.filter((item) => item.isTeaser).length, 0)
 check(
-  'the teasers are the last 10 slots before hidden',
-  orderedShop.slice(40, 50).every((item) => item.isTeaser && !item.hidden),
+    'the teasers lead the list (no sinking)',
+    orderedShop.slice(0, 10).every((item) => item.isTeaser && !item.hidden),
   true,
 )
 check('hidden rows are last', orderedShop.slice(50).every((item) => item.hidden), true)
@@ -494,16 +493,14 @@ check('and page one is those teasers', slicePage(storefrontOrder(allTeasers), 24
 /* Filters compose with the tiers, they do not replace them. */
 const topsOrdered = storefrontOrder(filterCatalogue(shop, { category: 'Tops' }))
 check(
-  'a category filter keeps teasers in the third tier',
-  topsOrdered.slice(-20, -10).every((item) => item.isTeaser),
+  'a category filter keeps teasers in catalogue order (no sinking)',
+  topsOrdered.slice(0, 10).every((item) => item.isTeaser),
   true,
 )
 check('and hidden rows still last', topsOrdered.slice(-10).every((item) => item.hidden), true)
 check(
-  'a search result is still ordered by tier',
-  storefrontOrder(filterCatalogue(shop, { query: 'S0' })).every(
-    (item, index, list) => index === 0 || storefrontTier(list[index - 1]) <= storefrontTier(item),
-  ),
+  'a search result keeps the catalogue order and only hidden sinks',
+  storefrontOrder(filterCatalogue(shop, { query: 'S0' })).slice(-10).every((item) => item.hidden),
   true,
 )
 
