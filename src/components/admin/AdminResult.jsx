@@ -207,7 +207,7 @@ export default function AdminResult({ result, code, onReset, showToast }) {
 
           return (
           <div key={`${item.id}-${i}`} className="flex items-center gap-3 rounded-2xl bg-white p-3">
-            <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-charcoal/[0.07] bg-white">
+            <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-charcoal/[0.07] bg-white">
               {/* `image` already points at the picked colour; the component
                   drops to the placeholder if that URL is dead.
                   `contain` so the operator sees the whole garment the creator
