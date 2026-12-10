@@ -1707,7 +1707,19 @@ export default function ProductsPage() {
       const records = parseSheetGrid(grid).records
       const unknown = unknownColours(records.map((record) => record.colour))
       if (unknown.length) {
-        setColourPending({ grid, fileName: file.name, values: unknown })
+        /* 每个未知颜色带一个 ASIN：BD 可以直接去亚马逊商品页看英文色名。 */
+        const asinByColour = new Map()
+        for (const record of records) {
+          const colour = String(record.colour || '').trim()
+          const asin = String(record.asin || '').trim()
+          if (colour && asin && !asinByColour.has(colour)) asinByColour.set(colour, asin)
+        }
+        setColourPending({
+          grid,
+          fileName: file.name,
+          values: unknown,
+          samples: unknown.map((value) => ({ value, asin: asinByColour.get(value) || '' })),
+        })
         return
       }
       setImportSheet({ grid: translateGridColours(grid), fileName: file.name })
@@ -2831,6 +2843,7 @@ export default function ProductsPage() {
       <ColourGlossaryDialog
         open={Boolean(colourPending)}
         values={colourPending?.values || []}
+        samples={colourPending?.samples || []}
         busy={colourSaving}
         onCancel={() => setColourPending(null)}
         onConfirm={handleColourConfirm}

@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
  * 表格里出现词库没有的中文颜色 → 这里让 BD 填英文，确认后写回词库。
  * 不做自动猜测：颜色对错了，前台胶囊和 ASIN 会一起错。
  */
-export default function ColourGlossaryDialog({ open, values = [], busy = false, onCancel, onConfirm }) {
+export default function ColourGlossaryDialog({ open, values = [], samples = [], busy = false, onCancel, onConfirm }) {
   const [draft, setDraft] = useState({})
 
   useEffect(() => {
@@ -29,9 +29,25 @@ export default function ColourGlossaryDialog({ open, values = [], busy = false, 
         </p>
 
         <div className="mt-4 max-h-[45vh] space-y-2 overflow-y-auto pr-1">
-          {values.map((value) => (
+          {values.map((value) => {
+            const asin = String(samples.find((item) => item.value === value)?.asin || '').trim()
+            return (
             <label key={value} className="flex items-center gap-3">
-              <span className="w-32 shrink-0 truncate text-[13px] text-charcoal">{value}</span>
+              <span className="w-32 shrink-0 text-[13px] text-charcoal">
+                <span className="block truncate">{value}</span>
+                {asin && (
+                  <a
+                    href={`https://www.amazon.com/dp/${encodeURIComponent(asin)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={(event) => event.stopPropagation()}
+                    className="mt-0.5 block truncate font-mono text-[10.5px] text-charcoal/45 underline-offset-2 hover:underline"
+                    title="在亚马逊查看这个颜色的英文名"
+                  >
+                    {asin}
+                  </a>
+                )}
+              </span>
               <span className="text-charcoal/25">→</span>
               <input
                 type="text"
@@ -41,7 +57,8 @@ export default function ColourGlossaryDialog({ open, values = [], busy = false, 
                 className="input-field min-w-0 flex-1 text-[13px]"
               />
             </label>
-          ))}
+            )
+          })}
         </div>
 
         <div className="mt-5 flex justify-end gap-2">
