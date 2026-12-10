@@ -61,7 +61,7 @@ export default function LookupPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md">
+    <div className="mx-auto max-w-6xl">
       <div className="mb-7">
         <h1 className="text-2xl font-semibold tracking-tight text-charcoal">
           {result ? '选款详情' : '查询选品码'}

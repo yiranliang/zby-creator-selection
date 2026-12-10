@@ -198,7 +198,7 @@ export default function AdminResult({ result, code, onReset, showToast }) {
       )}
 
       {/* Lines */}
-      <div className="mt-4 space-y-2">
+      <div className="mt-4 grid grid-cols-1 gap-2 lg:grid-cols-2">
         {result.items.map((item, i) => {
           // The catalogue starts with name === 货号, so printing both reads as a
           // duplicate. Show the 货号 once and drop it from the sub-line.
