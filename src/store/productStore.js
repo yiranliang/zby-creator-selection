@@ -2069,6 +2069,15 @@ export async function loadCatalogueIndex({ brands, force = false } = {}) {
       return (Number(a.brandSort) || 0) - (Number(b.brandSort) || 0)
     })
   }
+  /* 同一件商品只保留一次：分页加载与实时更新并发时可能重复并入。 */
+  const seenIds = new Set()
+  mapped = mapped.filter((product) => {
+    const id = String(product.id)
+    if (seenIds.has(id)) return false
+    seenIds.add(id)
+    return true
+  })
+
   indexCache.set(key, mapped)
   return mapped
 }
