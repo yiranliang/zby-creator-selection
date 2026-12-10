@@ -346,6 +346,7 @@ export default function ProductsPage() {
   const [importBrand, setImportBrand] = useState('')
   const [importBusy, setImportBusy] = useState(false)
   const [importResult, setImportResult] = useState(null)
+  const [asinFixes, setAsinFixes] = useState({})
   const [hideNewSkus, setHideNewSkus] = useState(true)
   const fileInputRef = useRef(null)
 
@@ -1690,6 +1691,37 @@ export default function ProductsPage() {
     })
   }, [importSheet, allProducts, asinMap, hideNewSkus, importBrand, brands, titleOptions, importPlaceTop])
 
+  /* 导入预览里人工修正过的 ASIN：key = `sku||颜色|尺码`。 */
+  const finalPlan = useMemo(() => {
+    if (!importPlan) return null
+    if (!Object.keys(asinFixes).length) return importPlan
+    const asinWrites = importPlan.asinWrites.map((write) => {
+      const variants = { ...(write.variants || {}) }
+      for (const key of Object.keys(variants)) {
+        const fixKey = `${write.sku}||${key}`
+        if (!(fixKey in asinFixes)) continue
+        const value = String(asinFixes[fixKey] || '').trim().toUpperCase()
+        if (value) variants[key] = value
+        else delete variants[key]
+      }
+      return { ...write, variants }
+    })
+    const duplicateAsins = []
+    for (const write of asinWrites) {
+      const byAsin = new Map()
+      for (const [key, asin] of Object.entries(write.variants || {})) {
+        const value = String(asin || '').trim()
+        if (!value) continue
+        if (!byAsin.has(value)) byAsin.set(value, [])
+        byAsin.get(value).push(key)
+      }
+      for (const [asin, keys] of byAsin) {
+        if (keys.length > 1) duplicateAsins.push({ sku: write.sku, asin, keys })
+      }
+    }
+    return { ...importPlan, asinWrites, duplicateAsins }
+  }, [importPlan, asinFixes])
+
   const handleImportFile = async (event) => {
     const file = event.target.files?.[0]
     /* Clear the input so picking the same file twice still fires `change` —
@@ -1701,7 +1733,8 @@ export default function ProductsPage() {
       /* 预览去重依赖内存里的商品列表：别的标签页删过商品时，过期列表会把
        * 不存在的货号判成"已存在"。开弹窗之前先拉一次。 */
       await Promise.all([loadProducts({ silent: true, light: true }), loadAsins({ silent: true, skus: importSheetSkus })]).catch(() => {})
-      const grid = await readSheetGrid(file)
+      setAsinFixes({})
+    const grid = await readSheetGrid(file)
       /* 中文颜色先过词库：认识的就替换，不认识的开弹窗让 BD 翻译。 */
       await loadColourTerms()
       const records = parseSheetGrid(grid).records
@@ -1746,7 +1779,7 @@ export default function ProductsPage() {
   }
 
   const runImport = async () => {
-    if (!importPlan || importBusy) return
+    if (!finalPlan || importBusy) return
     /* 新货号必须有品牌：弹窗里没选、表格第 7 列也没写 → 直接拦下。 */
     if (importPlan.create.length && !importBrand && !importPlan.create.every((row) => row.brandId)) {
       showToast?.('请先选择本次导入的品牌（或在表格第 7 列写品牌缩写）', 'error', 4000)
@@ -1754,7 +1787,7 @@ export default function ProductsPage() {
     }
     setImportBusy(true)
     try {
-      const stats = await executeImport(importPlan, {
+      const stats = await executeImport(finalPlan, {
         isAdmin: auth.isAdmin === true,
         createProduct,
         updateProductSpecs,
@@ -2850,7 +2883,7 @@ export default function ProductsPage() {
       />
       <ImportPreviewDialog
         open={!!importSheet && !!importPlan}
-        plan={importPlan}
+        plan={finalPlan}
         fileName={importSheet?.fileName}
         busy={importBusy}
         hideNewSkus={hideNewSkus}
@@ -3700,20 +3733,42 @@ function ImportPreviewDialog({
         )}
 
         {plan.duplicateAsins?.length > 0 && (
-          <div className="mt-3 rounded-xl bg-red-50 px-3.5 py-3 ring-1 ring-red-300/70">
-            <p className="text-[13px] font-semibold text-red-800">
-              有 {plan.duplicateAsins.length} 个 ASIN 被多个变体共用，已拒绝导入
+          <div className="mt-3 rounded-xl bg-amber-50 px-3.5 py-3 ring-1 ring-amber-300/70">
+            <p className="text-[13px] font-semibold text-amber-900">
+              有 {plan.duplicateAsins.length} 个 ASIN 被多个变体共用，请修正后再导入
             </p>
-            <p className="mt-1 break-words text-[12px] leading-relaxed text-red-700/85">
-              {plan.duplicateAsins
-                .map((entry) => `${entry.sku} · ${entry.asin} → ${entry.keys.join(' / ')}`)
-                .join('；')}
+            <p className="mt-1 text-[12px] leading-relaxed text-amber-900/80">
+              一个 ASIN 只能对应一个颜色+尺码。直接改下面的输入框（也可以清空，表示这个变体没有 ASIN）。
             </p>
-            <p className="mt-1 text-[12px] text-red-700/70">
-              一个 ASIN 只能对应一个颜色+尺码：检查表格里是否漏填 ASIN，或合并单元格把颜色/尺码串到了上一行。
-            </p>
+            <div className="mt-2 max-h-64 space-y-2 overflow-y-auto pr-1">
+              {plan.duplicateAsins.map((entry) => (
+                <div key={`${entry.sku}-${entry.asin}`} className="rounded-lg bg-white/70 p-2">
+                  <p className="text-[11px] text-charcoal/60">
+                    {entry.sku} · <span className="font-mono">{entry.asin}</span>
+                  </p>
+                  <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
+                    {entry.keys.map((key) => {
+                      const fixKey = `${entry.sku}||${key}`
+                      return (
+                        <label key={key} className="flex items-center gap-2">
+                          <span className="w-32 shrink-0 truncate text-[12px] text-charcoal/75">{key}</span>
+                          <input
+                            value={asinFixes[fixKey] ?? entry.asin}
+                            onChange={(event) =>
+                              setAsinFixes((current) => ({ ...current, [fixKey]: event.target.value }))
+                            }
+                            className="input-field min-w-0 flex-1 font-mono text-[12px]"
+                            placeholder="正确的 ASIN"
+                          />
+                        </label>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
-        )}
+        )}}
 
         {plan.unknownBrands?.length > 0 && (
           <div className="mt-3 rounded-xl bg-amber-50 px-3.5 py-2.5 ring-1 ring-amber-200/60">
