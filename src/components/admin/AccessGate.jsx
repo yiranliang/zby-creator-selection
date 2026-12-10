@@ -88,8 +88,20 @@ function NotAllowed({ email }) {
   )
 }
 
+const REMEMBER_EMAIL_KEY = 'mako:auth:email'
+const KEEP_SIGNED_IN_KEY = 'mako:auth:keep'
+const readStored = (key) => {
+  try {
+    return window.localStorage.getItem(key) || ''
+  } catch {
+    return ''
+  }
+}
+
 export function AccessGate({ error: initialError = '' }) {
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(() => readStored(REMEMBER_EMAIL_KEY))
+  const [rememberEmail, setRememberEmail] = useState(() => Boolean(readStored(REMEMBER_EMAIL_KEY)))
+  const [keepSignedIn, setKeepSignedIn] = useState(() => readStored(KEEP_SIGNED_IN_KEY) === '1')
   const [password, setPassword] = useState('')
   const [error, setError] = useState(initialError)
   const [busy, setBusy] = useState(false)
@@ -114,6 +126,15 @@ export function AccessGate({ error: initialError = '' }) {
     if (!email.trim() || !password) {
       fail('Enter your email and password.')
       return
+    }
+
+    /* 先落偏好：supabase 客户端写 session 时会读这个标记。 */
+    try {
+      window.localStorage.setItem(KEEP_SIGNED_IN_KEY, keepSignedIn ? '1' : '0')
+      if (rememberEmail) window.localStorage.setItem(REMEMBER_EMAIL_KEY, email.trim())
+      else window.localStorage.removeItem(REMEMBER_EMAIL_KEY)
+    } catch {
+      /* 隐私模式：偏好存不住，登录照常 */
     }
 
     setBusy(true)
@@ -198,6 +219,27 @@ export function AccessGate({ error: initialError = '' }) {
               }`}
             />
 
+            <div className="mt-3.5 space-y-2">
+              <label className="flex cursor-pointer items-center gap-2 text-[12.5px] text-charcoal-light">
+                <input
+                  type="checkbox"
+                  checked={rememberEmail}
+                  onChange={(event) => setRememberEmail(event.target.checked)}
+                  className="h-3.5 w-3.5 accent-charcoal"
+                />
+                Remember email
+              </label>
+              <label className="flex cursor-pointer items-center gap-2 text-[12.5px] text-charcoal-light">
+                <input
+                  type="checkbox"
+                  checked={keepSignedIn}
+                  onChange={(event) => setKeepSignedIn(event.target.checked)}
+                  className="h-3.5 w-3.5 accent-charcoal"
+                />
+                Keep me signed in (even after closing the browser)
+              </label>
+            </div>
+
             {/* Reserved space so the button does not jump when the error shows */}
             <div className="min-h-[22px] pt-1.5">
               {error && (
@@ -222,7 +264,7 @@ export function AccessGate({ error: initialError = '' }) {
           </form>
 
           <p className="mt-5 text-center text-[12px] leading-relaxed text-charcoal-light/70">
-            Your sign-in is remembered in this tab only.
+            {keepSignedIn ? 'Your sign-in is kept on this device until you sign out.' : 'Your sign-in is remembered in this tab only.'}
           </p>
 
           <div className="mt-6 text-center">

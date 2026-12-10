@@ -23,10 +23,17 @@ export const SUPABASE_KEY = env.VITE_SUPABASE_ANON_KEY || ''
 
 export const isConfigured = Boolean(SUPABASE_URL && SUPABASE_KEY)
 
+/* Session 默认只活在当前标签页（sessionStorage）。
+ * 勾选「保持登录」后同时写入 localStorage，关掉浏览器再打开仍然登录；
+ * 取消勾选则只留在本标签页，并清掉之前持久化的 token。 */
+const KEEP_KEY = 'mako:auth:keep'
 const tabStorage = {
   getItem: (key) => {
     try {
-      return window.sessionStorage.getItem(key)
+      const keep = window.localStorage.getItem(KEEP_KEY) === '1'
+      const tab = window.sessionStorage.getItem(key)
+      if (tab) return tab
+      return keep ? window.localStorage.getItem(key) : null
     } catch {
       return null
     }
@@ -34,6 +41,11 @@ const tabStorage = {
   setItem: (key, value) => {
     try {
       window.sessionStorage.setItem(key, value)
+      if (window.localStorage.getItem(KEEP_KEY) === '1') {
+        window.localStorage.setItem(key, value)
+      } else {
+        window.localStorage.removeItem(key)
+      }
     } catch {
       /* private mode — the session just won't survive a reload */
     }
@@ -41,6 +53,7 @@ const tabStorage = {
   removeItem: (key) => {
     try {
       window.sessionStorage.removeItem(key)
+      window.localStorage.removeItem(key)
     } catch {
       /* ignore */
     }
