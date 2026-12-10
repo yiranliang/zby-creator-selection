@@ -786,7 +786,10 @@ export function readSheet(grid, { allowMissingAsin = true, layout } = {}) {
     /* 合并单元格：当前行有变体数据但没写货号/标题/图片 → 沿用上一行。 */
     const hasVariantData = cells.slice(1).some((cell) => !isBlankCell(cell))
     const skuCell = cells[0] || (hasVariantData ? lastSku : '')
-    const image = rowImage || (hasVariantData ? lastImage : '')
+    /* 图片只在「合并单元格的续行」里继承：这一行没有自己的货号，才沿用上一行。
+   * 有货号但图片列写 '-' / 空，就是这个颜色确实没给图 —— 不能拿上一行的图，
+   * 否则会串到别的颜色（粉色变成上一行的白色/蓝色）。 */
+  const image = rowImage || (!cells[0] && hasVariantData ? lastImage : '')
     const title = rowTitle || (hasVariantData ? lastTitle : '')
     if (cells[0]) lastSku = cells[0]
     if (rowImage) lastImage = rowImage
