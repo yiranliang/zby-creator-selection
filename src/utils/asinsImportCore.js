@@ -778,7 +778,10 @@ export function readSheet(grid, { allowMissingAsin = true, layout } = {}) {
     const cells = [col.sku, col.asin, col.colour, col.size].map((index) => fold(row[index]))
     const rowImage = /^https?:\/\//i.test(fold(row[col.image])) ? fold(row[col.image]) : ''
     const rowTitle = fold(row[col.title])
-    const brand = fold(row[col.brand])
+    /* 品牌列可能被误认成图片列（表头缺失时会回退到第 7 列）：
+   * 单元格是 URL 时绝不能当成品牌，否则整批都会被判成"别的品牌"。 */
+  const brandCell = fold(row[col.brand])
+  const brand = /^https?:\/\//i.test(brandCell) ? '' : brandCell
 
     /* 合并单元格：当前行有变体数据但没写货号/标题/图片 → 沿用上一行。 */
     const hasVariantData = cells.slice(1).some((cell) => !isBlankCell(cell))
