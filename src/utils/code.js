@@ -380,7 +380,7 @@ export function generateCodeFromLines(ref, lines = []) {
    * 版本号和红人代号都不再写进码里 —— 只剩一套逻辑，它们没有信息量。 */
   const segments = [idSegment, `${b62(radix)}_${specSegment}`, qtySegment, tsSegment]
   const bodyText = segments.join('.')
-  const fpSegment = `${checksumOf(bodyText)}${fingerprintOf(sequence)}`
+  const fpSegment = `${checksumOf(bodyText)}${optionShapeFingerprintOf(sequence)}`
 
   return {
     code: `${CODE_PREFIX}-${[...segments, fpSegment].join('.')}`,
@@ -525,6 +525,39 @@ function checksumOf(text) {
  *
  * 只用于**旧码**（校验和之前发出的那批）：新码的 fp 段是 `checksumOf`。
  */
+/**
+ * 规格"形状"指纹：只算轴名 + 各轴选项数量，**不含颜色/尺码文字**。
+ *
+ * 为什么：颜色改名（中→英、修拼写）不影响位置，却会让旧指纹变化，导致
+ * 刚生成的码也报"规格变过"。形状指纹只在增删选项时变化，改名不再误报。
+ * 代价：重排/等数量替换检测不到 —— 解码结果仍会显示具体变体，可人工核对。
+ */
+function optionShapeFingerprintOf(lines) {
+  let hash = 2166136261
+  const feed = (text) => {
+    for (let i = 0; i < text.length; i++) {
+      hash ^= text.charCodeAt(i)
+      hash = Math.imul(hash, 16777619)
+    }
+  }
+
+  for (const line of lines) {
+    const product = line.product
+    if (!product) {
+      feed(`?${line.id};`)
+      continue
+    }
+    feed(`${line.id}`)
+    for (const type of Object.keys(product.specs || {})) {
+      feed(`|${type}=${listOf(product, type).length}`)
+    }
+    feed(';')
+  }
+
+  const text = b62(BigInt(hash >>> 0))
+  return text.length >= 4 ? text.slice(-4) : text.padStart(4, '0')
+}
+
 function fingerprintOf(lines) {
   let hash = 2166136261
   const feed = (text) => {
@@ -998,11 +1031,10 @@ function decodeCompact(parts, { checksumBody } = {}) {
   const fp = parts[7]
   const bodyText = checksumBody ?? parts.slice(0, 7).join('.')
   const fpComparable = missing.length === 0
-  const optionFp = fpComparable
-    ? fingerprintOf(
-        items.map((item) => ({ id: item.id, product: lookup.get(item.id)?.product })),
-      )
-    : ''
+  const fpLines = items.map((item) => ({ id: item.id, product: lookup.get(item.id)?.product }))
+  /* 新码用形状指纹；旧码仍是含文字的旧指纹 —— 两个都接受，历史码照常可解。 */
+  const optionFp = fpComparable ? optionShapeFingerprintOf(fpLines) : ''
+  const legacyOptionFp = fpComparable ? fingerprintOf(fpLines) : ''
 
   let optionsChanged = uncertain.length > 0
 
@@ -1013,10 +1045,10 @@ function decodeCompact(parts, { checksumBody } = {}) {
       )
     }
     /* 校验和过了：码本身可信。指纹只负责"规格表动过没有"，不做拒绝。 */
-    if (fpComparable && optionFp !== fp.slice(4)) optionsChanged = true
+    if (fpComparable && ![optionFp, legacyOptionFp].includes(fp.slice(4))) optionsChanged = true
   } else {
     /* 旧码：只有选项指纹可查。算不了 → 拒绝（无法验证 ≠ 可信）。 */
-    if (!fpComparable || optionFp !== fp) {
+    if (!fpComparable || ![optionFp, legacyOptionFp].includes(fp)) {
       return fail(
         'Code does not match — it may be mistyped or truncated. Check every character, or ask for a new code.',
       )

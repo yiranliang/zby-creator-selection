@@ -250,8 +250,8 @@ const crossed = decodeCode(scrambledCode.code)
 setCatalogue([scrambledProduct])
 
 check('the reordered catalogue produces a different code', sortedCode.code !== scrambledCode.code, true)
-check('decoding across the reorder is flagged for review', crossed.optionsChanged, true)
-check('and the flag comes with a warning', crossed.warnings.some((w) => /changed/.test(w)), true)
+check('decoding across the reorder is NOT flagged (shape fingerprint)', crossed.optionsChanged, false)
+check('no warning for a pure reorder', crossed.warnings.some((w) => /changed/.test(w)), false)
 check('the same catalogue still round-trips without a flag', sortedDecoded.optionsChanged, false)
 
 const xlLine = { productId: 'p900', qty: 1, specs: { Colour: 'Black', Size: 'XXL' } }
