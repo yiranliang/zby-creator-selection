@@ -23,7 +23,7 @@
 
 import { supabase, isConfigured, requireClient } from '../lib/supabase.js'
 import { products as DEFAULT_PRODUCTS } from '../data/products.js'
-import { normalizeProduct, rowToProduct, productToRow, UNCATEGORISED } from './mapping.js'
+import { normalizeProduct, rowToProduct, productToRow, nextSpecOrder, UNCATEGORISED } from './mapping.js'
 import { normaliseBadgeColor } from '../utils/badge.js'
 import { BATCH_CHUNK, chunk } from '../utils/batchOps.js'
 import { dropsCampaignTag } from '../utils/deal.js'
@@ -555,6 +555,7 @@ function rowFor(product, options) {
   if (!teaserColumnAvailable) delete row.is_teaser
   if (!holidayColumnAvailable) delete row.is_holiday
   if (!campaignColumnAvailable) delete row.is_campaign
+  if (missingColumns.has('spec_order')) delete row.spec_order
   if (missingColumns.has('sold_out_variants')) delete row.sold_out_variants
   for (const column of DEAL_COLUMNS) if (missingColumns.has(column)) delete row[column]
   if (!accColumnAvailable) {
@@ -857,7 +858,7 @@ export async function createProduct(product, { position = 'bottom' } = {}) {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     /* 导入的行自带 sort_order（批量放最前/最后）；单条新增按 position 计算。 */
     const explicitOrder = Number(product?.sort_order)
-    const row = rowFor(product, {
+    const row = rowFor({ ...product, specOrder: nextSpecOrder({}, {}, product?.specs) }, {
       sortOrder: Number.isFinite(explicitOrder) ? explicitOrder : sortOrderForNewProduct(position),
     })
     row.id = nextProductId()
@@ -900,7 +901,10 @@ export async function updateProduct(id, patch, options = {}) {
   }
 
   const current = cache.find((product) => product.id === id) || {}
-  const row = rowFor({ ...current, ...patch }, { id })
+  const nextOrder = patch.specs
+    ? nextSpecOrder(current.specOrder, current.specs, patch.specs)
+    : current.specOrder
+  const row = rowFor({ ...current, ...patch, ...(nextOrder ? { specOrder: nextOrder } : {}) }, { id })
 
   /* A save never moves a row. `productToRow` only emits `sort_order` when the
    * caller passes it explicitly (creation does; an edit does not), and this
@@ -976,12 +980,17 @@ export async function updateProduct(id, patch, options = {}) {
  * shows the new chips without a reload.
  */
 export async function updateProductSpecs(id, specs) {
-  const { error } = await requireClient().from('products').update({ specs }).eq('id', id)
+  const current = cache.find((product) => String(product.id) === String(id))
+  const specOrder = nextSpecOrder(current?.specOrder, current?.specs, specs)
+  const { error } = await requireClient()
+    .from('products')
+    .update({ specs, ...(specOrder && Object.keys(specOrder).length ? { spec_order: specOrder } : {}) })
+    .eq('id', id)
 
   if (error) throw new Error(error.message)
 
-  /* 只回填这一列 —— 导入一次可能改几十件，整行回传会把目录再下载一遍。 */
-  patchCachedRow(id, { specs })
+  /* 只回填这两列 —— 导入一次可能改几十件，整行回传会把目录再下载一遍。 */
+  patchCachedRow(id, { specs, specOrder })
   notify()
   return cache.find((product) => String(product.id) === String(id)) || null
 }

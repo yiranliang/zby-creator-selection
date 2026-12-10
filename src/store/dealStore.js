@@ -135,10 +135,35 @@ export async function updateDealSlot(id, patch) {
   await loadDealSlots({ silent: true })
 }
 
+/**
+ * 档期删掉后，商品行上的 sale_* / 折扣文案也要清 —— 编辑器读的是商品行，
+ * 只删 deals 会留下一个"已结束"的秒杀卡片。
+ */
+async function clearProductDealColumns(skus) {
+  const list = (Array.isArray(skus) ? skus : [skus]).map((sku) => String(sku ?? '').trim()).filter(Boolean)
+  if (!list.length) return
+  const { error } = await requireClient()
+    .from('products')
+    .update({
+      sale_start: null,
+      sale_end: null,
+      sale_price: null,
+      original_price: null,
+      discount_label: '',
+      sub_tag: '',
+      sub_badge_color: '',
+      is_campaign: false,
+    })
+    .in('sku', list)
+  if (error) throw new Error(error.message)
+}
+
 /** 删掉一条档期。 */
 export async function deleteDealSlot(id) {
+  const { data: row } = await requireClient().from('deals').select('sku').eq('id', id).maybeSingle()
   const { error } = await requireClient().from('deals').delete().eq('id', id)
   if (error) throw new Error(error.message)
+  if (row?.sku) await clearProductDealColumns([row.sku])
   await loadDealSlots({ silent: true })
 }
 
@@ -168,12 +193,19 @@ export async function deleteDealSlotsBySku(skus) {
 /** 批量删掉所有已经结束的档期（清理用）。返回删除条数。 */
 export async function deleteEndedDealSlots(now = Date.now()) {
   const cutoff = new Date(now).toISOString()
-  const { data, error } = await requireClient()
+  const client = requireClient()
+  const { data: ended, error: readError } = await client
     .from('deals')
-    .delete()
+    .select('id, sku')
     .lt('sale_end', cutoff)
-    .select('id')
+  if (readError) throw new Error(readError.message)
+
+  const { data, error } = await client.from('deals').delete().lt('sale_end', cutoff).select('id')
   if (error) throw new Error(error.message)
+
+  const skus = [...new Set((ended || []).map((row) => String(row.sku || '').trim()).filter(Boolean))]
+  if (skus.length) await clearProductDealColumns(skus)
+
   await loadDealSlots({ silent: true })
   return Array.isArray(data) ? data.length : 0
 }

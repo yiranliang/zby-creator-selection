@@ -405,7 +405,14 @@ export function generateCodeFromLines(ref, lines = []) {
 function listOf(product, type) {
   const raw = product?.specs?.[type]
   if (raw === undefined || raw === null) return []
-  return Array.isArray(raw) ? raw : [raw]
+  const display = Array.isArray(raw) ? raw.map(String) : [String(raw)]
+  /* 稳定顺序：后台重排显示数组时，码里的"第几个"仍按这份顺序取。 */
+  const canonical = product?.specOrder?.[type]
+  if (!Array.isArray(canonical) || !canonical.length) return display
+  const present = new Set(display)
+  const ordered = canonical.map(String).filter((name) => present.has(name))
+  for (const name of display) if (!ordered.includes(name)) ordered.push(name)
+  return ordered
 }
 
 /** How many variant combinations the product declares (min 1) */

@@ -26,6 +26,41 @@ import { PLACEHOLDER_IMAGE, normalizeVariantImages } from '../utils/variantImage
 import { normalizeSoldOut } from '../utils/soldOut.js'
 import { normaliseBadgeColor } from '../utils/badge.js'
 
+/**
+ * 计算下一次保存时的稳定顺序（spec_order）。
+ *
+ * 规则：
+ *  · 老名字还在 → 原地保留位置（改名视为同一位置：数量不变且各有一个未匹配时配对）；
+ *  · 新名字 → 追加到末尾；
+ *  · 已删除的名字 → 从顺序里去掉（位置不复用）。
+ */
+export function nextSpecOrder(previousOrder, previousSpecs, nextSpecs) {
+  const out = {}
+  const axes = Object.keys(nextSpecs || {})
+  for (const type of axes) {
+    const next = (Array.isArray(nextSpecs[type]) ? nextSpecs[type] : [nextSpecs[type]]).map(String)
+    const prev = (Array.isArray(previousSpecs?.[type]) ? previousSpecs[type] : previousSpecs?.[type] ? [previousSpecs[type]] : []).map(String)
+    const base = (Array.isArray(previousOrder?.[type]) && previousOrder[type].length ? previousOrder[type] : prev).map(String)
+
+    const kept = base.filter((name) => next.includes(name))
+    const missingOld = base.filter((name) => !next.includes(name))
+    const missingNew = next.filter((name) => !kept.includes(name))
+
+    /* 数量一致时，把"旧名消失 + 新名出现"视为改名，占同一个位置。 */
+    if (missingOld.length && missingOld.length === missingNew.length && base.length === next.length) {
+      const replaced = base.map((name) => {
+        const at = missingOld.indexOf(name)
+        return at >= 0 ? missingNew[at] : name
+      })
+      out[type] = replaced
+      continue
+    }
+
+    out[type] = [...kept, ...missingNew]
+  }
+  return out
+}
+
 export const UNCATEGORISED = 'Uncategorised'
 
 /** Flash-sale fields, product shape. Order = the column order in 09-deal.sql. */
@@ -57,6 +92,7 @@ function shared(product) {
     name: product?.name || 'Untitled product',
     category: product?.category || UNCATEGORISED,
     image: product?.image || PLACEHOLDER_IMAGE,
+    ...(product?.specOrder && Object.keys(product.specOrder).length ? { spec_order: product.specOrder } : {}),
     tag: product?.tag || '',
     specs: normalizeSpecs(product?.specs),
   }
@@ -193,6 +229,7 @@ export function rowToProduct(row) {
     isHoliday: row.is_holiday === true,
       brandId: row.brand_id,
       categoryPins: row.category_pins,
+    specOrder: row.spec_order || {},
       /* 13-*.sql。没跑过迁移的库读回来是 `undefined` → `false`（常规秒杀），
        * 正好等于拆分之前的行为：所有秒杀都在同一个 Tab 里。 */
       isCampaign: row.is_campaign === true,
