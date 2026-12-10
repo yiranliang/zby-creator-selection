@@ -3689,12 +3689,9 @@ function ImportPreviewDialog({
             <p className="text-[13px] font-semibold text-red-800">
               表格里有 {plan.brandConflicts.length} 行写了别的品牌，已拒绝导入
             </p>
-            <p className="mt-1 text-[12px] leading-relaxed text-red-700/85">
-              {plan.brandConflicts
-                .slice(0, 5)
-                .map((entry) => `${entry.sku}（表格写 ${entry.brand}，当前是 ${entry.expected}）`)
-                .join('；')}
-              {plan.brandConflicts.length > 5 ? ' …' : ''}
+            {/* 只列货号，全部列出：截断成前 5 个 + 省略号，运营还得挨个去表格里找。 */}
+            <p className="mt-1 break-words text-[12px] leading-relaxed text-red-700/85">
+              {plan.brandConflicts.map((entry) => entry.sku).join('、')}
             </p>
             <p className="mt-1 text-[12px] text-red-700/70">
               请把表格里的品牌列改成当前品牌，或到对应品牌的品牌大厅里导入。
