@@ -3699,6 +3699,22 @@ function ImportPreviewDialog({
           </div>
         )}
 
+        {plan.duplicateAsins?.length > 0 && (
+          <div className="mt-3 rounded-xl bg-red-50 px-3.5 py-3 ring-1 ring-red-300/70">
+            <p className="text-[13px] font-semibold text-red-800">
+              有 {plan.duplicateAsins.length} 个 ASIN 被多个变体共用，已拒绝导入
+            </p>
+            <p className="mt-1 break-words text-[12px] leading-relaxed text-red-700/85">
+              {plan.duplicateAsins
+                .map((entry) => `${entry.sku} · ${entry.asin} → ${entry.keys.join(' / ')}`)
+                .join('；')}
+            </p>
+            <p className="mt-1 text-[12px] text-red-700/70">
+              一个 ASIN 只能对应一个颜色+尺码：检查表格里是否漏填 ASIN，或合并单元格把颜色/尺码串到了上一行。
+            </p>
+          </div>
+        )}
+
         {plan.unknownBrands?.length > 0 && (
           <div className="mt-3 rounded-xl bg-amber-50 px-3.5 py-2.5 ring-1 ring-amber-200/60">
             <p className="text-[12px] leading-relaxed text-amber-900/85">
@@ -3814,7 +3830,7 @@ function ImportPreviewDialog({
           <button
             type="button"
             onClick={onConfirm}
-            disabled={busy || nothingToWrite || brandMissing || plan.brandConflicts?.length > 0}
+            disabled={busy || nothingToWrite || brandMissing || (plan.brandConflicts?.length > 0 || plan.duplicateAsins?.length > 0)}
             className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-accent py-2.5 text-[12.5px] font-medium text-white shadow-lg shadow-accent/20 transition hover:bg-accent-dark active:scale-[0.98] disabled:opacity-50 disabled:shadow-none"
           >
             {busy ? '导入中…' : '确认导入'}

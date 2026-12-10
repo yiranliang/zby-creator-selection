@@ -378,6 +378,21 @@ export function planImport({
     asinWrites.push({ sku, variants: merged.merged, ...merged })
   }
 
+  /* 同一货号里一个 ASIN 只能对应一个"颜色|尺码"；共用一定来自漏填/解析错位。 */
+  const duplicateAsins = []
+  for (const write of asinWrites) {
+    const byAsin = new Map()
+    for (const [key, asin] of Object.entries(write.variants || {})) {
+      const value = String(asin || '').trim()
+      if (!value) continue
+      if (!byAsin.has(value)) byAsin.set(value, [])
+      byAsin.get(value).push(key)
+    }
+    for (const [asin, keys] of byAsin) {
+      if (keys.length > 1) duplicateAsins.push({ sku: write.sku, asin, keys })
+    }
+  }
+
   const createdSkus = new Set(create.map((row) => row.sku))
   const details = Object.entries(bySku).map(([sku, variants]) => {
     const keys = Object.keys(variants)
@@ -418,6 +433,7 @@ export function planImport({
     create,
     update: updates,
     asinWrites,
+    duplicateAsins,
     bySku,
     details,
     variantsWithoutAsin,

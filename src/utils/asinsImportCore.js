@@ -723,8 +723,27 @@ export function readStaircase(grid, { headerRow = findHeaderRow(grid) } = {}) {
         continue
       }
       if (!current) continue
-      if (index === 2) current.colour = cell
-      else if (index === 3) current.size = cell
+      if (index === 2 || index === 3) {
+        /* 上一个 ASIN 已有完整颜色+尺码，又来新的颜色/尺码却没 ASIN：
+         * 这是下一行漏填，不能挂到旧 ASIN 上（否则一个 ASIN 对应两个变体）。 */
+        if (current && current.colour && current.size) {
+          flush()
+          current = {
+            row: i + 1,
+            sku,
+            asin: '',
+            asinRaw: '',
+            asinValid: false,
+            colour: '',
+            size: '',
+            image: '',
+            title: '',
+            brand: '',
+          }
+        }
+        if (index === 2) current.colour = cell
+        else current.size = cell
+      }
       else if (index === 4 && /^https?:\/\//i.test(cell)) current.image = cell
       else if (index === 5) current.title = cell
       else if (index === 6) current.brand = cell
