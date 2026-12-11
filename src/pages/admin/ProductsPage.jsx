@@ -3773,7 +3773,7 @@ function ImportPreviewDialog({
               ))}
             </div>
           </div>
-        )}}
+        )}
 
         {plan.unknownBrands?.length > 0 && (
           <div className="mt-3 rounded-xl bg-amber-50 px-3.5 py-2.5 ring-1 ring-amber-200/60">
