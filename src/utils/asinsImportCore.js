@@ -808,9 +808,11 @@ export function readSheet(grid, { allowMissingAsin = true, layout } = {}) {
     /* 图片只在「合并单元格的续行」里继承：这一行没有自己的货号，才沿用上一行。
    * 有货号但图片列写 '-' / 空，就是这个颜色确实没给图 —— 不能拿上一行的图，
    * 否则会串到别的颜色（粉色变成上一行的白色/蓝色）。 */
-  const image = rowImage || (!cells[0] && hasVariantData ? lastImage : '')
+  /* 图片不继承：每行只认自己的链接；颜色图在聚合时取该颜色第一个非空链接。 */
+  const image = rowImage
     /* 标题也只给合并单元格的续行继承：有货号但标题空，就保留空。 */
-    const title = rowTitle || (!cells[0] && hasVariantData ? lastTitle : '')
+    /* 标题为空（合并单元格常见）就用货号，不再沿用上一行。 */
+    const title = rowTitle || skuCell
     if (cells[0]) lastSku = cells[0]
     if (rowImage) lastImage = rowImage
     if (rowTitle) lastTitle = rowTitle

@@ -41,7 +41,7 @@ console.log('\n[1] 4 列平铺')
   const parsed = readSheet(grid)
   check('识别为平铺', parsed.layout, 'tabular')
   check('两条记录都读出来（去重留给后面）', parsed.records.length, 2)
-  check('没有图片/标题时是空串', [parsed.records[0].image, parsed.records[0].title], ['', ''])
+  check('没有图片时是空串；标题空则回填货号', [parsed.records[0].image, parsed.records[0].title], ['', 'C8P408'])
 }
 
 /* ── 2. 6 列平铺 ── */
