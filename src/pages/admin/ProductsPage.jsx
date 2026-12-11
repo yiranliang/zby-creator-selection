@@ -2316,6 +2316,16 @@ export default function ProductsPage() {
           onClick={() => setBatchBrandOpen(true)}
           className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70"
         >批量改品牌</button>
+        <button
+          type="button"
+          onClick={() => handleBulkFreeOnly(true)}
+          className="rounded-full bg-red-50 px-2.5 py-1 text-[12px] font-medium text-red-700 transition hover:bg-red-100"
+        >仅免费合作</button>
+        <button
+          type="button"
+          onClick={() => handleBulkFreeOnly(false)}
+          className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70"
+        >取消仅免费</button>
             <button
               type="button"
               onClick={() => setConfirmBulkDelete(true)}
