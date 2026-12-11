@@ -2,6 +2,11 @@ import { useEffect, useState } from 'react'
 import { useBrands } from '../hooks/useBrands.js'
 import { useSelection } from '../hooks/useSelection.js'
 import { loadProductRows } from '../store/productStore.js'
+import CodeModal from '../components/CodeModal.jsx'
+import { generateCodeFromLines, saveRecord } from '../utils/code.js'
+import { getInfluencerRef } from '../utils/storage.js'
+import { isTeaser } from '../utils/teaser.js'
+import { isComplete } from '../utils/lines.js'
 import { loadBrands } from '../store/brandStore.js'
 import { withBrandParam } from '../utils/brand.js'
 import { editorialFor } from '../data/brandEditorial.js'
@@ -21,6 +26,22 @@ export default function BrandHome() {
   const [cartOpen, setCartOpen] = useState(false)
   const [cartProducts, setCartProducts] = useState({})
   const [removed, setRemoved] = useState(0)
+  const [codeModal, setCodeModal] = useState(null)
+
+  const handleGenerate = () => {
+    const payloadLines = cartLines
+      .filter((line) => {
+        const product = cartProducts[String(line.productId)]
+        return product && !isTeaser(product) && isComplete(product, line.specs)
+      })
+      .map((line) => ({ productId: line.productId, qty: line.qty, specs: line.specs }))
+
+    if (!payloadLines.length) return
+    const { code, payload } = generateCodeFromLines(getInfluencerRef(), payloadLines)
+    saveRecord({ code, ref: getInfluencerRef(), styles: cartLines.length, units: totalUnits, ts: payload.ts })
+    setCartOpen(false)
+    setCodeModal({ code, styles: cartLines.length, units: totalUnits })
+  }
 
   /* 打开购物车时校验：商品已被删除的行自动移除并提示。 */
   useEffect(() => {
@@ -290,10 +311,28 @@ export default function BrandHome() {
             <div className="mt-3 flex items-center justify-between">
               <button type="button" onClick={() => { clearAll(); setRemoved(0) }} className="text-[11.5px] text-charcoal/60">Clear all</button>
               <span className="text-[12px] font-medium text-charcoal">{totalUnits} items</span>
+
+              <button
+                type="button"
+                onClick={handleGenerate}
+                className="mt-2 w-full rounded-full bg-accent py-3 text-[13px] font-medium text-white"
+              >
+                Generate my code
+              </button>
             </div>
           </aside>
         </div>
       )}
+
+    {codeModal && (
+      <CodeModal
+        open
+        code={codeModal.code}
+        totalStyles={codeModal.styles}
+        totalUnits={codeModal.units}
+        onClose={() => setCodeModal(null)}
+      />
+    )}
 
     </div>
   )
