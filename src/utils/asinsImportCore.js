@@ -809,7 +809,8 @@ export function readSheet(grid, { allowMissingAsin = true, layout } = {}) {
    * 有货号但图片列写 '-' / 空，就是这个颜色确实没给图 —— 不能拿上一行的图，
    * 否则会串到别的颜色（粉色变成上一行的白色/蓝色）。 */
   const image = rowImage || (!cells[0] && hasVariantData ? lastImage : '')
-    const title = rowTitle || (hasVariantData ? lastTitle : '')
+    /* 标题也只给合并单元格的续行继承：有货号但标题空，就保留空。 */
+    const title = rowTitle || (!cells[0] && hasVariantData ? lastTitle : '')
     if (cells[0]) lastSku = cells[0]
     if (rowImage) lastImage = rowImage
     if (rowTitle) lastTitle = rowTitle
