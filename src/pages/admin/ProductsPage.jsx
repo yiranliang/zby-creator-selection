@@ -1314,12 +1314,17 @@ export default function ProductsPage() {
     if (!trimmed) return
     try {
       const added = await addCategory(trimmed)
-      if (!added) {
+      /* 分类可能早就存在、只是还没分组：这时不能再报"已存在"就结束，
+       * 要把它挪进当前分组。 */
+      if (group) await setCategoryGroup(trimmed, group)
+      if (!added && !group) {
         showToast?.(`列表里已经有「${trimmed}」了`, 'error')
         return
       }
-      if (group) await setCategoryGroup(trimmed, group)
-      showToast?.(`已添加「${trimmed}」`, 'success')
+      showToast?.(
+        added ? `已添加「${trimmed}」` : `「${trimmed}」已归入分组`,
+        'success',
+      )
     } catch (err) {
       showToast?.(err.message, 'error')
     }
