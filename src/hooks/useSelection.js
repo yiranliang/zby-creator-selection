@@ -87,7 +87,7 @@ export function useSelection(cap = MAX_CART_ITEMS) {
     setLines((prev) => {
       if (!prev.length) return prev
       const byId = new Map(products.map((product) => [String(product.id), product]))
-      const { lines: next } = reconcileLines(prev, byId)
+      const { lines: next } = reconcileLines(prev, byId, { keepUnknown: true })
       const same =
         next.length === prev.length && next.every((line, i) => line === prev[i])
       return same ? prev : next

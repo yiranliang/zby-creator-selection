@@ -268,7 +268,7 @@ export function countsOf(lines) {
  * exists. Returns the original array when nothing changed so React can skip the
  * re-render, and reports what was dropped so the UI can explain itself.
  */
-export function reconcileLines(lines, productsById) {
+export function reconcileLines(lines, productsById, { keepUnknown = false } = {}) {
   const kept = []
   const dropped = []
 
@@ -278,7 +278,10 @@ export function reconcileLines(lines, productsById) {
       : productsById?.[line.productId]
 
     if (!product) {
-      dropped.push({ ...line, reason: 'product' })
+      /* 跨品牌购物车：这一行只是不在当前页面的品牌范围里，不是被删了。
+       * 保留它；真正的删除校验在打开购物车时做。 */
+      if (keepUnknown) kept.push(line)
+      else dropped.push({ ...line, reason: 'product' })
       continue
     }
 

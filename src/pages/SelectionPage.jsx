@@ -966,7 +966,18 @@ const visibleProducts = pageRows
   /* ── cart lines for the preview drawer ──
    * 索引只有 id/名称/价格这类轻字段，**没有图片**；缩略图必须用完整行数据。 */
   const cartProductIds = useMemo(() => lines.map((line) => line.productId), [lines])
-  const { rows: cartRows } = useProductRows(cartProductIds)
+  const { rows: cartRows, loading: cartRowsLoading } = useProductRows(cartProductIds)
+
+  /* 打开购物车时校验：商品被删除的行自动移除并提示（跨品牌购物车也要清）。 */
+  useEffect(() => {
+    if (!cartOpen || cartRowsLoading || !lines.length) return
+    const known = new Set((cartRows || []).map((row) => String(row.id)))
+    const gone = lines.filter((line) => !known.has(String(line.productId)))
+    if (!gone.length) return
+    for (const line of gone) remove(line.key)
+    showToast?.(`${gone.length} item(s) are no longer available and were removed from your selection`, "default", 4000)
+  }, [cartOpen, cartRowsLoading, cartRows, lines, remove, showToast])
+
   const cartRowById = useMemo(
     () => new Map((cartRows || []).map((row) => [String(row.id), row])),
     [cartRows],

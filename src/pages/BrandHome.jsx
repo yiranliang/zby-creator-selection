@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useBrands } from '../hooks/useBrands.js'
+import { useSelection } from '../hooks/useSelection.js'
+import { loadProductRows } from '../store/productStore.js'
 import { loadBrands } from '../store/brandStore.js'
 import { withBrandParam } from '../utils/brand.js'
 import { editorialFor } from '../data/brandEditorial.js'
@@ -15,6 +17,33 @@ import StaffAccess from '../components/StaffAccess.jsx'
 export default function BrandHome() {
   const { brands, status } = useBrands()
   const [retrying, setRetrying] = useState(false)
+  const { lines: cartLines, totalUnits, increment, decrement, remove, clearAll } = useSelection(null)
+  const [cartOpen, setCartOpen] = useState(false)
+  const [cartProducts, setCartProducts] = useState({})
+  const [removed, setRemoved] = useState(0)
+
+  /* 打开购物车时校验：商品已被删除的行自动移除并提示。 */
+  useEffect(() => {
+    if (!cartOpen || !cartLines.length) return
+    let alive = true
+    const ids = [...new Set(cartLines.map((line) => String(line.productId)))]
+    loadProductRows(ids)
+      .then((rows) => {
+        if (!alive) return
+        const map = {}
+        for (const product of rows) map[String(product.id)] = product
+        setCartProducts(map)
+        const gone = cartLines.filter((line) => !map[String(line.productId)])
+        if (gone.length) {
+          for (const line of gone) remove(line.key)
+          setRemoved(gone.length)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [cartOpen, cartLines, remove])
 
   useEffect(() => {
     if (brands.length || status === 'ready') return
@@ -213,3 +242,59 @@ export default function BrandHome() {
     </div>
   )
 }
+
+      {totalUnits > 0 && (
+        <button
+          type="button"
+          onClick={() => { setCartOpen(true); setRemoved(0) }}
+          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-charcoal px-4 py-3 text-[12px] font-medium text-cream shadow-xl"
+          aria-label="Open selection"
+        >
+          Your selection
+          <span className="rounded-full bg-cream/20 px-2 py-0.5 tabular-nums">{totalUnits}</span>
+        </button>
+      )}
+
+      {cartOpen && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-charcoal/30 backdrop-blur-sm" onClick={() => setCartOpen(false)}>
+          <aside className="flex h-full w-full max-w-md flex-col bg-cream p-5" onClick={(event) => event.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <h2 className="text-[15px] font-semibold text-charcoal">Your selection</h2>
+              <button type="button" onClick={() => setCartOpen(false)} className="text-[12px] text-charcoal/60">Close</button>
+            </div>
+            {removed > 0 && (
+              <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-[11.5px] text-amber-900">
+                {removed} item(s) are no longer available and were removed.
+              </p>
+            )}
+            <div className="mt-3 flex-1 space-y-2 overflow-y-auto">
+              {cartLines.map((line) => {
+                const product = cartProducts[String(line.productId)]
+                return (
+                  <div key={line.key} className="flex items-center gap-3 rounded-xl bg-white p-3">
+                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-cream-dark">
+                      {product?.image && <img src={product.image} alt="" className="h-full w-full object-contain" />}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[12.5px] font-medium text-charcoal">{product?.name || line.productId}</p>
+                      <p className="text-[11px] text-charcoal/55">
+                        {Object.values(line.specs || {}).filter(Boolean).join(" / ")}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button type="button" onClick={() => decrement(line.key)} className="h-6 w-6 rounded-full bg-cream-dark text-[12px]">−</button>
+                      <span className="w-5 text-center text-[12px] tabular-nums">{line.qty}</span>
+                      <button type="button" onClick={() => increment(line.key)} className="h-6 w-6 rounded-full bg-cream-dark text-[12px]">+</button>
+                    </div>
+                    <button type="button" onClick={() => remove(line.key)} className="text-[11px] text-red-500">Remove</button>
+                  </div>
+                )
+              })}
+            </div>
+            <div className="mt-3 flex items-center justify-between">
+              <button type="button" onClick={() => { clearAll(); setRemoved(0) }} className="text-[11.5px] text-charcoal/60">Clear all</button>
+              <span className="text-[12px] font-medium text-charcoal">{totalUnits} items</span>
+            </div>
+          </aside>
+        </div>
+      )}
