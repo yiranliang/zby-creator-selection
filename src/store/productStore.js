@@ -428,6 +428,13 @@ function withMemberships(product) {
   return { ...product, categories: unique }
 }
 
+/** 批量的"同时归类/取消归类"写完成员表后，把成员缓存与商品缓存一起刷新。 */
+async function refreshMembershipCache() {
+  membershipsLoaded = false
+  await loadCategoryMembers()
+  cache = cache.map((product) => withMemberships(product))
+}
+
 async function loadCategoryMembers() {
   if (membershipsLoaded) return membershipsById
   try {
@@ -1537,15 +1544,7 @@ export async function setProductsExtraCategory(ids, category, action = 'add') {
     if (error) throw new Error(error.message)
 
     const target = new Set(list)
-    cache = cache.map((product) => {
-      if (!target.has(String(product.id))) return product
-      const all = (product.categories || []).filter((item) => item !== name)
-      const primary = String(product.category || '').trim()
-      const kept = all.filter((item) => item && item !== primary)
-      if (kept.length) return { ...product, categories: [primary, ...kept] }
-      const { categories: _dropped, ...rest } = product
-      return rest
-    })
+  await refreshMembershipCache()
     notify()
     return Array.isArray(removed) ? removed.length : 0
   }
@@ -1601,12 +1600,7 @@ export async function setProductsExtraCategory(ids, category, action = 'add') {
   }
 
   const target = new Set(list)
-  cache = cache.map((product) => {
-    if (!target.has(String(product.id))) return product
-    const primary = String(product.category || '').trim()
-    const all = [...new Set([primary, ...(product.categories || []), name].filter(Boolean))]
-    return { ...product, categories: all }
-  })
+  await refreshMembershipCache()
   notify()
   return missing.length
 }
