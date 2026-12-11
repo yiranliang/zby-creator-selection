@@ -559,7 +559,7 @@ export default function ProductsPage() {
   }, [shown])
   useEffect(() => {
     setListLimit(120)
-  }, [products, category, query, hiddenOnly, visibleOnly, missingAsinOnly, tagView])
+  }, [brandId, category, query, hiddenOnly, visibleOnly, missingAsinOnly, tagView])
 
   /* The pasted 货号, parsed once per keystroke. `filterProducts` parses the same
    * string internally — that is the whole rule in one place — and this copy
