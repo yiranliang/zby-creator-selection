@@ -139,6 +139,8 @@ export default function App() {
           }
         />
       </Route>
+      {/* 旧的错误链接（例如 ?brand=fs#/&from=all）匹配不到路由，回首页而不是空白 */}
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
 }

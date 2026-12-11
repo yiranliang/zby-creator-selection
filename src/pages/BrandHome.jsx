@@ -135,7 +135,11 @@ export default function BrandHome() {
                   typeof window === 'undefined' ? '/' : window.location.href,
                   [brand.id],
                 )
-                const href = `${base}${base.includes('?') ? '&' : '?'}from=all`
+                /* from=all 必须写进 search，不能拼在 hash 后面：
+                 * 否则生成 ?brand=fs#/&from=all，路由匹配不到，整页空白。 */
+                const url = new URL(base)
+                url.searchParams.set('from', 'all')
+                const href = url.toString()
 
                 return (
                   <li
