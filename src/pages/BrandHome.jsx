@@ -239,10 +239,6 @@ export default function BrandHome() {
           <StaffAccess />
         </div>
       </footer>
-    </div>
-  )
-}
-
       {totalUnits > 0 && (
         <button
           type="button"
@@ -298,3 +294,7 @@ export default function BrandHome() {
           </aside>
         </div>
       )}
+
+    </div>
+  )
+}
