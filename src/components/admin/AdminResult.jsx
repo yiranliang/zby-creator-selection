@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { Download, Copy, Check, ArrowLeft, Barcode, AlertCircle } from '../icons.jsx'
+import { Copy, Check, ArrowLeft, Barcode, AlertCircle } from '../icons.jsx'
 import ProductImage from '../ProductImage.jsx'
 import { t } from '../../i18n/admin.js'
 import { brandName } from '../../store/brandStore.js'
 import {
-  exportToCSV,
   copyToClipboard,
   collectAsins,
   asinsToText,
@@ -25,6 +24,7 @@ import {
 export default function AdminResult({ result, code, onReset, showToast }) {
   const [copied, setCopied] = useState(false)
   const [copiedAsins, setCopiedAsins] = useState(false)
+  const [copiedPaid, setCopiedPaid] = useState(false)
   const [copiedSkus, setCopiedSkus] = useState(false)
 
   /* Every ASIN in this selection, in code order, deduped, blanks dropped.
@@ -43,32 +43,6 @@ export default function AdminResult({ result, code, onReset, showToast }) {
     : 'Unknown'
 
   const missingCount = result.missing?.length || 0
-
-  /** CSV rows — one line per variant line, with the exact ASIN for that combo */
-  const handleExportCSV = () => {
-    const rows = result.items.map((item, i) => ({
-      No: i + 1,
-      品牌: brandName(item.brandId) || '未知品牌',
-      货号: item.sku || '',
-      ASIN: item.asin || '',
-      Product: item.name,
-      Category: item.category || '',
-      Options: item.specText,
-      Qty: item.qty,
-      'Product ID': item.id,
-      Status: item.missing
-        ? '已下架商品'
-        : item.hidden
-          ? 'Hidden — not on the storefront'
-          : item.asin
-            ? ''
-            : 'No matching ASIN',
-    }))
-    const safeRef = (result.ref || 'guest').replace(/[^a-zA-Z0-9]/g, '')
-    const date = result.createdAt ? result.createdAt.slice(0, 10) : 'export'
-    exportToCSV(`selection_${safeRef}_${date}.csv`, rows)
-    showToast?.('CSV downloaded', 'success')
-  }
 
   /** One summary line, shared by the header pill and the plain-text export */
   const summary = (() => {
@@ -150,6 +124,23 @@ export default function AdminResult({ result, code, onReset, showToast }) {
     }
   }
 
+  const freeItems = result.items.filter((item) => item.freeOnly)
+  const paidAsins = result.items
+    .filter((item) => !item.freeOnly && item.asin)
+    .map((item) => item.asin)
+
+  const handleCopyPaidAsins = async () => {
+    if (!paidAsins.length) return
+    const ok = await copyToClipboard(paidAsins.join('\n'))
+    if (ok) {
+      setCopiedPaid(true)
+      showToast?.(`${paidAsins.length} paid ASINs copied`, 'success')
+      setTimeout(() => setCopiedPaid(false), 2000)
+    } else {
+      showToast?.('Copy failed — please select manually', 'error')
+    }
+  }
+
   return (
     <div className="w-full animate-fade-in">
       {/* Summary */}
@@ -197,6 +188,15 @@ export default function AdminResult({ result, code, onReset, showToast }) {
         </div>
       )}
 
+      {freeItems.length > 0 && (
+        <div className="mt-3 flex items-start gap-2 rounded-2xl bg-red-50 px-3.5 py-3 ring-1 ring-red-200/70">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+          <p className="text-[12px] leading-relaxed text-red-800">
+            有 {freeItems.length} 件商品仅限免费合作，不能按付费/佣金沟通。
+          </p>
+        </div>
+      )}
+
       {/* Lines */}
       <div className="mt-4 grid grid-cols-1 gap-2 lg:grid-cols-2">
         {result.items.map((item, i) => {
@@ -239,7 +239,12 @@ export default function AdminResult({ result, code, onReset, showToast }) {
                 )}
                 {/* v7 stores option positions: if the colour/size list moved,
                     this line's variant is a guess we refuse to make. */}
-                {item.variantUncertain && (
+                {item.freeOnly && (
+              <span className="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-[9.5px] font-medium text-red-700">
+                仅免费
+              </span>
+            )}
+            {item.variantUncertain && (
                   <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[9.5px] font-medium text-amber-800">
                     请核对颜色尺码
                   </span>
@@ -283,14 +288,6 @@ export default function AdminResult({ result, code, onReset, showToast }) {
       <div className="mt-5 grid grid-cols-2 gap-2.5">
         <button
           type="button"
-          onClick={handleExportCSV}
-          className="flex items-center justify-center gap-2 rounded-full bg-charcoal py-3 text-[13px] font-medium text-white transition active:scale-[0.98]"
-        >
-          <Download className="h-4 w-4" />
-          {t('Export CSV')}
-        </button>
-        <button
-          type="button"
           onClick={handleCopyAsins}
           disabled={!asins.length}
           title={
@@ -309,7 +306,28 @@ export default function AdminResult({ result, code, onReset, showToast }) {
           {copiedAsins ? <Check className="h-4 w-4" /> : <Barcode className="h-4 w-4" />}
           {!asins.length ? '没有可复制的 ASIN' : copiedAsins ? '已复制' : '复制全部 ASIN'}
         </button>
-      </div>
+      
+        <button
+          type="button"
+          onClick={handleCopyPaidAsins}
+          disabled={!paidAsins.length}
+          title={
+            paidAsins.length
+              ? 'Copy ASINs of paid styles only (free-only styles excluded)'
+              : 'This selection has no paid ASINs'
+          }
+          className={`flex items-center justify-center gap-2 rounded-full py-3 text-[13px] font-medium transition active:scale-[0.99] ${
+            !paidAsins.length
+              ? 'cursor-not-allowed bg-white text-charcoal/40 ring-1 ring-charcoal/[0.07]'
+              : copiedPaid
+                ? 'bg-emerald-600 text-white'
+                : 'bg-white text-charcoal ring-1 ring-charcoal/10 hover:ring-charcoal/25'
+          }`}
+        >
+          {copiedPaid ? <Check className="h-4 w-4" /> : <Barcode className="h-4 w-4" />}
+          {!paidAsins.length ? '无付费 ASIN 可复制' : copiedPaid ? '已复制' : '复制除免费 ASIN'}
+        </button>
+</div>
 
       <div className="mt-2.5 grid grid-cols-2 gap-2.5">
         <button

@@ -126,6 +126,8 @@ const OPTIONAL_COLUMNS = [
   ...SUB_BADGE_COLUMNS,
   'deal_priority',
   'category_pins',
+  'spec_order',
+  'free_only',
   'brand_id',
   PHOTO_COUNT_COLUMN,
 ]
@@ -562,6 +564,7 @@ function rowFor(product, options) {
   if (!teaserColumnAvailable) delete row.is_teaser
   if (!holidayColumnAvailable) delete row.is_holiday
   if (!campaignColumnAvailable) delete row.is_campaign
+  if (missingColumns.has('free_only')) delete row.free_only
   if (missingColumns.has('spec_order')) delete row.spec_order
   if (missingColumns.has('sold_out_variants')) delete row.sold_out_variants
   for (const column of DEAL_COLUMNS) if (missingColumns.has(column)) delete row[column]
@@ -1459,6 +1462,21 @@ export async function setProductBrand(id, brandId) {
 }
 
 /** 批量改品牌：一条 UPDATE + 缓存逐行补丁。 */
+/** 批量标记/取消「仅免费合作」。只写一列，不碰规格与 ASIN。 */
+export async function setProductsFreeOnly(ids, value = true) {
+  const list = (Array.isArray(ids) ? ids : [ids]).map(String).filter(Boolean)
+  if (!list.length) return 0
+  const flag = Boolean(value)
+  const { error } = await requireClient().from('products').update({ free_only: flag }).in('id', list)
+  if (error) throw new Error(error.message)
+  const target = new Set(list)
+  cache = cache.map((product) =>
+    target.has(String(product.id)) ? { ...product, freeOnly: flag } : product,
+  )
+  notify()
+  return list.length
+}
+
 export async function setProductsBrand(ids, brandId) {
   const list = (Array.isArray(ids) ? ids : []).filter(Boolean)
   if (!list.length) return 0

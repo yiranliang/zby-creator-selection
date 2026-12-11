@@ -230,6 +230,7 @@ export function rowToProduct(row) {
       brandId: row.brand_id,
       categoryPins: row.category_pins,
     specOrder: row.spec_order || {},
+    freeOnly: row.free_only === true,
       /* 13-*.sql。没跑过迁移的库读回来是 `undefined` → `false`（常规秒杀），
        * 正好等于拆分之前的行为：所有秒杀都在同一个 Tab 里。 */
       isCampaign: row.is_campaign === true,
@@ -277,6 +278,7 @@ export function productToRow(product, { id, sortOrder } = {}) {
     variant_images: normalizeVariantImages(product?.variantImages) || {},
     sold_out_variants: normalizeSoldOut(product?.soldOutVariants),
     hidden: product?.hidden === true,
+    free_only: product?.freeOnly === true,
     tag: product?.tag || '',
     /* `null`, not '': the column is nullable and "no colour" is the absence of a
      * value. Writing '' would also work, but then two representations of the same

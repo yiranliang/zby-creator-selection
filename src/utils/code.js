@@ -1020,6 +1020,7 @@ function decodeCompact(parts, { checksumBody } = {}) {
       specs,
       specText: specTextOf(specs),
       hidden: Boolean(hit.product.hidden),
+      freeOnly: Boolean(hit.product.freeOnly),
       found: true,
       missing: false,
       variantUncertain: variantLost,

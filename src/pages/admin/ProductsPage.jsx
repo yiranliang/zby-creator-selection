@@ -28,6 +28,7 @@ import {
   deleteProducts,
   setProductsHidden,
   setProductsBrand,
+  setProductsFreeOnly,
   setProductsBadge,
   setProductsDeals,
   clearProductsDeals,
@@ -1156,6 +1157,22 @@ export default function ProductsPage() {
     }
   }
 
+
+  const handleBulkFreeOnly = async (value) => {
+    const ids = selectedProducts.map((product) => product.id)
+    if (!ids.length) return
+    try {
+      const count = await setProductsFreeOnly(ids, value)
+      showToast?.(
+        value ? `已把 ${count} 件商品标记为仅免费合作` : `已取消 ${count} 件商品的仅免费标记`,
+        'success',
+        3000,
+      )
+      clearSelection()
+    } catch (error) {
+      showToast?.(error.message, 'error', 6000)
+    }
+  }
 
   /** 改前台 Tab 名。空输入 = 恢复默认（规整函数负责这件事）。 */
   const handleSaveTabLabel = async () => {
