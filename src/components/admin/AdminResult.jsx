@@ -192,7 +192,7 @@ export default function AdminResult({ result, code, onReset, showToast }) {
         <div className="mt-3 flex items-start gap-2 rounded-2xl bg-red-50 px-3.5 py-3 ring-1 ring-red-200/70">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
           <p className="text-[12px] leading-relaxed text-red-800">
-            有 {freeItems.length} 件商品仅限免费合作，不能按付费/佣金沟通。
+            有 {freeItems.length} 件商品仅限免费合作，请再次确认红人合作模式。
           </p>
         </div>
       )}
