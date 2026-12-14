@@ -2549,7 +2549,7 @@ export default function ProductsPage() {
 
                 <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px] text-charcoal-light">
                   <span className="shrink-0 rounded bg-cream-dark px-1.5 py-0.5 text-[10px] font-medium text-charcoal/70">
-                    {product.category}
+                    {product.groupName || '未分类'}
                   </span>
                   {/* 品牌控制台里不显示品牌标：这一页整体就是这个品牌。 */}
                   {!brandId && (
