@@ -542,34 +542,17 @@ export default function SiteNav({
           )}
         </div>
 
-        {NAV_CATEGORY_MENUS.map((entry, index) => {
-          const open = openGroupMenu === entry.id
-          return (
-            <div
-              key={entry.id}
-              className="relative"
-              style={{ order: 6 + index }}
-              onMouseEnter={() => setOpenGroupMenu(entry.id)}
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  select(`group:${entry.group.title}`)
-                  setOpenGroupMenu(null)
-                }}
-                aria-haspopup="true"
-                aria-expanded={open}
-                className={`inline-flex items-center gap-1 py-2 text-[13px] font-medium uppercase tracking-[0.08em] transition-colors ${
-                  open ? 'text-charcoal' : 'text-charcoal-light hover:text-charcoal'
-                }`}
-              >
-                {entry.label}
-                <span aria-hidden="true" className="text-[12px]">▾</span>
-              </button>
-
-            </div>
-          )
-        })}
+{NAV_CATEGORY_MENUS.map((entry, index) => (
+  <div key={entry.id} className="relative" style={{ order: 6 + index }}>
+    <button
+      type="button"
+      onClick={() => select(`group:${entry.group.title}`)}
+      className="inline-flex items-center py-2 text-[13px] font-medium uppercase tracking-[0.08em] text-charcoal-light transition hover:text-charcoal"
+    >
+      {entry.label}
+    </button>
+  </div>
+))}
 
         {/* 整行下拉：参考独立站的做法 —— 面板铺满宽度、下方压一层半透明遮罩 */}
         {openGroupMenu &&
