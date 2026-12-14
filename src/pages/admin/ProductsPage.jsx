@@ -3506,17 +3506,6 @@ function BatchBadgeDialog({ open, products, columnMissing, onClose, onApply, onC
             >
               清除全部标签
             </button>
-            <button
-              type="button"
-              onClick={handleClearCampaign}
-              disabled={clearing}
-              className="rounded-full bg-cream-dark px-3 py-1.5 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95 disabled:opacity-40"
-            >
-              清除大促标签
-            </button>
-            <span className="text-[10px] leading-snug text-charcoal-light/70">
-              大促标签是导入秒杀时自动写的，这里只用来兜底清理。
-            </span>
           </div>
         </div>
         {/* 预览用的就是前台那枚线框徽章：所见即所得。 */}
