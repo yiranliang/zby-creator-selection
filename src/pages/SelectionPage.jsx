@@ -846,11 +846,13 @@ const {
         category: 'All',
         query: deferredQuery,
         uncategorised: UNCATEGORISED,
-      }).filter((product) =>
-        (Array.isArray(product.categories) ? product.categories : [product.category]).some((name) =>
-          members.has(String(name)),
-        ),
-      )
+      }).filter((product) => {
+        /* 分组是商品的一级归属；未分组的老商品回退到分类映射。 */
+        const own = String(product.groupName || '').trim()
+        if (own) return own === title
+        const names = Array.isArray(product.categories) ? product.categories : [product.category]
+        return names.some((name) => members.has(String(name)))
+      })
     }
 
     /* New / Bestseller / Holiday Picks：纯前端标签过滤，不发请求。 */

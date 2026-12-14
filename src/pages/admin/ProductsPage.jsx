@@ -29,6 +29,7 @@ import {
   setProductsHidden,
   setProductsBrand,
   setProductsFreeOnly,
+  setProductsGroup,
   setProductsBadge,
   setProductsDeals,
   clearProductsDeals,
@@ -222,6 +223,8 @@ export default function ProductsPage() {
   const [batchBrandOpen, setBatchBrandOpen] = useState(false)
   const [batchBrandValue, setBatchBrandValue] = useState('')
   const [batchBrandBusy, setBatchBrandBusy] = useState(false)
+  const [batchGroupOpen, setBatchGroupOpen] = useState(false)
+  const [batchGroupValue, setBatchGroupValue] = useState('')
   const [bulkHolidayBusy, setBulkHolidayBusy] = useState(false)
 
   /* ── 轻列表 ──
@@ -1162,6 +1165,23 @@ export default function ProductsPage() {
     }
   }
 
+
+  const handleBatchGroup = async () => {
+    const target = String(batchGroupValue || '').trim()
+    if (!target) return
+    try {
+      const count = await setProductsGroup(
+        selectedProducts.map((product) => product.id),
+        target,
+      )
+      showToast?.('已把 ' + count + ' 件商品归到「' + target + '」', 'success', 3000)
+      setBatchGroupOpen(false)
+      setBatchGroupValue('')
+      clearSelection()
+    } catch (error) {
+      showToast?.('批量分组失败：' + error.message, 'error', 6000)
+    }
+  }
 
   const handleBulkFreeOnly = async (value) => {
     const ids = selectedProducts.map((product) => product.id)
@@ -2331,6 +2351,11 @@ export default function ProductsPage() {
         >批量改品牌</button>
         <button
           type="button"
+          onClick={() => setBatchGroupOpen(true)}
+          className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70"
+        >批量分组</button>
+        <button
+          type="button"
           onClick={() => handleBulkFreeOnly(true)}
           className="rounded-full bg-red-50 px-2.5 py-1 text-[12px] font-medium text-red-700 transition hover:bg-red-100"
         >仅免费合作</button>
@@ -2904,6 +2929,41 @@ export default function ProductsPage() {
       
         groups={groupedCategoryChoices}
         />
+
+      {batchGroupOpen && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-charcoal/30 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl">
+            <h2 className="text-base font-semibold tracking-tight text-charcoal">批量分组</h2>
+            <p className="mt-1 text-[12px] text-charcoal-light">
+              已选 {selectedProducts.length} 件商品，确认后归到目标分组。
+            </p>
+            <div className="mt-4">
+              <InlineSelect
+                value={batchGroupValue}
+                options={categoryGroupList.map((group) => ({ value: group, label: group }))}
+                placeholder="选择分组…"
+                ariaLabel="批量分组"
+                width="w-full"
+                align="left"
+                onChange={setBatchGroupValue}
+              />
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setBatchGroupOpen(false)}
+                className="rounded-full bg-cream-dark px-4 py-2 text-[12px] font-medium text-charcoal"
+              >取消</button>
+              <button
+                type="button"
+                disabled={!batchGroupValue}
+                onClick={handleBatchGroup}
+                className={'rounded-full px-4 py-2 text-[12px] font-medium text-white ' + (batchGroupValue ? 'bg-charcoal' : 'cursor-not-allowed bg-charcoal/30')}
+              >确认分组</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {batchBrandOpen && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-charcoal/30 p-4 backdrop-blur-sm">

@@ -27,11 +27,8 @@ import { groupShopCategories } from '../utils/shopGroups.js'
 /* 三个标签入口。节日那枚的名字来自 settings（`holiday_label`），换季时运营
  * 在后台改一次就够 —— 所以这里不能写死 "Holiday Picks"。 */
 function tagItemsOf(holidayLabel) {
-  return [
-    { value: TAG_VIEW.NEW, label: 'New' },
-    { value: TAG_VIEW.BESTSELLER, label: 'Bestseller' },
-    { value: TAG_VIEW.HOLIDAY, label: holidayLabel || HOLIDAY_TAB_DEFAULT_LABEL },
-  ]
+  /* NEW、BESTSELLER、AMAZON'S CHOICE 只做商品卡徽标，不进导航；导航只保留主题系列。 */
+  return [{ value: TAG_VIEW.HOLIDAY, label: holidayLabel || HOLIDAY_TAB_DEFAULT_LABEL }]
 }
 
 const BUCKET_OPTIONS = [{ id: 'all', label: 'All deals' }, ...DEAL_BUCKETS]

@@ -91,11 +91,11 @@ function shared(product) {
   const out = {
     name: product?.name || 'Untitled product',
     category: product?.category || UNCATEGORISED,
+    groupName: product?.groupName || '',
     image: product?.image || PLACEHOLDER_IMAGE,
     specOrder: product?.specOrder || {},
     tag: product?.tag || '',
     specs: normalizeSpecs(product?.specs),
-    spec_order: product?.specOrder || {},
   }
 
   /* Empty string = "no colour", which is what every consumer tests for. An
@@ -232,6 +232,7 @@ export function rowToProduct(row) {
     isHoliday: row.is_holiday === true,
       brandId: row.brand_id,
       categoryPins: row.category_pins,
+    groupName: row.group_name || '',
     specOrder: row.spec_order || {},
     freeOnly: row.free_only === true,
       /* 13-*.sql。没跑过迁移的库读回来是 `undefined` → `false`（常规秒杀），
@@ -276,8 +277,10 @@ export function productToRow(product, { id, sortOrder } = {}) {
     sku: product?.sku ? String(product.sku).trim() : null,
     name: product?.name || '',
     category: product?.category || UNCATEGORISED,
+    group_name: product?.groupName || '',
     image: product?.image || PLACEHOLDER_IMAGE,
     specs: normalizeSpecs(product?.specs),
+    spec_order: product?.specOrder || {},
     variant_images: normalizeVariantImages(product?.variantImages) || {},
     sold_out_variants: normalizeSoldOut(product?.soldOutVariants),
     hidden: product?.hidden === true,

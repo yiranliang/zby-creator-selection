@@ -128,6 +128,7 @@ const OPTIONAL_COLUMNS = [
   'category_pins',
   'spec_order',
   'free_only',
+  'group_name',
   'brand_id',
   PHOTO_COUNT_COLUMN,
 ]
@@ -565,6 +566,7 @@ function rowFor(product, options) {
   if (!holidayColumnAvailable) delete row.is_holiday
   if (!campaignColumnAvailable) delete row.is_campaign
   if (missingColumns.has('free_only')) delete row.free_only
+  if (missingColumns.has('group_name')) delete row.group_name
   if (missingColumns.has('spec_order')) delete row.spec_order
   if (missingColumns.has('sold_out_variants')) delete row.sold_out_variants
   for (const column of DEAL_COLUMNS) if (missingColumns.has(column)) delete row[column]
@@ -1463,6 +1465,21 @@ export async function setProductBrand(id, brandId) {
 
 /** 批量改品牌：一条 UPDATE + 缓存逐行补丁。 */
 /** 批量标记/取消「仅免费合作」。只写一列，不碰规格与 ASIN。 */
+/** 批量设置分组（只写 group_name，不动分类/规格/ASIN）。 */
+export async function setProductsGroup(ids, group) {
+  const list = (Array.isArray(ids) ? ids : [ids]).map(String).filter(Boolean)
+  const value = String(group || '').trim()
+  if (!list.length) return 0
+  const { error } = await requireClient().from('products').update({ group_name: value }).in('id', list)
+  if (error) throw new Error(error.message)
+  const target = new Set(list)
+  cache = cache.map((product) =>
+    target.has(String(product.id)) ? { ...product, groupName: value } : product,
+  )
+  notify()
+  return list.length
+}
+
 export async function setProductsFreeOnly(ids, value = true) {
   const list = (Array.isArray(ids) ? ids : [ids]).map(String).filter(Boolean)
   if (!list.length) return 0

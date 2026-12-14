@@ -752,6 +752,7 @@ export default function ProductEditor({
       sku,
       name: draft.name.trim() || sku,
       category: draft.category.trim() || UNCATEGORISED,
+      groupName: String(draft.groupName || '').trim(),
       /* 品牌：新建商品必须有（默认 sdms），已有商品可以改 —— 改错品牌和改错
        * 分类一样，是运营要能修的错。 */
       ...(String(draft.brandId || '').trim() ? { brandId: String(draft.brandId).trim() } : {}),
@@ -1315,7 +1316,22 @@ export default function ProductEditor({
 
                   </div>
 
-              <Field label="分类" hint="">
+              <Field label="分组" hint="商品只属于一个分组；分类已下线">
+          <InlineSelect
+            value={draft.groupName || ''}
+            options={[
+              { value: '', label: '未分组（只在 All 显示）' },
+              ...categoryGroupOrder.map((group) => ({ value: group, label: group })),
+            ]}
+            placeholder="选择分组…"
+            ariaLabel="分组"
+            width="w-full"
+            align="left"
+            onChange={(next) => patch('groupName', next)}
+          />
+        </Field>
+
+        <Field label="分类" hint="">
                 {newCategory ? (
                   <div className="flex items-center gap-1.5">
                     <input
@@ -2225,6 +2241,7 @@ function toDraft(product, lockedBrandId = '') {
     sku: product?.sku || '',
     name: product?.name || '',
     category: product?.category || UNCATEGORISED,
+    groupName: product?.groupName || '',
     /* 品牌：新建时默认 sdms（数据库也是这个默认值），已有商品带出自己的。 */
     brandId: lockedBrandId || product?.brandId || 'sdms',
     /* 额外分类归属（主分类之外）。存库在 product_categories 表。 */
