@@ -2274,7 +2274,7 @@ export default function ProductsPage() {
       )}
 
       {/* Select-all + bulk actions */}
-      <div className="mt-1 flex h-8 items-center justify-between gap-2 overflow-x-auto whitespace-nowrap border-b border-charcoal/15">
+      <div className="mt-1 flex h-8 items-center justify-between gap-2 overflow-visible whitespace-nowrap border-b border-charcoal/15">
         <label className="flex cursor-pointer select-none items-center gap-2 text-[12px] text-charcoal-light">
           <input
             type="checkbox"
@@ -2307,7 +2307,6 @@ export default function ProductsPage() {
                   <div className="absolute left-0 top-full z-30 mt-1 w-40 rounded-xl bg-white p-1 shadow-xl ring-1 ring-charcoal/10">
               <button type="button" onClick={() => { setBatchGroupOpen(true); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">分组</button>
               <button type="button" onClick={() => { setBatchBrandOpen(true); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">品牌</button>
-              <button type="button" onClick={() => { setBatchCategoryOpen(true); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">分类</button>
                   </div>
                 )}
               </div>
