@@ -624,9 +624,13 @@ function columnIndex(header, key, fallback) {
 
   /* ASIN 列有父子两列：先找「子ASIN」，并排除「父ASIN」。 */
   if (key === 'asin') {
+    /* 优先「子 ASIN」；排除 parent_asin / 父ASIN —— 父 ASIN 是款式级，
+     * 所有颜色尺码都一样，用它会让整个货号共用一个 ASIN。 */
     const child = header.findIndex((cell) => /子\s*asin/.test(cell))
     if (child >= 0) return child
-    const any = header.findIndex((cell) => matches(cell, 'asin') && !cell.includes('父'))
+    const exact = header.findIndex((cell) => cell === 'asin' || cell === 'asin码' || cell === 'asin号')
+    if (exact >= 0) return exact
+    const any = header.findIndex((cell) => matches(cell, 'asin') && !/父|parent/i.test(cell))
     return any >= 0 ? any : fallback
   }
 
