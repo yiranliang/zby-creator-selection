@@ -2029,6 +2029,8 @@ const INDEX_COLUMNS = [
   'sku',
   'name',
   'category',
+  'group_name',
+  'free_only',
   'specs',
   'hidden',
   'tag',
