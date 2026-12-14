@@ -248,11 +248,6 @@ export default function SettingsDialog({
 
 
 
-          </div>
-        )}
-
-        {true && (
-          <div className="space-y-4">
 
             {brandLimit && (
               <section className={card}>
