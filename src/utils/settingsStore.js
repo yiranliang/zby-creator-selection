@@ -53,12 +53,43 @@ let cache = { ...DEFAULTS }
  * 读一次全表即可，切品牌不重新请求。 */
 let rowsByKey = new Map()
 let settingsBrand = ''
+let settingsBrands = []
+
+function buildSettingsForBrands(rows, brandIds) {
+  const next = { ...DEFAULTS }
+  for (const [key, value] of rows) {
+    if (!key.startsWith('brand:')) applyValue(next, key, value)
+  }
+  const keys = new Set()
+  for (const [key] of rows) {
+    for (const brandId of brandIds) {
+      const prefix = `brand:${brandId}:`
+      if (key.startsWith(prefix)) keys.add(key.slice(prefix.length))
+    }
+  }
+  for (const key of keys) {
+    const values = brandIds.map((brandId) => rows.get(`brand:${brandId}:${key}`) ?? rows.get(key))
+    if (values.length && values.every((value) => value === values[0])) applyValue(next, key, values[0])
+  }
+  return next
+}
+
+function rebuildSettings() {
+  cache =
+    settingsBrands.length > 1
+      ? buildSettingsForBrands(rowsByKey, settingsBrands)
+      : buildSettings(rowsByKey, settingsBrand)
+}
 
 export function setSettingsBrand(brandId) {
-  const next = String(brandId || '').trim()
-  if (next === settingsBrand) return
-  settingsBrand = next
-  cache = buildSettings(rowsByKey, settingsBrand)
+  const list = (Array.isArray(brandId) ? brandId : [brandId])
+    .map((value) => String(value || '').trim())
+    .filter(Boolean)
+  const next = [...new Set(list)]
+  if (next.length === settingsBrands.length && next.every((value, index) => value === settingsBrands[index])) return
+  settingsBrands = next
+  settingsBrand = next.length === 1 ? next[0] : ''
+  rebuildSettings()
   notify()
 }
 
@@ -193,7 +224,7 @@ export async function loadSettings({ silent = false } = {}) {
     }
 
     rowsByKey = new Map((data || []).map((row) => [String(row?.key ?? ''), row?.value ?? '']))
-    cache = buildSettings(rowsByKey, settingsBrand)
+    rebuildSettings()
     status = 'ready'
     notify()
     return cache
@@ -241,7 +272,7 @@ export async function setDealsTabLabel(value) {
   }
 
   rowsByKey.set(scopedKey(SETTING_KEYS.dealsTabLabel), label)
-  cache = buildSettings(rowsByKey, settingsBrand)
+  rebuildSettings()
   status = 'ready'
   notify()
   return label
@@ -280,7 +311,7 @@ export async function setHolidayLabel(value) {
   }
 
   rowsByKey.set(scopedKey(SETTING_KEYS.holidayLabel), label)
-  cache = buildSettings(rowsByKey, settingsBrand)
+  rebuildSettings()
   status = 'ready'
   notify()
   return label
@@ -316,7 +347,7 @@ export async function setBestsellerLimit(value) {
     .upsert({ key: scopedKey(SETTING_KEYS.bestsellerLimit), value: String(limit) }, { onConflict: 'key' })
   if (error) throw new Error(error.message)
   rowsByKey.set(scopedKey(SETTING_KEYS.bestsellerLimit), String(limit))
-  cache = buildSettings(rowsByKey, settingsBrand)
+  rebuildSettings()
   notify()
   return limit
 }
@@ -342,7 +373,7 @@ export async function setNavTags(names) {
     .upsert({ key: scopedKey(SETTING_KEYS.navTags), value: JSON.stringify(list) }, { onConflict: 'key' })
   if (error) throw new Error(error.message)
   rowsByKey.set(scopedKey(SETTING_KEYS.navTags), JSON.stringify(list))
-  cache = buildSettings(rowsByKey, settingsBrand)
+  rebuildSettings()
   notify()
   return list
 }
@@ -361,7 +392,7 @@ export async function setHiddenCategories(names) {
     .upsert({ key: scopedKey(SETTING_KEYS.hiddenCategories), value: JSON.stringify(list) }, { onConflict: 'key' })
   if (error) throw new Error(error.message)
   rowsByKey.set(scopedKey(SETTING_KEYS.hiddenCategories), JSON.stringify(list))
-  cache = buildSettings(rowsByKey, settingsBrand)
+  rebuildSettings()
   notify()
   return list
 }
@@ -378,7 +409,7 @@ export async function setHiddenTags(names) {
     .upsert({ key: scopedKey(SETTING_KEYS.hiddenTags), value: JSON.stringify(list) }, { onConflict: 'key' })
   if (error) throw new Error(error.message)
   rowsByKey.set(scopedKey(SETTING_KEYS.hiddenTags), JSON.stringify(list))
-  cache = buildSettings(rowsByKey, settingsBrand)
+  rebuildSettings()
   notify()
   return list
 }
@@ -395,7 +426,7 @@ export async function setHiddenGroups(names) {
     .upsert({ key: scopedKey(SETTING_KEYS.hiddenGroups), value: JSON.stringify(list) }, { onConflict: 'key' })
   if (error) throw new Error(error.message)
   rowsByKey.set(scopedKey(SETTING_KEYS.hiddenGroups), JSON.stringify(list))
-  cache = buildSettings(rowsByKey, settingsBrand)
+  rebuildSettings()
   notify()
   return list
 }

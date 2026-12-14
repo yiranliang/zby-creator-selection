@@ -494,7 +494,7 @@ const {
    * 这样前台分组顺序与后台设置完全一致；多品牌/全品牌回全局。 */
   useEffect(() => {
     const only = brandIds.length === 1 ? brandIds[0] : ''
-    setSettingsBrand(only)
+    setSettingsBrand(brandIds)
     setCategoryBrand(only)
     setLinkBrand(only)
   }, [brandIds.join(',')])
