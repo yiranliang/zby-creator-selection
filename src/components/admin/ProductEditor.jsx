@@ -119,6 +119,10 @@ export default function ProductEditor({
   }, [product?.id])
 
   const [draft, setDraft] = useState(() => toDraft(product, lockedBrandId))
+  /* 显式改名：只有"在已有选项上直接改文字"才算 rename；靠 before/after 猜会把
+   * "删掉一个颜色 + 在它位置新增"误判成改名，把被删颜色的 ASIN 绑到新颜色。 */
+  const [specRenamePairs, setSpecRenamePairs] = useState({ colour: [], size: [] })
+  const renameOrigins = useRef(new Map())
   const [imageError, setImageError] = useState('')
   /* 点了保存、正在等数据 —— 数据一到就自动接着存，不弹"没加载完"的红字。 */
   const [queuedSave, setQueuedSave] = useState(false)
@@ -187,6 +191,8 @@ export default function ProductEditor({
   if (open && product && !loading && (seedId !== product.id || !wasOpen)) {
     setSeedId(product.id)
     setDraft(toDraft(product, lockedBrandId))
+    renameOrigins.current.clear()
+    setSpecRenamePairs({ colour: [], size: [] })
     setImageError('')
     setNewCategory(false)
     setAsinEdits({})
@@ -269,10 +275,25 @@ export default function ProductEditor({
    * Applied to the BASE (the stored map) before the edit overlay, because the
    * overlay is keyed by the keys the panel is showing — i.e. the renamed ones. */
   const draftSpecs = useMemo(() => specMapOf(draft.specs), [draft.specs])
-  const renamePlan = useMemo(
-    () => planVariantRenames(product?.specs, draftSpecs),
-    [product?.specs, draftSpecs],
-  )
+  const renamePlan = useMemo(() => {
+    const auto = planVariantRenames(product?.specs, draftSpecs)
+    const axisValuesOf = (kind) => {
+      const values = new Set()
+      for (const [type, list] of Object.entries(draftSpecs)) {
+        const axis = isColourType(type) ? 'colour' : isSizeType(type) ? 'size' : null
+        if (axis !== kind) continue
+        for (const value of list) values.add(String(value).toLowerCase())
+      }
+      return values
+    }
+    const pick = (axis) => {
+      const pairs = specRenamePairs[axis]
+      if (!pairs.length) return auto[axis]
+      const values = axisValuesOf(axis)
+      return pairs.filter((pair) => values.has(pair.to.toLowerCase()))
+    }
+    return { colour: pick('colour'), size: pick('size') }
+  }, [product?.specs, draftSpecs, specRenamePairs])
   const baseRekeyed = useMemo(() => rekeyVariants(baseAsins, renamePlan), [baseAsins, renamePlan])
 
   const mergedAsins = useMemo(() => {
@@ -382,6 +403,24 @@ export default function ProductEditor({
         requestMergeOption(groupIndex, optionIndex, current, String(group.options[clash]).trim())
         return
       }
+    }
+
+    const axis = isColourType(group?.type) ? 'colour' : isSizeType(group?.type) ? 'size' : null
+    if (axis && current && next && next.toLowerCase() !== current.toLowerCase()) {
+      const slot = `${axis}:${optionIndex}`
+      const origin = renameOrigins.current.get(slot) || current
+      if (next.toLowerCase() === origin.toLowerCase()) renameOrigins.current.delete(slot)
+      else renameOrigins.current.set(slot, origin)
+      setSpecRenamePairs((prev) => {
+        const rest = prev[axis].filter(
+          (pair) =>
+            pair.from.toLowerCase() !== origin.toLowerCase() &&
+            pair.to.toLowerCase() !== next.toLowerCase(),
+        )
+        const list =
+          next.toLowerCase() === origin.toLowerCase() ? rest : [...rest, { from: origin, to: next }]
+        return { ...prev, [axis]: list }
+      })
     }
 
     patch(
