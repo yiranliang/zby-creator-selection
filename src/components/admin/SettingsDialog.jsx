@@ -223,7 +223,7 @@ export default function SettingsDialog({
 
               <p className="mt-4 text-[12px] font-medium uppercase tracking-[0.12em] text-charcoal/40">分组</p>
               <div className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1">
-                {[...new Set(Object.values(categories?.groupsOf || {}).filter(Boolean))].map((title) => {
+              {(categories?.groupList || []).map((title) => {
                   const visible = !hiddenGroupDraft.has(title)
                   return (
                     <label
@@ -249,35 +249,7 @@ export default function SettingsDialog({
                 })}
               </div>
 
-              <p className="mt-4 text-[12px] font-medium uppercase tracking-[0.12em] text-charcoal/40">常规分类</p>
-  <div className="mt-1 grid max-h-56 grid-cols-2 gap-x-4 gap-y-1 overflow-y-auto">
-                  {Object.keys(categories?.groupsOf || {})
-                    .sort((a, b) => a.localeCompare(b))
-                    .map((name) => {
-                      const visible = !hiddenDraft.has(name)
-                      return (
-                        <label
-                          key={name}
-                          className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[12px] text-charcoal/75 hover:bg-charcoal/[0.04]"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={visible}
-                            onChange={(event) => {
-                              setHiddenDraft((current) => {
-                                const next = new Set(current)
-                                if (event.target.checked) next.delete(name)
-                                else next.add(name)
-                                return next
-                              })
-                            }}
-                            className="h-3.5 w-3.5 accent-charcoal"
-                          />
-                          <span className="truncate">{name}</span>
-                        </label>
-                      )
-                    })}
-                </div>
+
 
               <div className="mt-3 flex justify-end">
                 <button
