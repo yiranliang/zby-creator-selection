@@ -224,13 +224,16 @@ export default function SiteNav({
    * · 顺序取分组排序，空的 / 被隐藏的分组自动不渲染；
    * · 全部品牌视图不展示分类入口（那里用品牌分区 + 筛选项汇总）。 */
   const hiddenGroupSet = new Set((hiddenGroups || []).map((name) => String(name).toLowerCase()))
+  const NAV_GROUP_TITLES = categoryGroupOrder.length
+    ? categoryGroupOrder
+    : shopGroups.map((group) => group.title)
   const NAV_CATEGORY_MENUS = brandIds.length
-    ? shopGroups
-        .filter((group) => group.items?.length && !hiddenGroupSet.has(String(group.title).toLowerCase()))
-        .map((group) => ({
-          id: String(group.title).toLowerCase().replace(/s+/g, '-'),
-          label: String(group.title).toUpperCase(),
-          group,
+    ? NAV_GROUP_TITLES
+        .filter((title) => !hiddenGroupSet.has(String(title).toLowerCase()))
+        .map((title) => ({
+          id: String(title).toLowerCase().replace(/\s+/g, '-'),
+          label: String(title).toUpperCase(),
+          group: { title, items: [] },
         }))
     : []
 
@@ -872,49 +875,15 @@ export default function SiteNav({
               active={isActive('All')}
               onClick={() => select('All')}
             />
-            {shopGroups.map((group) => {
-              const expanded = openShopGroup === group.title
-              return (
-                <div key={group.title}>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setOpenShopGroup((current) =>
-                        current === group.title ? null : group.title,
-                      )
-                    }
-                    aria-expanded={expanded}
-                    className={`flex w-full items-center justify-between gap-2 py-2.5 text-left text-[13px] transition ${
-                      expanded ? 'font-medium text-charcoal' : 'text-charcoal/75'
-                    }`}
-                  >
-                    <span className="flex min-w-0 items-center gap-2">
-                      <span aria-hidden="true" className="text-[15px] leading-none text-charcoal/60">
-                        {expanded ? '－' : '＋'}
-                      </span>
-                      <span className="truncate">{group.title}</span>
-                    </span>
-                    <span className="text-[10.5px] tabular-nums text-charcoal-light/60">
-                      {group.total}
-                    </span>
-                  </button>
-
-                  {expanded && (
-                    <div className="ml-4 border-l border-charcoal/10 pl-3">
-                      {group.items.map((item) => (
-                        <DrawerItem
-                          key={item.value}
-                          label={item.label}
-                          count={item.count}
-                          active={isActive(item.value)}
-                          onClick={() => select(item.value)}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )
-            })}
+            {NAV_GROUP_TITLES.filter((title) => !hiddenGroupSet.has(String(title).toLowerCase())).map((title) => (
+              <DrawerItem
+                key={title}
+                label={title}
+                count={shopGroups.find((group) => group.title === title)?.total || 0}
+                active={isActive('group:' + title)}
+                onClick={() => select('group:' + title)}
+              />
+            ))}
 
 
             {/* 品牌区放在抽屉最底部：滑到最底才出现，像页脚 */}
