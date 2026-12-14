@@ -176,6 +176,7 @@ export function filterProducts(
     tagQuery = '',
     hiddenOnly = false,
     missingAsinOnly = false,
+  freeOnlyOnly = false,
     visibleOnly = false,
   } = {},
 ) {
@@ -225,6 +226,9 @@ export function filterProducts(
     if (hiddenOnly && product?.hidden !== true) return false
   /* 「只看未隐藏」：隐藏的在后台默认也混在列表里，这里只看前台能看到的。 */
   if (visibleOnly && product?.hidden === true) return false
+
+  /* 「只看仅免费」：方便换季/换批次时批量清除标记。 */
+  if (freeOnlyOnly && product?.freeOnly !== true) return false
 
   /* 「只看缺 ASIN」：任何一个颜色+尺码组合还没有 ASIN 就算缺。 */
   if (missingAsinOnly) {

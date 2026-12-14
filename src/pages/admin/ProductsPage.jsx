@@ -314,6 +314,8 @@ export default function ProductsPage() {
   const [listLimit, setListLimit] = useState(120)
   /* 「只看缺 ASIN」：列出还有组合没填 ASIN 的商品。 */
   const [missingAsinOnly, setMissingAsinOnly] = useState(false)
+  /* 「只看仅免费」：换批次时先筛出来再批量取消。 */
+  const [freeOnlyOnly, setFreeOnlyOnly] = useState(false)
   /* 标签筛选：视图（New / Bestseller / Holiday / 无标签）+ 自由文本。
    * 纯前端，和分类、搜索是 AND 关系（见 utils/adminFilter.js）。 */
   const [tagQuery, setTagQuery] = useState('')
@@ -528,6 +530,7 @@ export default function ProductsPage() {
       hiddenOnly,
       visibleOnly,
       missingAsinOnly,
+      freeOnlyOnly,
     })
     /* 品牌控制台的顺序来自 brand_sort（拖拽/置顶写的就是它），
      * 不能用全站的 sort_order —— 否则拖完看起来没反应。 */
@@ -560,7 +563,7 @@ export default function ProductsPage() {
   }, [shown])
   useEffect(() => {
     setListLimit(120)
-  }, [brandId, category, query, hiddenOnly, visibleOnly, missingAsinOnly, tagView])
+  }, [brandId, category, query, hiddenOnly, visibleOnly, missingAsinOnly, freeOnlyOnly, tagView])
 
   /* The pasted 货号, parsed once per keystroke. `filterProducts` parses the same
    * string internally — that is the whole rule in one place — and this copy
@@ -2128,15 +2131,15 @@ export default function ProductsPage() {
             aria-haspopup="true"
             aria-expanded={openFilter === 'status'}
             className={`flex items-center gap-1.5 rounded-full py-2.5 pl-3 pr-2 text-[12px] ring-1 transition hover:ring-charcoal/25 ${
-              openFilter === 'status' || soldOutOnly || hiddenOnly || visibleOnly || missingAsinOnly
+              openFilter === 'status' || soldOutOnly || hiddenOnly || visibleOnly || missingAsinOnly || freeOnlyOnly
                 ? 'bg-cream-dark/70 ring-charcoal/45'
                 : 'bg-white ring-charcoal/[0.07]'
             }`}
           >
             <span className="text-[12px] text-charcoal-light">状态</span>
             <span className="text-charcoal">
-              {soldOutOnly || hiddenOnly || missingAsinOnly
-                ? [soldOutOnly ? '断货' : null, hiddenOnly ? '已隐藏' : null, visibleOnly ? '未隐藏' : null, missingAsinOnly ? '缺 ASIN' : null]
+              {soldOutOnly || hiddenOnly || missingAsinOnly || freeOnlyOnly
+                ? [soldOutOnly ? '断货' : null, hiddenOnly ? '已隐藏' : null, visibleOnly ? '未隐藏' : null, missingAsinOnly ? '缺 ASIN' : null, freeOnlyOnly ? '仅免费' : null]
                     .filter(Boolean)
                     .join(' · ')
                 : '全部'}
@@ -2163,6 +2166,12 @@ export default function ProductsPage() {
             value: missingAsinOnly,
             set: setMissingAsinOnly,
           },
+            {
+              key: 'freeOnly',
+              label: '只看仅免费',
+              value: freeOnlyOnly,
+              set: setFreeOnlyOnly,
+            },
               ].map((item) => (
                 <button
                   key={item.key}
