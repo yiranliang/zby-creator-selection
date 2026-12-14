@@ -771,15 +771,15 @@ check('non-array in', bucketCountsOf(null).all, 0)
 /* ── 10. the campaign tab label ── */
 console.log('\n[10] 大促 Tab 的名字 — 默认、清洗、与常规 Tab 不撞名')
 
-check('the default', DEALS_TAB_DEFAULT_LABEL, 'Campaign Deals')
+check('the default', DEALS_TAB_DEFAULT_LABEL, 'SALE')
 check('unchanged when already clean', normaliseDealsTabLabel('Black Friday Deals'), 'Black Friday Deals')
 check('collapses pasted whitespace', normaliseDealsTabLabel('  Black   Friday  '), 'Black Friday')
 check('an emoji is kept, not stripped', normaliseDealsTabLabel('🔥 Black Friday'), '🔥 Black Friday')
-check('empty means "back to default"', normaliseDealsTabLabel(''), 'Campaign Deals')
-check('whitespace only means the same', normaliseDealsTabLabel('   '), 'Campaign Deals')
+check('empty means "back to default"', normaliseDealsTabLabel(''), 'SALE')
+check('whitespace only means the same', normaliseDealsTabLabel('   '), 'SALE')
 check('null and undefined too', [normaliseDealsTabLabel(null), normaliseDealsTabLabel(undefined)], [
-  'Campaign Deals',
-  'Campaign Deals',
+  'SALE',
+  'SALE',
 ])
 check(
   'capped at the pill length',
@@ -797,10 +797,10 @@ check(
 /* 历史值可能是拆分前的默认名 `Limited Deals` —— 那正好是常规 Tab 的固定名，
  * 两个 Tab 撞名谁也认不出谁，所以退回 `Campaign Deals`。 */
 check('a stored name is used verbatim', campaignTabLabelOf('🔥Black Friday'), '🔥Black Friday')
-check('the legacy default falls back', campaignTabLabelOf('Limited Deals'), 'Campaign Deals')
-check('case does not matter for that check', campaignTabLabelOf('limited deals'), 'Campaign Deals')
-check('empty falls back', campaignTabLabelOf(''), 'Campaign Deals')
-check('and so does null', campaignTabLabelOf(null), 'Campaign Deals')
+check('the legacy default falls back', campaignTabLabelOf('Limited Deals'), 'SALE')
+check('case does not matter for that check', campaignTabLabelOf('limited deals'), 'SALE')
+check('empty falls back', campaignTabLabelOf(''), 'SALE')
+check('and so does null', campaignTabLabelOf(null), 'SALE')
 check('whitespace is trimmed', campaignTabLabelOf('  Black Friday  '), 'Black Friday')
 
 /* ── 11. campaign order ── */

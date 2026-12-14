@@ -75,7 +75,7 @@ export const REGULAR_DEALS_LABEL = 'Limited Deals'
  * 运营在黑五期间把它改成 `🔥Black Friday`，存 `settings.deals_tab_label`；
  * 前台一律读那一行，没有才退回这里。
  */
-export const DEALS_TAB_DEFAULT_LABEL = 'Campaign Deals'
+export const DEALS_TAB_DEFAULT_LABEL = 'SALE'
 
 /**
  * `settings.deals_tab_label` → 大促专区实际显示的名字。
