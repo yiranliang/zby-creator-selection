@@ -284,7 +284,7 @@ export default function SettingsDialog({
                 </p>
               )}
               <div className="mt-2">
-                <CategoryLayoutEditor model={{ ...categories, categories: [], groupsOf: {} }} />
+                <CategoryLayoutEditor model={{ ...categories, categories: [], groupsOf: {}, groupCounts: categories?.groupCounts || {} }} />
               </div>
             </section>
           </div>

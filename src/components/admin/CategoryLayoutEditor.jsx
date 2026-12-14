@@ -180,7 +180,7 @@ export default function CategoryLayoutEditor({ model }) {
                 </button>
                 {renderName('group', title)}
                 <span className="shrink-0 text-[10px] tabular-nums text-charcoal-light/60">
-                  {items.length}
+                  {model.groupCounts?.[String(title).toLowerCase()] ?? items.length}
                 </span>
                 {renderActions('group', groupIndex, groups.length, title, {
                   move: model.moveGroup,

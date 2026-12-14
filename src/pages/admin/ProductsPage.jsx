@@ -286,6 +286,16 @@ export default function ProductsPage() {
   /* 分类的一级分组（20-category-group.sql）：设置弹窗里逐行可改。 */
   const categoryGroupMap = useCategoryGroups()
   const categoryGroupList = useCategoryGroupList()
+  const groupProductCounts = useMemo(() => {
+    const counts = {}
+    for (const product of products) {
+      const group = String(product.groupName || '').trim()
+      if (!group) continue
+      const key = group.toLowerCase()
+        counts[key] = (counts[key] || 0) + 1
+    }
+    return counts
+  }, [products])
   const [tabLabelDraft, setTabLabelDraft] = useState(settings.dealsTabLabel)
   const [tabLabelSaving, setTabLabelSaving] = useState(false)
   /* 节日专区名（季节性的，换季就改） */
@@ -2001,6 +2011,7 @@ export default function ProductsPage() {
         onSave={{ deals: handleSaveTabLabel, holiday: handleSaveHolidayLabel }}
         onReset={{ deals: handleResetTabLabel, holiday: handleResetHolidayLabel }}
         categories={{
+          groupCounts: groupProductCounts,
           groupList: categoryGroupList,
           groupsOf: categoryGroupMap,
         setCategoryGroup: async (name, group) => {
