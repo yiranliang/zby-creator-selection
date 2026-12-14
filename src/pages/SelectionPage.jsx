@@ -107,7 +107,7 @@ function storefrontSoldOut(product, specs) {
  * keyed by product id is now keyed by line, so the handlers below take a line
  * key wherever they act on a specific combination.
  */
-export default function SelectionPage() {
+export default function SelectionPage({ paidOnly = false } = {}) {
   const { toasts, showToast } = useToast()
   /* ── 目录：索引全量 + 内容分页 ──
  *
