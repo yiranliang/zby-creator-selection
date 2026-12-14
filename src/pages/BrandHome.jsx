@@ -19,7 +19,7 @@ import StaffAccess from '../components/StaffAccess.jsx'
  * 数据：品牌清单 useBrands()；文案 src/data/brandEditorial.js（按 id 取，可缺省）。
  * 不挂载商品列表，也不触发目录查询。
  */
-export default function BrandHome() {
+export default function BrandHome({ paidOnly = false }) {
   const { brands, status } = useBrands()
   const [retrying, setRetrying] = useState(false)
   const { lines: cartLines, totalUnits, increment, decrement, remove, clearAll } = useSelection(null)
@@ -189,6 +189,7 @@ export default function BrandHome() {
                  * 否则生成 ?brand=fs#/&from=all，路由匹配不到，整页空白。 */
                 const url = new URL(base)
                 url.searchParams.set('from', 'all')
+  if (paidOnly) url.searchParams.set('paid', '1')
                 const href = url.toString()
 
                 return (

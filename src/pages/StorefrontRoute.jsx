@@ -30,6 +30,6 @@ export default function StorefrontRoute() {
 
   const ids = parseBrandParam(search).ids
   const paidOnly = new URLSearchParams(search).get('paid') === '1'
-  if (!ids.length) return <BrandHome />
+  if (!ids.length) return <BrandHome paidOnly={paidOnly} />
   return <SelectionPage paidOnly={paidOnly} />
 }
