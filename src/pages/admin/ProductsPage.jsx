@@ -2436,6 +2436,22 @@ export default function ProductsPage() {
                 })()
               : 0
 
+              const duplicateAsins =
+                asinStatus === 'ready' && product.sku
+                  ? (() => {
+                      const seen = new Set()
+                      let dup = 0
+                      for (const value of Object.values(asinMap[skuOf(product)] || {})) {
+                        const key = String(value || '').trim()
+                        if (!key) continue
+                        if (seen.has(key)) dup += 1
+                        else seen.add(key)
+                      }
+                      return dup
+                    })()
+                  : 0
+              const asinIssue = missingAsins > 0 || duplicateAsins > 0
+
           return (
             <SortableRow key={product.id} id={product.id} disabled={!canDrag}>
               {(isDragging) => (
@@ -2526,15 +2542,24 @@ export default function ProductsPage() {
                   <span className="shrink-0 font-mono text-[10px] text-charcoal-light/60">
                     {product.id}
                   </span>
+
+                    {product.freeOnly && (
+                      <span
+                        title="仅限免费合作"
+                        className="shrink-0 rounded-full bg-red-50 px-1.5 py-0.5 text-[9.5px] font-medium text-red-700 ring-1 ring-red-200"
+                      >
+                        仅免费合作
+                      </span>
+                    )}
                   {product.hidden && (
                     <span className="shrink-0 rounded-full bg-charcoal/[0.07] px-1.5 py-0.5 text-[9.5px] font-medium text-charcoal/55">{t('Hidden')}</span>
                   )}
-                  {missingAsins > 0 && (
+                  {asinIssue && (
                     <span
-                      title={`${missingAsins} 个组合还没有 ASIN —— 前台会视为断货（Sold Out），打开编辑器补上`}
+                      title="ASIN 异常：有组合缺 ASIN 或 ASIN 重复，打开编辑器处理"
                       className="shrink-0 rounded-full bg-red-50 px-1.5 py-0.5 text-[9.5px] font-semibold text-red-600 ring-1 ring-red-200"
                     >
-                      ! 缺 {missingAsins}
+                      ASIN 异常
                     </span>
                   )}
                 </div>
