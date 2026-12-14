@@ -37,6 +37,7 @@ export default function SettingsDialog({
   const [tab, setTab] = useState('storefront')
   const [draftLimit, setDraftLimit] = useState('')
   const [limitDraft, setLimitDraft] = useState(String(settings?.bestsellerLimit ?? 20))
+  const [limitSaving, setLimitSaving] = useState(false)
   const [hiddenDraft, setHiddenDraft] = useState(() => new Set(settings?.hiddenCategories || []))
   const [hiddenTagDraft, setHiddenTagDraft] = useState(() => new Set(settings?.hiddenTags || []))
   const [hiddenGroupDraft, setHiddenGroupDraft] = useState(() => new Set(settings?.hiddenGroups || []))
@@ -111,24 +112,9 @@ export default function SettingsDialog({
           </button>
         </div>
 
-        {/* tab：一次只处理一类事情 */}
-        <div className="mb-4 flex gap-1 rounded-full border border-charcoal/15 p-1">
-          {TABS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setTab(item.id)}
-              aria-pressed={tab === item.id}
-              className={`flex-1 rounded-full px-3 py-2 text-[13px] font-medium transition ${
-                tab === item.id ? 'bg-charcoal text-white' : 'text-charcoal/60 hover:text-charcoal'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
 
-        {tab === 'storefront' && (
+
+        {true && (
           <div className="space-y-4">
             <section className={card}>
               <h3 className={cardTitle}>显示名称</h3>
@@ -264,7 +250,7 @@ export default function SettingsDialog({
           </div>
         )}
 
-        {tab === 'product' && (
+        {true && (
           <div className="space-y-4">
             <section className={card}>
               <h3 className={cardTitle}>BEST SELLER 数量上限</h3>
@@ -280,7 +266,7 @@ export default function SettingsDialog({
                 <span className="text-[12px] text-charcoal/60">件</span>
                 <button
                   type="button"
-                  disabled={navSaving}
+                  disabled={limitSaving}
                   onClick={async () => {
                     setNavSaving(true)
                     try {
