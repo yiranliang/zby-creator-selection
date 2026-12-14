@@ -845,7 +845,7 @@ export default function ProductEditor({
     const category = (draft.category || '').trim()
     if (!category) return ''
     /* 只认数据库里配的分组：猜出来的分组一旦和服务端不一致，编辑器的读数和
-     * 前台菜单就会对不上 —— 那种"看起来有分组"比"未分组"更误导。 */
+     * 前台菜单就会对不上 —— 那种"看起来有分组"比"未分类"更误导。 */
     return String(categoryGroups?.[category] || '').trim()
   })()
   /* 下拉里的分类按「分组顺序 → 组内名字」排；没配分组的放最后。 */
@@ -1316,137 +1316,22 @@ export default function ProductEditor({
 
                   </div>
 
-              <Field label="分组" hint="商品只属于一个分组；分类已下线">
+              <Field label="分类">
           <InlineSelect
             value={draft.groupName || ''}
             options={[
-              { value: '', label: '未分组（只在 All 显示）' },
+              { value: '', label: '未分类（只在 All 显示）' },
               ...categoryGroupOrder.map((group) => ({ value: group, label: group })),
             ]}
-            placeholder="选择分组…"
-            ariaLabel="分组"
+            placeholder="选择分类…"
+            ariaLabel="分类"
             width="w-full"
             align="left"
             onChange={(next) => patch('groupName', next)}
           />
         </Field>
 
-        <Field label="分类" hint="">
-                {newCategory ? (
-                  <div className="flex items-center gap-1.5">
-                    <input
-                      type="text"
-                      value={draft.category}
-                      onChange={(e) => patch('category', e.target.value)}
-                      placeholder={t('New category name')}
-                      aria-label="New category name"
-                      autoFocus
-                      className="input-field text-[13px]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setNewCategory(false)
-                        patch('category', beforeNew)
-                      }}
-                      aria-label="Cancel new category"
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-charcoal-light transition hover:bg-cream-dark hover:text-charcoal"
-                    >
-                      <Close className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex items-end gap-2">
-                    <div className="min-w-0 flex-1">
-                    <InlineSelect
-                      value={draft.category || UNCATEGORISED}
-                      groups={groupedCategoryOptions}
-                      width="w-full"
-                      panelWidth="w-64"
-                      align="left"
-                      ariaLabel="Category"
-                      placeholder={UNCATEGORISED}
-                      onChange={(next) => patch('category', next)}
-                      footer={{
-                        label: '＋ 新建分类…',
-                        onClick: () => {
-                          setBeforeNew(draft.category || UNCATEGORISED)
-                          setNewCategory(true)
-                          patch('category', '')
-                        },
-                      }}
-                    />
-                    </div>
 
-                    {/* 分组由分类自动决定：纯文本，和选择器底部对齐 */}
-                    <span className="shrink-0 pb-2 text-[12px] leading-none text-charcoal-light">
-                      分组：{draftGroup || '未分组'}
-                    </span>
-                  </div>
-                )}
-              </Field>
-
-            {/* 多分类：主分类在上面（Category），这里只放"另外还属于哪些"。 */}
-            <Field
-        label={(draft.extraCategories || []).length === 0 && !extraPickerOpen ? '' : '同时归入'}
-              hint=""
-            >
-              {(draft.extraCategories || []).length === 0 && !extraPickerOpen ? (
-                <div className="flex items-center gap-3">
-                  <span className="text-[12px] text-charcoal-light">同时归入</span>
-
-                  <button
-                    type="button"
-                    onClick={() => setExtraPickerOpen(true)}
-                    className="text-[12px] text-charcoal/60 underline underline-offset-2 transition hover:text-charcoal"
-                  >
-                    添加
-                  </button>
-                </div>
-              ) : (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {(draft.extraCategories || []).map((name) => (
-                    <span
-                      key={name}
-                      className="inline-flex items-center gap-1 rounded-full bg-cream-dark px-2.5 py-1 text-[12px] text-charcoal ring-1 ring-charcoal/20"
-                    >
-                      {name}
-                      <button
-                        type="button"
-                        onClick={() =>
-                          patch(
-                            'extraCategories',
-                            (draft.extraCategories || []).filter((item) => item !== name),
-                          )
-                        }
-                        aria-label={`移除 ${name}`}
-                        className="text-charcoal-light transition hover:text-charcoal"
-                      >
-                        <Close className="h-3.5 w-3.5" />
-                      </button>
-                    </span>
-                  ))}
-
-                  <InlineSelect
-                    value=""
-                    placeholder="+ 添加分类"
-                    ariaLabel="添加额外分类"
-                    width="w-[7.5rem]"
-                    panelWidth="w-64"
-                    align="left"
-                    onChange={(next) => {
-                      if (!next) return
-                      patch('extraCategories', [...new Set([...(draft.extraCategories || []), next])])
-                      setExtraPickerOpen(false)
-                    }}
-                    groups={groupedExtraOptions.map((group) => ({
-                      title: group.title,
-                      items: group.items.map((name) => ({ value: name, label: name })),
-                    }))}
-                  />
-                </div>
-              )}
-            </Field>
               <div className="block">
                 {/* 标签开关：关掉 = 这件商品没有标签（保存时写空串）。 */}
                 <div className="flex items-center justify-between gap-3 rounded-xl bg-white p-3 ring-1 ring-charcoal/5">

@@ -997,7 +997,7 @@ export default function ProductsPage() {
 
   /* 批量开关「节日特选」。只写 `is_holiday`：节日是临时编组，商品原本的分类、
    * 标签、价格都不动，节日过后把同一批再关掉即可。 */
-  /* 批量分类弹窗用的"分组 → 分类"结构：分组按设置里的顺序，未分组排最后。 */
+  /* 批量分类弹窗用的"分组 → 分类"结构：分组按设置里的顺序，未分类排最后。 */
   const groupedCategoryChoices = useMemo(() => {
     const order = Array.isArray(categoryGroupList) ? categoryGroupList : []
     const byGroup = new Map()
@@ -1019,7 +1019,7 @@ export default function ProductsPage() {
       items: byGroup.get(title).map((name) => ({ value: name, label: name })),
     }))
     const rest = byGroup.get('') || []
-    if (rest.length) groups.push({ title: '未分组', items: rest.map((name) => ({ value: name, label: name })) })
+    if (rest.length) groups.push({ title: '未分类', items: rest.map((name) => ({ value: name, label: name })) })
     return groups
   }, [managedCategories, categoryGroupMap, categoryGroupList])
 
@@ -1181,7 +1181,7 @@ export default function ProductsPage() {
       setBatchGroupValue('')
       clearSelection()
     } catch (error) {
-      showToast?.('批量分组失败：' + error.message, 'error', 6000)
+      showToast?.('批量分类失败：' + error.message, 'error', 6000)
     }
   }
 
@@ -1334,7 +1334,7 @@ export default function ProductsPage() {
   const handleRemoveCategoryGroup = async (name) => {
     try {
       await removeCategoryGroup(name)
-      showToast?.(`已删除分组「${name}」，其下分类变为未分组`, 'success')
+      showToast?.(`已删除分组「${name}」，其下分类变为未分类`, 'success')
     } catch (err) {
       showToast?.(err.message, 'error')
     }
@@ -1346,7 +1346,7 @@ export default function ProductsPage() {
     try {
       await setCategoryGroup(name, group)
       showToast?.(
-        group ? `「${name}」已归入 ${group}` : `「${name}」已设为未分组`,
+        group ? `「${name}」已归入 ${group}` : `「${name}」已设为未分类`,
         'success',
       )
     } catch (err) {
@@ -2305,7 +2305,7 @@ export default function ProductsPage() {
                 <button type="button" onClick={() => setBulkMenu(bulkMenu === 'group' ? null : 'group')} className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal">归类 ▾</button>
                 {bulkMenu === 'group' && (
                   <div className="absolute left-0 top-full z-30 mt-1 w-40 rounded-xl bg-white p-1 shadow-xl ring-1 ring-charcoal/10">
-              <button type="button" onClick={() => { setBatchGroupOpen(true); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">分组</button>
+              <button type="button" onClick={() => { setBatchGroupOpen(true); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">分类</button>
               <button type="button" onClick={() => { setBatchBrandOpen(true); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">品牌</button>
                   </div>
                 )}
@@ -2883,7 +2883,7 @@ export default function ProductsPage() {
       {batchGroupOpen && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-charcoal/30 p-4 backdrop-blur-sm">
           <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl">
-            <h2 className="text-base font-semibold tracking-tight text-charcoal">批量分组</h2>
+            <h2 className="text-base font-semibold tracking-tight text-charcoal">批量分类</h2>
             <p className="mt-1 text-[12px] text-charcoal-light">
               已选 {selectedProducts.length} 件商品，确认后归到目标分组。
             </p>
@@ -2891,8 +2891,8 @@ export default function ProductsPage() {
               <InlineSelect
                 value={batchGroupValue}
                 options={categoryGroupList.map((group) => ({ value: group, label: group }))}
-                placeholder="选择分组…"
-                ariaLabel="批量分组"
+                placeholder="选择分类…"
+                ariaLabel="批量分类"
                 width="w-full"
                 align="left"
                 onChange={setBatchGroupValue}
@@ -3800,7 +3800,7 @@ function ImportPreviewDialog({
         {(plan.create?.length || 0) > 0 && (
           <div className="mt-3 rounded-xl bg-amber-50 px-3.5 py-2.5 ring-1 ring-amber-200/60">
             <p className="text-[12px] leading-relaxed text-amber-900/85">
-              新商品导入后未分组：前台只在 All products 显示，导入完请用「批量分组」归类。
+              新商品导入后未分类：前台只在 All products 显示，导入完请用「批量分类」归类。
             </p>
           </div>
         )}

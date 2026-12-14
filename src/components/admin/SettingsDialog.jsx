@@ -14,11 +14,11 @@ import CategoryLayoutEditor from './CategoryLayoutEditor.jsx'
  * 站点设置（分 tab）
  * ══════════════════
  *
- * 前台展示：专区名称 + 分类与分组布局
+ * 前台展示：专区名称 + 分类与分类布局
  * 商品设置：BEST SELLER 上限、自定义标签导航、品牌选款上限
  *
  * 之前是"一长条 + 折叠面板"，运营反馈像表单堆叠；这里按 tab 分区，
- * 每个 tab 内用卡片分组，一屏只处理一类事情。
+ * 每个 tab 内用卡片分类，一屏只处理一类事情。
  */
 export default function SettingsDialog({
   open,
@@ -221,7 +221,7 @@ export default function SettingsDialog({
                 })}
               </div>
 
-              <p className="mt-4 text-[12px] font-medium uppercase tracking-[0.12em] text-charcoal/40">分组</p>
+              <p className="mt-4 text-[12px] font-medium uppercase tracking-[0.12em] text-charcoal/40">分类</p>
               <div className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1">
               {(categories?.groupList || []).map((title) => {
                   const visible = !hiddenGroupDraft.has(title)
@@ -398,10 +398,10 @@ export default function SettingsDialog({
             </section>
 
             <section className={card}>
-              <h3 className={cardTitle}>分组</h3>
+              <h3 className={cardTitle}>分类</h3>
               {groupColumnStatus === 'missing' && (
                 <p className="mt-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[12px] leading-relaxed text-amber-800 ring-1 ring-amber-200">
-                  分组暂时存不进去：数据库里没有 <code className="font-mono">group_name</code> 列。
+                  分类暂时存不进去：数据库里没有 <code className="font-mono">group_name</code> 列。
                 </p>
               )}
               <div className="mt-2">

@@ -2,14 +2,14 @@ import { useState } from 'react'
 import { ChevronDown, Plus, Trash } from '../icons.jsx'
 
 /**
- * 分类 & 分组布局
+ * 分类 & 分类布局
  * ═══════════════
  *
  * 一个面板同时管三件事，因为它们在数据上是一件事：
- *   分组（category_groups）→ 分类（categories.group_name）→ 分类顺序（sort_order）
+ *   分类（category_groups）→ 分类（categories.group_name）→ 分类顺序（sort_order）
  *
  * 直接写库（没有草稿态）：每次 ↑↓ / 改名 / 新增都立刻生效，前台随之更新。
- * 分组可以折叠，分类多的站点不会变成一堵墙。
+ * 分类可以折叠，分类多的站点不会变成一堵墙。
  */
 export default function CategoryLayoutEditor({ model }) {
   const [openGroups, setOpenGroups] = useState(() => new Set())
@@ -22,7 +22,7 @@ export default function CategoryLayoutEditor({ model }) {
   const [busy, setBusy] = useState(false)
 
   const groups = model.groupList || []
-  /* 每个品牌最多 5 个分组：满了就不给新增入口。 */
+  /* 每个品牌最多 5 个分类：满了就不给新增入口。 */
   const MAX_GROUPS = 5
   const canAddGroup = groups.length < MAX_GROUPS
   const categories = model.categories || [] // [{ name, count }]
@@ -106,10 +106,10 @@ export default function CategoryLayoutEditor({ model }) {
         <select
           value={model.groupsOf?.[name] || ''}
           onChange={(event) => model.setCategoryGroup(name, event.target.value)}
-          aria-label={`把 ${name} 移到分组`}
+          aria-label={`把 ${name} 移到分类`}
           className="max-w-[86px] rounded border border-charcoal/15 bg-white px-1 py-0.5 text-[12px] text-charcoal/70"
         >
-          <option value="">未分组</option>
+          <option value="">未分类</option>
           {groupTitles.map((title) => (
             <option key={title} value={title}>
               {title}
@@ -251,7 +251,7 @@ export default function CategoryLayoutEditor({ model }) {
         {loose.length > 0 && (
           <div className="rounded-xl bg-cream/60 p-2">
             <div className="flex items-center gap-2">
-              <span className="min-w-0 flex-1 truncate text-[12px] text-charcoal">未分组</span>
+              <span className="min-w-0 flex-1 truncate text-[12px] text-charcoal">未分类</span>
               <span className="shrink-0 text-[10px] tabular-nums text-charcoal-light/60">
                 {loose.length}
               </span>
@@ -259,7 +259,7 @@ export default function CategoryLayoutEditor({ model }) {
                 type="button"
                 onClick={() => toggleGroup('__loose')}
                 aria-expanded={openGroups.has('__loose')}
-                aria-label="展开未分组"
+                aria-label="展开未分类"
                 className="flex h-7 w-7 items-center justify-center rounded text-charcoal-light transition hover:bg-white hover:text-charcoal"
               >
                 <ChevronDown
@@ -296,7 +296,7 @@ export default function CategoryLayoutEditor({ model }) {
           <button
             type="button"
             onClick={() => setAddingGroup(true)}
-            aria-label="新增分组"
+            aria-label="新增分类"
             className="flex h-7 w-7 items-center justify-center rounded-full border border-charcoal/20 text-charcoal/60 transition hover:border-charcoal/40 hover:text-charcoal"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -307,8 +307,8 @@ export default function CategoryLayoutEditor({ model }) {
               type="text"
               value={newGroup}
               onChange={(event) => setNewGroup(event.target.value)}
-              placeholder="新增分组，如 Knitwear"
-              aria-label="新增分组"
+              placeholder="新增分类，如 Knitwear"
+              aria-label="新增分类"
               className="min-w-0 flex-1 rounded-full bg-cream-dark/70 px-3 py-1.5 text-[12px] text-charcoal placeholder:text-charcoal-light/55 focus:outline-none focus:ring-1 focus:ring-accent"
             />
             <button
@@ -322,7 +322,7 @@ export default function CategoryLayoutEditor({ model }) {
               className="flex shrink-0 items-center gap-1 rounded-full bg-charcoal px-3 py-1.5 text-[12px] font-medium text-cream transition hover:bg-charcoal/85"
             >
               <Plus className="h-3.5 w-3.5" />
-              添加分组
+              添加分类
             </button>
           </div>
         ))}
