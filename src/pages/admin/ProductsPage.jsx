@@ -3847,6 +3847,14 @@ function ImportPreviewDialog({
           />
         </div>
 
+        {(plan.create?.length || 0) > 0 && (
+          <div className="mt-3 rounded-xl bg-amber-50 px-3.5 py-2.5 ring-1 ring-amber-200/60">
+            <p className="text-[12px] leading-relaxed text-amber-900/85">
+              新商品导入后未分组：前台只在 All products 显示，导入完请用「批量分组」归类。
+            </p>
+          </div>
+        )}
+
         {plan.brandConflicts?.length > 0 && (
           <div className="mt-3 rounded-xl bg-red-50 px-3.5 py-3 ring-1 ring-red-300/70">
             <p className="text-[13px] font-semibold text-red-800">

@@ -1476,72 +1476,7 @@ const visible = useMemo(() => {
           </div>
         )}
 
-        {/* CATEGORY */}
-              <SectionHead
-                label="Category"
-                open={sidebarOpen.category}
-                onToggle={() => toggleSection('category')}
-              />
-              {sidebarOpen.category && (
-                <nav className="mt-1.5 space-y-0.5 pl-1">
-                  <button
-                    type="button"
-                    onClick={() => handleViewChange('All')}
-                    className={`flex w-full items-baseline justify-between gap-2 py-1.5 text-left text-[14px] transition ${
-                      activeCategory === 'All'
-                        ? 'font-medium text-charcoal'
-                        : 'text-charcoal/70 hover:text-charcoal'
-                    }`}
-                  >
-                    <span className="truncate">All products</span>
-                    <span className="shrink-0 text-[11px] tabular-nums text-charcoal/40">
-                      {catalogue.length}
-                    </span>
-                  </button>
-                  {sidebarGroups.map((group) => {
-                    const holdsActive = group.items.some((item) => item.name === activeCategory)
-                    const open = openGroups[group.title] ?? holdsActive
-                    return (
-                      <div key={group.title}>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setOpenGroups((current) => ({ ...current, [group.title]: !open }))
-                          }
-                          aria-expanded={open}
-                          className="flex w-full items-baseline justify-between gap-2 py-1.5 text-left text-[14px] font-normal text-charcoal"
-                        >
-                          <span className="truncate capitalize">{group.title}</span>
-                          <span className="shrink-0 text-[11px] tabular-nums text-charcoal/45">
-                            {group.total}
-                          </span>
-                        </button>
-                        {open && (
-                          <div className="mt-1 space-y-1 pl-3">
-                            {group.items.map((item) => (
-                              <button
-                                key={item.name}
-                                type="button"
-                                onClick={() => handleViewChange(item.name)}
-                                className={`flex w-full items-baseline justify-between gap-2 py-1 text-left text-[13px] transition ${
-                                  activeCategory === item.name
-                                    ? 'font-medium text-charcoal'
-                                    : 'text-charcoal/60 hover:text-charcoal'
-                                }`}
-                              >
-                                <span className="truncate">{item.name}</span>
-                                <span className="shrink-0 text-[10.5px] tabular-nums text-charcoal/35">
-                                  {item.count}
-                                </span>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    )
-                  })}
-                </nav>
-              )}
+        {/* 分类已下线：商品按分组归属，侧栏不再显示分类。 */}
 
               {/* COLOR */}
               {colourOptions.length > 1 && (
