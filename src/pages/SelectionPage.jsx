@@ -1651,6 +1651,7 @@ const visible = useMemo(() => {
       >
         <SiteNav
           hideDesktopSearch
+            saleLabel={dealsTabLabel}
           showBrands={cameFromAll}
           onBrandHome={() => {
             handleViewChange('All')

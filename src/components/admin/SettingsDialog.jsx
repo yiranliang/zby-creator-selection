@@ -46,7 +46,7 @@ export default function SettingsDialog({
   const [hiddenDraft, setHiddenDraft] = useState(() => new Set(settings?.hiddenCategories || []))
   const [hiddenTagDraft, setHiddenTagDraft] = useState(() => new Set(settings?.hiddenTags || []))
   const [hiddenGroupDraft, setHiddenGroupDraft] = useState(() => new Set(settings?.hiddenGroups || []))
-  const FIXED_TAG_ENTRIES = ['NEW', 'BEST SELLER', "AMAZON'S CHOICE", '节日特选']
+  const FIXED_TAG_ENTRIES = ['节日特选']
   const groupColumnStatus = getCategoryGroupStatus()
 
   /* 打开时锁住页面滚动：滚轮只作用在弹窗里。 */

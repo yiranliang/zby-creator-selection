@@ -69,6 +69,7 @@ export default function SiteNav({
   onPickDealBucket,
   holidayLabel = HOLIDAY_TAB_DEFAULT_LABEL,
   homeTick = 0,
+  saleLabel = 'Sale',
 }) {
   const [openMenu, setOpenMenu] = useState(null) // 'sale' | 'shop' | null
   /* 一级分类入口（TOPS / BOTTOMS / SETS & DRESSES / TRENDING）的下拉 */
@@ -293,7 +294,7 @@ export default function SiteNav({
             aria-expanded={openMenu === 'sale'}
             className={menuClass(saleActive, true)}
           >
-            Sale
+            {saleLabel}
           </button>
 
           {openMenu === 'sale' && (
