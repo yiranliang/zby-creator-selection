@@ -1168,6 +1168,8 @@ export default function ProductsPage() {
     if (!ids.length) return
     try {
       const count = await setProductsFreeOnly(ids, value)
+      /* 取消标记后如果还停在「只看仅免费」，列表会立刻空 —— 顺手把筛选关掉。 */
+      if (!value) setFreeOnlyOnly(false)
       showToast?.(
         value ? `已把 ${count} 件商品标记为仅免费合作` : `已取消 ${count} 件商品的仅免费标记`,
         'success',

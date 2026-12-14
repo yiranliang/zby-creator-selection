@@ -92,9 +92,10 @@ function shared(product) {
     name: product?.name || 'Untitled product',
     category: product?.category || UNCATEGORISED,
     image: product?.image || PLACEHOLDER_IMAGE,
-    ...(product?.specOrder && Object.keys(product.specOrder).length ? { spec_order: product.specOrder } : {}),
+    specOrder: product?.specOrder || {},
     tag: product?.tag || '',
     specs: normalizeSpecs(product?.specs),
+    spec_order: product?.specOrder || {},
   }
 
   /* Empty string = "no colour", which is what every consumer tests for. An
@@ -116,6 +117,8 @@ function shared(product) {
 
   // Off the storefront but still in the catalogue — codes that already
   // reference it must keep resolving to a name and an image.
+  if (product?.freeOnly === true) out.freeOnly = true
+
   if (product?.hidden === true) out.hidden = true
 
   // Coming Soon: visible on the storefront, but sizes are locked and it cannot
