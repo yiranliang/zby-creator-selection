@@ -526,7 +526,7 @@ export default function ProductsPage() {
    *  the only definition of "visible" — Select all, the bulk actions and the
    *  drag guard all read it. */
   const visible = useMemo(() => {
-    const filtered = filterProducts(products, {
+    let filtered = filterProducts(products, {
       query,
       category,
       categoryGroups: categoryGroupMap,
@@ -2080,7 +2080,7 @@ export default function ProductsPage() {
           ariaLabel="Filter by category"
           value={category}
           onChange={setCategory}
-          options={categoryFilterOptions}
+          options={[{ value: ALL, label: '全部分类' }, ...categoryGroupList.map((group) => ({ value: group, label: group })), { value: '', label: '未分类' }]}
         />
 
 

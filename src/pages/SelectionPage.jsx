@@ -951,10 +951,8 @@ const ordered = useMemo(() => {
       : bySpec
 
   /* BEST SELLER：只要前 N 件（后台可配，默认 20），按现有排序取头部。 */
-  const capBestseller = (list) =>
-    activeCategory === TAG_VIEW.BESTSELLER
-      ? list.slice(0, Math.max(1, Number(bestsellerLimit) || 20))
-      : list
+  /* 不限制数量：BEST SELLER 展示全部匹配商品。 */
+  const capBestseller = (list) => list
 
   return isCampaign
     ? /* 🔥 大促：折扣从高到低，时间在这里没有意义。 */

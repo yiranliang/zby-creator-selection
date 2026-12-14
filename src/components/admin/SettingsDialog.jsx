@@ -247,40 +247,12 @@ export default function SettingsDialog({
             </section>
 
 
+
           </div>
         )}
 
         {true && (
           <div className="space-y-4">
-            <section className={card}>
-              <h3 className={cardTitle}>BEST SELLER 数量上限</h3>
-              <div className="mt-2 flex items-center gap-2">
-                <input
-                  type="number"
-                  min="1"
-                  max="200"
-                  value={limitDraft}
-                  onChange={(event) => setLimitDraft(event.target.value)}
-                  className="ds-input w-24 tabular-nums"
-                />
-                <span className="text-[12px] text-charcoal/60">件</span>
-                <button
-                  type="button"
-                  disabled={limitSaving}
-                  onClick={async () => {
-                    setNavSaving(true)
-                    try {
-                      await setBestsellerLimit(limitDraft)
-                    } finally {
-                      setNavSaving(false)
-                    }
-                  }}
-                  className="ds-btn ds-btn-primary ml-auto"
-                >
-                  保存
-                </button>
-              </div>
-            </section>
 
             {brandLimit && (
               <section className={card}>
