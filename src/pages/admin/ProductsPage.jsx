@@ -539,12 +539,14 @@ export default function ProductsPage() {
       missingAsinOnly,
       freeOnlyOnly,
     })
-  if (category !== ALL) {
-    filtered = filtered.filter((product) => {
-      const group = String(product.groupName || '').trim()
-      return category === '' ? !group : group === category
-    })
-  }
+  filtered =
+    category === ALL
+      ? filtered
+      : filtered.filter((product) =>
+          category === ''
+            ? !String(product.groupName || '').trim()
+            : String(product.groupName || '').trim() === category,
+        )
     /* 品牌控制台的顺序来自 brand_sort（拖拽/置顶写的就是它），
      * 不能用全站的 sort_order —— 否则拖完看起来没反应。 */
     if (brandId) {
@@ -2126,7 +2128,13 @@ export default function ProductsPage() {
           ariaLabel="Filter by category"
           value={category}
           onChange={setCategory}
-          options={[{ value: ALL, label: '全部分类' }, ...categoryGroupList.map((group) => ({ value: group, label: group })), { value: '', label: '未分类' }]}
+          options={[
+    { value: ALL, label: '全部分类' },
+    ...[...new Map(categoryGroupList.map((group) => [group.toLowerCase(), group])).values()].map(
+      (group) => ({ value: group, label: group }),
+    ),
+    { value: '', label: '未分类' },
+  ]}
         />
 
 
