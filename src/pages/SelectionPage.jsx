@@ -436,13 +436,31 @@ const {
     [productsWithSlots, brandIds.join(',')],
   )
 
-  const catalogue = useMemo(
+  const paidFreeIds = useMemo(
     () =>
-      SHOW_HIDDEN_PRODUCTS
-        ? brandScopedProducts.slice()
-        : brandScopedProducts.filter((p) => !p.hidden),
+      new Set(
+        (brandScopedProducts || [])
+          .filter((product) => product.freeOnly)
+          .map((product) => String(product.id)),
+      ),
     [brandScopedProducts],
   )
+
+  const catalogue = useMemo(() => {
+    const base = SHOW_HIDDEN_PRODUCTS
+      ? brandScopedProducts.slice()
+      : brandScopedProducts.filter((p) => !p.hidden)
+    /* ?paid=1：付费红人链接不展示「仅免费合作」的商品。 */
+    return paidOnly ? base.filter((p) => p.freeOnly !== true) : base
+  }, [brandScopedProducts, paidOnly])
+
+
+  /* 付费链接：购物车里已有的「仅免费」商品也要移除，避免生成到付费码里。 */
+  useEffect(() => {
+    if (!paidOnly || !paidFreeIds.size || !lines.length) return
+    const gone = lines.filter((line) => paidFreeIds.has(String(line.productId)))
+    for (const line of gone) remove(line.key)
+  }, [paidOnly, paidFreeIds, lines, remove])
 
   /* 品牌范围由 URL 决定；activeBrandFilter 只是"在这个范围里看哪个品牌"。
    * 只影响商品与数量，不改 URL、顶部 logo、分类导航或页面类型。 */
