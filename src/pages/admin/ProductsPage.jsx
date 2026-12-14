@@ -1919,14 +1919,15 @@ export default function ProductsPage() {
 
 
   /* 同一 SKU 的编辑锁：presence 里别人正在编辑时，本次只读。 */
-  const editorPeer = editing
-    ? presencePeers.find(
-        (peer) =>
-          peer.id !== PRESENCE_SELF_ID &&
-          String(peer.editingSku || '') === String(editing.sku || '') &&
-          String(peer.email || '') !== String(auth?.user?.email || ''),
-      )
-    : null
+  const editorPeer =
+    editing && String(editing.sku || '').trim()
+      ? presencePeers.find(
+          (peer) =>
+            peer.id !== PRESENCE_SELF_ID &&
+            String(peer.editingSku || '') === String(editing.sku || '') &&
+            String(peer.email || '') !== String(auth?.user?.email || ''),
+        )
+      : null
 
   return (
     <div className="mx-auto max-w-3xl lg:max-w-none">

@@ -2772,7 +2772,7 @@ function AsinSection({ savedSku, draftSku, ready, rows, extras, missing, renames
   const renaming = Boolean(draftSku && savedSku && draftSku !== savedSku)
   const carriedAsins = renames.reduce((sum, rename) => sum + rename.count, 0)
 
-  const state = !ready ? 'unavailable' : !draftSku ? 'nosku' : !rows.length ? 'nocombo' : 'ready'
+  const state = !ready ? 'unavailable' : !rows.length ? 'nocombo' : 'ready'
 
   /* When a colour/size is added the list grows — and the new rows are appended
    * at the BOTTOM of a scroll-capped box, so the fields the user just asked for
