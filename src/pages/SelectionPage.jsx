@@ -454,6 +454,30 @@ const {
     return paidOnly ? base.filter((p) => p.freeOnly !== true) : base
   }, [brandScopedProducts, paidOnly])
 
+  /* 导航只显示当前品牌范围里真实存在的分组；多品牌链接不会混入其他品牌。 */
+  const navGroupOrder = useMemo(() => {
+    const present = new Map()
+    for (const product of brandScopedProducts) {
+      const group = String(product.groupName || '').trim()
+      if (!group) continue
+      const key = group.toLowerCase()
+      if (!present.has(key)) present.set(key, group)
+    }
+    const order = []
+    const seen = new Set()
+    for (const group of categoryGroupOrder) {
+      const key = String(group).trim().toLowerCase()
+      if (!present.has(key) || seen.has(key)) continue
+      seen.add(key)
+      order.push(present.get(key))
+    }
+    for (const [key, label] of present) {
+      if (seen.has(key)) continue
+      order.push(label)
+    }
+    return order
+  }, [brandScopedProducts, categoryGroupOrder])
+
 
   /* 付费链接：购物车里已有的「仅免费」商品也要移除，避免生成到付费码里。 */
   useEffect(() => {
@@ -1637,7 +1661,7 @@ const visible = useMemo(() => {
           onBrandChange={selectBrand}
           categories={navCategoryList}
         categoryGroups={categoryGroups}
-        categoryGroupOrder={categoryGroupOrder}
+        categoryGroupOrder={navGroupOrder}
           categoryCounts={categoryCounts}
           active={activeCategory}
           total={visibleCatalogue.length}
