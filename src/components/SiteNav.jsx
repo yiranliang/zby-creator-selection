@@ -225,9 +225,7 @@ export default function SiteNav({
    * · 顺序取分组排序，空的 / 被隐藏的分组自动不渲染；
    * · 全部品牌视图不展示分类入口（那里用品牌分区 + 筛选项汇总）。 */
   const hiddenGroupSet = new Set((hiddenGroups || []).map((name) => String(name).toLowerCase()))
-  const NAV_GROUP_TITLES = categoryGroupOrder.length
-    ? categoryGroupOrder
-    : shopGroups.map((group) => group.title)
+  const NAV_GROUP_TITLES = categoryGroupOrder
   const NAV_CATEGORY_MENUS = brandIds.length
     ? NAV_GROUP_TITLES
         .filter((title) => !hiddenGroupSet.has(String(title).toLowerCase()))
