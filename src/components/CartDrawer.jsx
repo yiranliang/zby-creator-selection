@@ -5,7 +5,6 @@ import ProductImage from './ProductImage.jsx'
 import { Close, Trash, Sparkle, Bag, AlertCircle } from './icons.jsx'
 import { resolveProductImage, specTypeLabel, PLACEHOLDER_IMAGE } from '../utils/variantImage.js'
 import { isSoldOut } from '../utils/soldOut.js'
-import { listingKnownFor } from '../store/linkStore.js'
 import { sizedImage } from '../utils/image.js'
 import { isTeaser } from '../utils/teaser.js'
 import { MAX_CART_ITEMS } from '../utils/lines.js'
@@ -62,7 +61,7 @@ export default function CartDrawer({
     () =>
       new Set(
         items
-          .filter((item) => isSoldOut(item.product, item.specs, (c, s) => listingKnownFor(item.product.id, c, s)))
+          .filter((item) => isSoldOut(item.product, item.specs))
           .map((item) => item.key),
       ),
     [items],
