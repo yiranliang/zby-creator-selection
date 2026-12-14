@@ -22,7 +22,7 @@ export default function CategoryLayoutEditor({ model }) {
   const [busy, setBusy] = useState(false)
 
   const groups = model.groupList || []
-  /* 每个品牌最多 5 个分类：满了就不给新增入口。 */
+  /* 每个品牌最多 7 个分类：满了就不给新增入口。 */
   const MAX_GROUPS = 7
   const canAddGroup = groups.length < MAX_GROUPS
   const categories = model.categories || [] // [{ name, count }]

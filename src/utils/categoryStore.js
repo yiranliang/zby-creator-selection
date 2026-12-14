@@ -142,7 +142,7 @@ export async function ensureCategoryForBrand(brandId, name) {
 export async function addCategoryGroup(name) {
   const value = String(name ?? '').trim()
   if (!value) return false
-  if (groupList.length >= 5) return false
+  if (groupList.length >= 7) return false
   if (groupList.some((item) => item.toLowerCase() === value.toLowerCase())) return false
 
   const max = groupList.length ? Math.max(...groupList.map((item) => groupOrderByName.get(item) ?? 0)) : -1
