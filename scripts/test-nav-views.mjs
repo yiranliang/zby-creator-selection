@@ -100,13 +100,13 @@ check('products without ids are skipped', buildTagIndex([{ tag: 'New' }])[TAG_VI
 /* ── 4. 节日专区的名字（可配置） ── */
 console.log('\n[4] Holiday label')
 
-check('default name', HOLIDAY_TAB_DEFAULT_LABEL, 'Occasion')
+check('default name', HOLIDAY_TAB_DEFAULT_LABEL, 'Theme')
 check('a custom name passes through', normaliseHolidayLabel('Christmas Shop'), 'Christmas Shop')
 check('surrounding spaces are trimmed', normaliseHolidayLabel('  Spring Picks  '), 'Spring Picks')
 check('inner spaces collapse', normaliseHolidayLabel('Easter   Edit'), 'Easter Edit')
-check('empty falls back to default', normaliseHolidayLabel(''), 'Occasion')
-check('whitespace falls back to default', normaliseHolidayLabel('   '), 'Occasion')
-check('null falls back to default', normaliseHolidayLabel(null), 'Occasion')
+check('empty falls back to default', normaliseHolidayLabel(''), 'Theme')
+check('whitespace falls back to default', normaliseHolidayLabel('   '), 'Theme')
+check('null falls back to default', normaliseHolidayLabel(null), 'Theme')
 check(
   'it is capped so the menu does not wrap',
   normaliseHolidayLabel('x'.repeat(80)).length,
