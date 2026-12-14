@@ -226,6 +226,7 @@ export default function ProductsPage() {
   const [batchGroupOpen, setBatchGroupOpen] = useState(false)
   const [batchGroupValue, setBatchGroupValue] = useState('')
   const [bulkMore, setBulkMore] = useState(false)
+  const [bulkMenu, setBulkMenu] = useState(null)
   const [bulkHolidayBusy, setBulkHolidayBusy] = useState(false)
 
   /* ── 轻列表 ──
@@ -2287,108 +2288,47 @@ export default function ProductsPage() {
         </label>
 
         {selectedCount > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[12px] font-medium text-charcoal">
-              {selectedCount} selected
-            </span>
-            <button
-              type="button"
-              onClick={() => handleBulkMoveToEdge('top')}
-              className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95"
-            >{t('To top')}</button>
-            <button
-              type="button"
-              onClick={() => handleBulkMoveToEdge('bottom')}
-              className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95"
-            >{t('To bottom')}</button>
-            <button
-              type="button"
-              onClick={() => handleBulkVisibility(true)}
-              className="rounded-full bg-charcoal px-2.5 py-1 text-[12px] font-medium text-cream transition hover:bg-charcoal/85 active:scale-95"
-            >{t('Hide')}</button>
-            <button
-              type="button"
-              onClick={() => handleBulkVisibility(false)}
-              className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95"
-            >{t('Unhide')}</button>
-            <button
-              type="button"
-              onClick={() => setBulkMore((value) => !value)}
-              className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal"
-            >更多操作 ▾</button>
-            {bulkMore && (
-              <>
-            <button
-              type="button"
-              onClick={() => setBatchBadgeOpen(true)}
-              className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95"
-            >{t('Batch Edit Badge')}</button>
-
-          {/* 节日是**临时编组**，不是分类：只写 `is_holiday`，商品原本的分类
-              原样保留，节日过后一键关回去即可。 */}
-          <button
-            type="button"
-            onClick={() => handleBulkHoliday(true)}
-            disabled={bulkHolidayBusy}
-            className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95 disabled:opacity-40"
-          >
-            批量设为主题系列
-          </button>
-          <button
-            type="button"
-            onClick={() => handleBulkHoliday(false)}
-            disabled={bulkHolidayBusy}
-            className="rounded-full bg-white px-2.5 py-1 text-[12px] font-medium text-charcoal ring-1 ring-charcoal/20 transition hover:ring-charcoal/25 active:scale-95 disabled:opacity-40"
-          >
-            取消主题系列
-          </button>
-            <button
-              type="button"
-              onClick={() => setBatchDealOpen(true)}
-              className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95"
-            >{t('Batch Edit Deal')}</button>
-            <button
-              type="button"
-              onClick={() => setBatchCategoryOpen(true)}
-              className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95"
-            >批量分类</button>
-        <button
-          type="button"
-          onClick={() => setBatchBrandOpen(true)}
-          className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70"
-        >批量改品牌</button>
-        <button
-          type="button"
-          onClick={() => setBatchGroupOpen(true)}
-          className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70"
-        >批量分组</button>
-        <button
-          type="button"
-          onClick={() => handleBulkFreeOnly(true)}
-          className="rounded-full bg-red-50 px-2.5 py-1 text-[12px] font-medium text-red-700 transition hover:bg-red-100"
-        >仅免费合作</button>
-        <button
-          type="button"
-          onClick={() => handleBulkFreeOnly(false)}
-          className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70"
-        >取消仅免费</button>
-            <button
-              type="button"
-              onClick={() => setConfirmBulkDelete(true)}
-              className="rounded-full bg-red-50 px-2.5 py-1 text-[12px] font-medium text-red-600 transition hover:bg-red-100 active:scale-95"
-            >{t('Delete')}</button>
-            <button
-              type="button"
-              onClick={clearSelection}
-              aria-label="Clear selection"
-              className="flex h-5 w-5 items-center justify-center rounded-full text-charcoal-light transition hover:bg-cream-dark hover:text-charcoal"
-            >
-              <Close className="h-3.5 w-3.5" />
-            </button>
-            </>
-            )}
-            )}
-          </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[12px] font-medium text-charcoal">{selectedCount} selected</span>
+              <div className="relative">
+                <button type="button" onClick={() => setBulkMenu(bulkMenu === 'status' ? null : 'status')} className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal">状态 ▾</button>
+                {bulkMenu === 'status' && (
+                  <div className="absolute left-0 top-full z-30 mt-1 w-40 rounded-xl bg-white p-1 shadow-xl ring-1 ring-charcoal/10">
+              <button type="button" onClick={() => { handleBulkMoveToEdge('top'); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">置顶</button>
+              <button type="button" onClick={() => { handleBulkMoveToEdge('bottom'); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">置底</button>
+              <button type="button" onClick={() => { handleBulkVisibility(true); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">隐藏</button>
+              <button type="button" onClick={() => { handleBulkVisibility(false); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">取消隐藏</button>
+                  </div>
+                )}
+              </div>
+              <div className="relative">
+                <button type="button" onClick={() => setBulkMenu(bulkMenu === 'group' ? null : 'group')} className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal">归类 ▾</button>
+                {bulkMenu === 'group' && (
+                  <div className="absolute left-0 top-full z-30 mt-1 w-40 rounded-xl bg-white p-1 shadow-xl ring-1 ring-charcoal/10">
+              <button type="button" onClick={() => { setBatchGroupOpen(true); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">分组</button>
+              <button type="button" onClick={() => { setBatchBrandOpen(true); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">品牌</button>
+              <button type="button" onClick={() => { setBatchCategoryOpen(true); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">分类</button>
+                  </div>
+                )}
+              </div>
+              <div className="relative">
+                <button type="button" onClick={() => setBulkMenu(bulkMenu === 'mark' ? null : 'mark')} className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal">标记 ▾</button>
+                {bulkMenu === 'mark' && (
+                  <div className="absolute left-0 top-full z-30 mt-1 w-48 rounded-xl bg-white p-1 shadow-xl ring-1 ring-charcoal/10">
+              <button type="button" onClick={() => { setBatchBadgeOpen(true); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">标签</button>
+              <button type="button" onClick={() => { handleBulkHoliday(true); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">设为主题系列</button>
+              <button type="button" onClick={() => { handleBulkHoliday(false); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">取消主题系列</button>
+              <button type="button" onClick={() => { handleBulkFreeOnly(true); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark text-red-700">仅免费合作</button>
+              <button type="button" onClick={() => { handleBulkFreeOnly(false); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">取消仅免费</button>
+              <button type="button" onClick={() => { setBatchDealOpen(true); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">秒杀档期</button>
+                  </div>
+                )}
+              </div>
+              <button type="button" onClick={() => setConfirmBulkDelete(true)} className="rounded-full bg-red-50 px-2.5 py-1 text-[12px] font-medium text-red-600">删除</button>
+              <button type="button" onClick={clearSelection} aria-label="Clear selection" className="flex h-5 w-5 items-center justify-center rounded-full text-charcoal-light hover:bg-cream-dark">
+                <Close className="h-3.5 w-3.5" />
+              </button>
+            </div>
         )}
       </div>
       </div>
