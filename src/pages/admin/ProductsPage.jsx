@@ -225,6 +225,7 @@ export default function ProductsPage() {
   const [batchBrandBusy, setBatchBrandBusy] = useState(false)
   const [batchGroupOpen, setBatchGroupOpen] = useState(false)
   const [batchGroupValue, setBatchGroupValue] = useState('')
+  const [bulkMore, setBulkMore] = useState(false)
   const [bulkHolidayBusy, setBulkHolidayBusy] = useState(false)
 
   /* ── 轻列表 ──
@@ -2312,6 +2313,13 @@ export default function ProductsPage() {
             >{t('Unhide')}</button>
             <button
               type="button"
+              onClick={() => setBulkMore((value) => !value)}
+              className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal"
+            >更多操作 ▾</button>
+            {bulkMore && (
+              <>
+            <button
+              type="button"
               onClick={() => setBatchBadgeOpen(true)}
               className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal transition hover:bg-cream-dark/70 active:scale-95"
             >{t('Batch Edit Badge')}</button>
@@ -2377,6 +2385,9 @@ export default function ProductsPage() {
             >
               <Close className="h-3.5 w-3.5" />
             </button>
+            </>
+            )}
+            )}
           </div>
         )}
       </div>
