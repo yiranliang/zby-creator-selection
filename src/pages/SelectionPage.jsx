@@ -32,7 +32,7 @@ import { UNCATEGORISED, loadProducts, getCatalogueError, isCatalogueLight } from
 import { setSettingsBrand, getRawSettingValue } from '../utils/settingsStore.js'
 import { setCategoryBrand } from '../utils/categoryStore.js'
 import { setLinkBrand } from '../store/linkStore.js'
-import { amazonUrlFor, listingKnownFor } from '../store/linkStore.js'
+import { amazonUrlFor } from '../store/linkStore.js'
 import {
   useCategories,
   useCategoryGroups,
@@ -94,7 +94,7 @@ import {
  * unorderable and must behave exactly like a sold-out one.
  */
 function storefrontSoldOut(product, specs) {
-  return isSoldOut(product, specs, (c, s) => listingKnownFor(product.id, c, s))
+  return isSoldOut(product, specs)
 }
 
 /**
