@@ -528,7 +528,7 @@ export default function ProductsPage() {
   const visible = useMemo(() => {
     let filtered = filterProducts(products, {
       query,
-      category,
+      category: ALL,
       categoryGroups: categoryGroupMap,
       soldOutOnly,
       asinMap,
@@ -539,6 +539,12 @@ export default function ProductsPage() {
       missingAsinOnly,
       freeOnlyOnly,
     })
+  if (category !== ALL) {
+    filtered = filtered.filter((product) => {
+      const group = String(product.groupName || '').trim()
+      return category === '' ? !group : group === category
+    })
+  }
     /* 品牌控制台的顺序来自 brand_sort（拖拽/置顶写的就是它），
      * 不能用全站的 sort_order —— 否则拖完看起来没反应。 */
     if (brandId) {
