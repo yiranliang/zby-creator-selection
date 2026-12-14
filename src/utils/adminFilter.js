@@ -177,6 +177,7 @@ export function filterProducts(
     hiddenOnly = false,
     missingAsinOnly = false,
   freeOnlyOnly = false,
+  asinIssueOnly = false,
     visibleOnly = false,
   } = {},
 ) {
@@ -226,6 +227,24 @@ export function filterProducts(
     if (hiddenOnly && product?.hidden !== true) return false
   /* 「只看未隐藏」：隐藏的在后台默认也混在列表里，这里只看前台能看到的。 */
   if (visibleOnly && product?.hidden === true) return false
+
+  /* 「只看 ASIN 异常」：任一组合缺 ASIN，或同一 ASIN 被多个组合共用。 */
+  if (asinIssueOnly) {
+    const sku = String(product?.sku || '').trim()
+    if (!sku) return false
+    const values = Object.values(asinMap[sku] || {}).map((value) => String(value || '').trim()).filter(Boolean)
+    const seen = new Set()
+    let duplicate = 0
+    for (const value of values) {
+      if (seen.has(value)) duplicate += 1
+      else seen.add(value)
+    }
+    const stored = new Set(Object.keys(asinMap[sku] || {}).map((key) => key.toLowerCase()))
+    const missing = combinationsOf(product).filter(
+      (combo) => !stored.has(combo.key.toLowerCase()),
+    ).length
+    if (!missing && !duplicate) return false
+  }
 
   /* 「只看仅免费」：方便换季/换批次时批量清除标记。 */
   if (freeOnlyOnly && product?.freeOnly !== true) return false
