@@ -83,7 +83,7 @@ const ALIASES = new Map([
 /* Numeric sizes, plus the forms the sheets actually use: `6`, `2.5`, `18M`
  * (months), `2T` (toddler). The unit suffix is only there to be ignored —
  * within one product the unit never varies, so the number alone orders them. */
-const NUMERIC = /^(\d+(?:[.,]\d+)?)[A-Z]{0,3}$/
+const NUMERIC = /^(\d+(?:[.,]\d+)?)(?:[A-Z].*)?$/
 
 const UNKNOWN = 2
 const LETTERS = 0
