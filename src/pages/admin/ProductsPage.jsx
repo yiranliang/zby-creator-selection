@@ -1599,7 +1599,7 @@ export default function ProductsPage() {
   /* ── 分类内置顶 ──
    * 只有"选中某个叶分类"时才有意义：那时 ⇧ 写的是 `category_pins[该分类]`，
    * 全局 sort_order 一动不动。All products 视图下 ⇧ 仍是原来的"移到全站最前"。 */
-  const pinnedCategory = categoryOptions.includes(category) ? category : null
+  const pinnedCategory = category !== ALL && category !== '' ? category : null
 
   const handleToggleCategoryPin = (product) => {
     if (!pinnedCategory) return
@@ -1661,6 +1661,46 @@ export default function ProductsPage() {
         showToast?.(`${moved} 件商品已${edge === 'top' ? '移到最前' : '移到最后'}`, 'success')
       })
       .catch((err) => showToast?.(err.message, 'error'))
+  }
+
+  /** 品牌置顶：品牌页写 brand_sort；全部品牌页回退到全局排序。 */
+  const handleBulkBrandTop = () => {
+    const ids = selectedProducts.map((product) => product.id)
+    if (!ids.length) return
+    if (!brandId) {
+      handleBulkMoveToEdge('top')
+      return
+    }
+    const selected = new Set(ids)
+    const rest = products.filter((product) => !selected.has(product.id)).map((product) => product.id)
+    reorderBrandProducts([...ids, ...rest])
+      .then(() => showToast?.(`${ids.length} 件商品已在品牌内置顶`, 'success'))
+      .catch((error) => showToast?.(error.message, 'error'))
+  }
+
+  /** 分类置顶：把选中商品在「当前筛选的分类」里置顶。 */
+  const handleBulkCategoryTop = async () => {
+    const target = pinnedCategory
+    if (!target) {
+      showToast?.('先在「分类」筛选里选一个分类，再使用分类置顶', 'error')
+      return
+    }
+    const selected = selectedProducts
+    if (!selected.length) return
+    const base = Math.max(
+      0,
+      ...selected.map((product) => Number(product.categoryPins?.[target]) || 0),
+    )
+    try {
+      await Promise.all(
+        selected.map((product, index) =>
+          setProductCategoryPin(product.id, target, base + selected.length - index),
+        ),
+      )
+      showToast?.(`${selected.length} 件商品已在「${target}」置顶`, 'success')
+    } catch (error) {
+      showToast?.(error.message, 'error')
+    }
   }
 
   /* ── drag and drop ──
@@ -2294,7 +2334,8 @@ export default function ProductsPage() {
                 <button type="button" onClick={() => setBulkMenu(bulkMenu === 'status' ? null : 'status')} className="rounded-full bg-cream-dark px-2.5 py-1 text-[12px] font-medium text-charcoal">状态 ▾</button>
                 {bulkMenu === 'status' && (
                   <div className="absolute left-0 top-full z-30 mt-1 w-40 rounded-xl bg-white p-1 shadow-xl ring-1 ring-charcoal/10">
-              <button type="button" onClick={() => { handleBulkMoveToEdge('top'); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">置顶</button>
+              <button type="button" onClick={() => { handleBulkBrandTop(); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">品牌置顶</button>
+  <button type="button" onClick={() => { handleBulkCategoryTop(); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">分类置顶</button>
               <button type="button" onClick={() => { handleBulkMoveToEdge('bottom'); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">置底</button>
               <button type="button" onClick={() => { handleBulkVisibility(true); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">隐藏</button>
               <button type="button" onClick={() => { handleBulkVisibility(false); setBulkMenu(null) }} className="block w-full rounded-lg px-3 py-1.5 text-left text-[12px] text-charcoal hover:bg-cream-dark ">取消隐藏</button>
