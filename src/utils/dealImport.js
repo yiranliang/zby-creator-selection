@@ -60,6 +60,7 @@ const HEADER_KEYS = {
   discountLabel: ['折扣率', 'discount rate', 'discount', 'off rate'],
   saleStart: ['开始日期', '开始', 'start', 'start date', '开始时间'],
   saleEnd: ['结束日期', '结束', 'end', 'end date', '结束时间'],
+  dealTime: ['秒杀时间', '活动时间', '促销时间', '秒杀日期', 'deal time'],
 }
 
 /** Columns a sheet must have. `originalPrice` and `discountLabel` are not on
@@ -78,7 +79,7 @@ const COLUMN_LABELS = {
 
 /** A valid date is `YYYY-MM-DD` (strict, so `11/27/2026` and `2026-11` are
  *  rejected rather than silently rolled forward by `new Date`). */
-const DATE_ONLY = /^(\d{4})-(\d{1,2})-(\d{1,2})$/
+const DATE_ONLY = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/
 
 /** 货号 的合法形状：非空、无空白、无逗号（逗号会打断 CSV 里的匹配键）。 */
 const SKU_SHAPE = /^[^\s,]+$/
@@ -130,6 +131,18 @@ function parseDateOnly(value) {
   const date = new Date(y, mo, d)
   if (date.getFullYear() !== y || date.getMonth() !== mo || date.getDate() !== d) return null
   return date.getTime()
+}
+
+/** "2026/12/17-2026-12-24" / "2026-12-17 ~ 2026-12-24" → 起止时间戳。 */
+function parseDealRange(value) {
+  const text = String(value ?? '').trim()
+  if (!text) return null
+  const dates = text.match(/\d{4}[-/]\d{1,2}[-/]\d{1,2}/g) || []
+  if (dates.length < 2) return null
+  const startTs = parseDateOnly(dates[0])
+  const endTs = parseDateOnly(dates[dates.length - 1])
+  if (!startTs || !endTs) return null
+  return { startTs, endTs, startText: dates[0], endText: dates[dates.length - 1] }
 }
 
 /** Local-midnight (00:00:00) of the given day, as the ISO-ish local string the
@@ -226,11 +239,17 @@ export function planDealImport(rows) {
   /* Only the four that cannot be derived. `原价` has no fallback (shape B has
    * none) and `折扣率` is optional too, so requiring either would reject the
    * ops sheet outright. */
-  const missing = REQUIRED_COLUMNS.filter((k) => colIndex[k] === undefined)
+  const hasRangeColumn = colIndex.dealTime !== undefined
+  const requiredBase = ['sku', 'salePrice'].filter((k) => colIndex[k] === undefined)
+  const missingDates =
+    hasRangeColumn || (colIndex.saleStart !== undefined && colIndex.saleEnd !== undefined)
+      ? []
+      : ['saleStart', 'saleEnd']
+  const missing = [...requiredBase, ...missingDates]
   if (missing.length) {
     problems.push({
       row: 0,
-      reason: `表头缺列：${missing.map((k) => COLUMN_LABELS[k]).join('、')}（需要 主卖货号 / 秒杀价 / 开始日期 / 结束日期，原价与折扣率可选）`,
+      reason: `表头缺列：${missing.map((k) => COLUMN_LABELS[k]).join('、')}（需要 主卖货号 / 秒杀价 / 开始日期+结束日期 或 秒杀时间，原价与折扣率可选）`,
     })
   }
 
@@ -256,23 +275,43 @@ export function planDealImport(rows) {
     /* 判重按「货号 + 开始 + 结束」：一件商品可以有多个档期（今天 / 后天 /
      * 大后天），所以同一货号出现多行是**正常**的；只有完全相同的窗口才算
      * 重复（防止同一张表被粘两遍）。 */
-    const slotKey = `${sku}|${String(cell('saleStart') ?? '').trim()}|${String(cell('saleEnd') ?? '').trim()}`
+    let rawStart = String(cell('saleStart') ?? '').trim()
+    let rawEnd = String(cell('saleEnd') ?? '').trim()
+    let startTs = parseDateOnly(rawStart)
+    let endTs = parseDateOnly(rawEnd)
+    let rangeError = ''
+    if ((!startTs || !endTs) && hasRangeColumn) {
+      const range = parseDealRange(cell('dealTime'))
+      if (range) {
+        startTs = range.startTs
+        endTs = range.endTs
+        rawStart = range.startText
+        rawEnd = range.endText
+      } else {
+        rangeError = String(cell('dealTime') ?? '').trim()
+      }
+    }
+
+    const slotKey = `${sku}|${rawStart}|${rawEnd}`
     if (seen.has(slotKey)) {
       problems.push({ row: r + 1, reason: `同一货号的同一时间窗重复（${sku}）` })
       continue
     }
     seen.add(slotKey)
 
-    const startTs = parseDateOnly(cell('saleStart'))
-    const endTs = parseDateOnly(cell('saleEnd'))
     if (!startTs) {
-      problems.push({ row: r + 1, reason: `开始日期无法解析（"${String(cell('saleStart')).trim()}"）` })
+      if (rangeError) {
+        problems.push({ row: r + 1, reason: `秒杀时间无法解析（"${rangeError}"）` })
+      } else {
+        problems.push({ row: r + 1, reason: `开始日期无法解析（"${rawStart}"）` })
+      }
       continue
     }
     if (!endTs) {
-      problems.push({ row: r + 1, reason: `结束日期无法解析（"${String(cell('saleEnd')).trim()}"）` })
+      problems.push({ row: r + 1, reason: `结束日期无法解析（"${rawEnd}"）` })
       continue
     }
+
     if (endTs < startTs) {
       problems.push({ row: r + 1, reason: '结束日期早于开始日期' })
       continue
