@@ -298,13 +298,14 @@ export default function ProductEditor({
 
   const mergedAsins = useMemo(() => {
     const out = { ...baseRekeyed.variants }
-    for (const [key, raw] of Object.entries(asinEdits)) {
+    const rekeyedEdits = rekeyVariants(asinEdits, renamePlan).variants
+    for (const [key, raw] of Object.entries(rekeyedEdits)) {
       const value = String(raw).trim().toUpperCase()
       if (value) out[key] = value
       else delete out[key]
     }
     return out
-  }, [baseRekeyed, asinEdits])
+  }, [baseRekeyed, asinEdits, renamePlan])
 
   /* One line per renamed option for the panel, with how many ASINs ride along:
    * `藏青色 → Navy (5)`. Counted from the moves so "renamed" and "how many were
