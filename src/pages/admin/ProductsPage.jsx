@@ -1900,6 +1900,7 @@ export default function ProductsPage() {
         isAdmin: auth.isAdmin === true,
         createProduct,
         updateProductSpecs,
+        updateProduct,
         saveVariantAsins,
         saveVariantAsinsBulk,
       })

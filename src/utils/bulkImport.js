@@ -304,6 +304,26 @@ export function planImport({
     entry.brandId = resolved
   }
 
+  /* 已有商品：只补全缺失的标题/主图，不覆盖已经填好的内容。 */
+  const backfill = []
+  const backfillIndex = new Map(dbProducts.filter((product) => product.sku).map((product) => [product.sku, product]))
+  for (const [sku, entry] of Object.entries(meta)) {
+    const existing = backfillIndex.get(sku)
+    if (!existing) continue
+    const patch = {}
+    const currentName = String(existing.name || '').trim()
+    if ((!currentName || currentName === sku) && String(entry.name || '').trim()) {
+      patch.name = entry.name
+    }
+    if (
+      (!existing.image || /placeholder/i.test(String(existing.image))) &&
+      String(entry.image || '').trim()
+    ) {
+      patch.image = entry.image
+    }
+    if (Object.keys(patch).length) backfill.push({ product: existing, patch })
+  }
+
   const bySkuNew = {}
   const bySkuExisting = {}
   const dbBySku = new Map(dbProducts.filter((product) => product.sku).map((product) => [product.sku, product]))
@@ -486,6 +506,7 @@ export async function executeImport(plan, deps = {}) {
     updateProductSpecs,
     saveVariantAsins,
     saveVariantAsinsBulk,
+    updateProduct,
     onProgress,
   } = deps
 
@@ -531,6 +552,16 @@ export async function executeImport(plan, deps = {}) {
       })
     }
     step('create')
+  }
+
+  for (const entry of plan.backfill || []) {
+    try {
+      if (typeof updateProduct !== 'function') continue
+      await updateProduct(entry.product.id, entry.patch)
+      stats.backfilled++
+    } catch (error) {
+      stats.skipped.push({ sku: entry.product.sku, error: error?.message || String(error) })
+    }
   }
 
   for (const entry of plan.update) {
