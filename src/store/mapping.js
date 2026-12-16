@@ -95,6 +95,7 @@ function shared(product) {
     image: product?.image || PLACEHOLDER_IMAGE,
     specOrder: product?.specOrder || {},
     tag: product?.tag || '',
+    ...(product?.brandSort !== undefined ? { brand_sort: Number(product.brandSort) || 0 } : {}),
     specs: normalizeSpecs(product?.specs),
   }
 
@@ -286,6 +287,7 @@ export function productToRow(product, { id, sortOrder } = {}) {
     hidden: product?.hidden === true,
     free_only: product?.freeOnly === true,
     tag: product?.tag || '',
+    ...(product?.brandSort !== undefined ? { brand_sort: Number(product.brandSort) || 0 } : {}),
     /* `null`, not '': the column is nullable and "no colour" is the absence of a
      * value. Writing '' would also work, but then two representations of the same
      * state end up in the table. */

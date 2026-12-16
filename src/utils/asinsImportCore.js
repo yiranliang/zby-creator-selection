@@ -881,6 +881,17 @@ export function planProducts(
     minSort = Math.min(minSort, Number(product.sort_order) || 0)
   }
 
+  const brandSortBounds = new Map()
+  for (const product of list) {
+    const brand = String(product.brand_id || '').trim()
+    if (!brand) continue
+    const value = Number(product.brand_sort) || 0
+    const bound = brandSortBounds.get(brand) || { min: Infinity, max: -Infinity }
+    bound.min = Math.min(bound.min, value)
+    bound.max = Math.max(bound.max, value)
+    brandSortBounds.set(brand, bound)
+  }
+
   const create = []
   const update = []
   let nextId = maxId + 1
@@ -928,6 +939,25 @@ export function planProducts(
     create.forEach((row, index) => {
       row.sort_order = base - (create.length - index)
     })
+  }
+
+  /* 品牌商品库按 brand_sort 排：新商品也要写，才能按「放最顶」落在品牌最前。 */
+  const totals = new Map()
+  for (const row of create) {
+    const brand = String(row.brandId || '').trim()
+    totals.set(brand, (totals.get(brand) || 0) + 1)
+  }
+  const seenBrand = new Map()
+  for (const row of create) {
+    const brand = String(row.brandId || '').trim()
+    if (!brand) continue
+    const bound = brandSortBounds.get(brand) || { min: Infinity, max: -Infinity }
+    const index = seenBrand.get(brand) || 0
+    seenBrand.set(brand, index + 1)
+    const total = totals.get(brand) || 1
+    row.brandSort = placeAtTop
+      ? (Number.isFinite(bound.min) ? bound.min : 0) - (total - index)
+      : (Number.isFinite(bound.max) ? bound.max : 0) + 1 + index
   }
 
   return { create, update, nextId }

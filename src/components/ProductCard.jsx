@@ -373,17 +373,6 @@ function ProductCard({
               +{colourNames.length - 12}
             </span>
           )}
-          {!single && !selected && orderable && !teaser && (
-            <button
-              type="button"
-              onClick={openDetail}
-              aria-label={`Choose options for ${product.name}`}
-              className="ml-auto inline-flex min-h-[32px] items-center gap-1 px-1 text-[11.5px] font-medium text-charcoal underline decoration-charcoal/25 underline-offset-4 transition hover:decoration-charcoal/60 active:opacity-60"
-            >
-              <Plus className="h-3 w-3" />
-              Select
-            </button>
-          )}
         </div>
       )}
 
@@ -414,7 +403,7 @@ function ProductCard({
               Sold out
             </span>
           ) : null}
-            {!single && !selected && orderable && !teaser && colourNames.length <= 1 && (
+            {!single && !selected && orderable && !teaser && (
               <button
                 type="button"
                 onClick={openDetail}
