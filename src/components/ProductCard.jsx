@@ -333,7 +333,7 @@ function ProductCard({
       {/* 颜色预览：圆点用该颜色的主图，悬停换图、点击进尺码面板 */}
       {colourNames.length > 1 && (
         <div className="mt-2 mb-1 flex flex-wrap items-center gap-1.5">
-          {colourNames.slice(0, 6).map((colour) => {
+          {colourNames.slice(0, 12).map((colour) => {
             const active = previewColour === colour
             return (
               <button
@@ -368,10 +368,21 @@ function ProductCard({
               </button>
             )
           })}
-          {colourNames.length > 6 && (
+          {colourNames.length > 12 && (
             <span className="text-[10px] tabular-nums text-charcoal-light/60">
-              +{colourNames.length - 6}
+              +{colourNames.length - 12}
             </span>
+          )}
+          {!single && !selected && orderable && !teaser && (
+            <button
+              type="button"
+              onClick={openDetail}
+              aria-label={`Choose options for ${product.name}`}
+              className="ml-auto inline-flex min-h-[32px] items-center gap-1 px-1 text-[11.5px] font-medium text-charcoal underline decoration-charcoal/25 underline-offset-4 transition hover:decoration-charcoal/60 active:opacity-60"
+            >
+              <Plus className="h-3 w-3" />
+              Select
+            </button>
           )}
         </div>
       )}
@@ -403,7 +414,7 @@ function ProductCard({
               Sold out
             </span>
           ) : null}
-            {!single && !selected && orderable && !teaser && (
+            {!single && !selected && orderable && !teaser && colourNames.length <= 1 && (
               <button
                 type="button"
                 onClick={openDetail}
