@@ -1480,6 +1480,18 @@ export async function setProductsGroup(ids, group) {
   return list.length
 }
 
+/** 撤销：把批量操作前记录的字段值写回商品，然后刷新目录。 */
+export async function restoreProductFields(patches) {
+  const client = requireClient()
+  for (const patch of Array.isArray(patches) ? patches : []) {
+    if (!patch?.id || !patch?.fields) continue
+    const { error } = await client.from('products').update(patch.fields).eq('id', patch.id)
+    if (error) throw new Error(error.message)
+  }
+  await loadProducts({ silent: true, light: true }).catch(() => {})
+  notify()
+}
+
 export async function setProductsFreeOnly(ids, value = true) {
   const list = (Array.isArray(ids) ? ids : [ids]).map(String).filter(Boolean)
   if (!list.length) return 0

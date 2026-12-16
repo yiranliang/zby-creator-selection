@@ -29,6 +29,7 @@ import {
   setProductsHidden,
   setProductsBrand,
   setProductsFreeOnly,
+  restoreProductFields,
   setProductsGroup,
   setProductsBadge,
   setProductsDeals,
@@ -50,6 +51,8 @@ import {
   getBrandColumnStatus, reorderBrandProducts, setBrandSort } from '../../store/productStore.js'
 import { deleteDealSlotsBySku } from '../../store/dealStore.js'
 import {useCategories, useCategoryGroups, useCategoryGroupList } from '../../hooks/useCategories.js'
+import UndoToast from '../../components/admin/UndoToast.jsx'
+import { pushUndo } from '../../utils/undoStore.js'
 import {ensureCategoryForBrand, addCategory, renameCategory, removeCategory, moveCategory, setCategoryGroup, addCategoryGroup, removeCategoryGroup, moveCategoryGroup, saveMenuLayout, renameCategoryGroup } from '../../utils/categoryStore.js'
 import { useAsins, useAsinsStatus } from '../../hooks/useAsins.js'
 import { useAuth } from '../../hooks/useAuth.js'
@@ -853,17 +856,33 @@ export default function ProductsPage() {
 
   /* ── bulk actions ── */
 
-  const handleBulkVisibility = async (hidden) => {
+  /* 撤销：记录本次将被修改的字段原值。 */
+const snapshotProductFields = (products, getters) =>
+  products.map((product) => ({
+    id: product.id,
+    fields: Object.fromEntries(
+      Object.entries(getters).map(([column, get]) => [column, get(product)]),
+    ),
+  }))
+
+const handleBulkVisibility = async (hidden) => {
     if (!selectedCount) return
     const gate = await guardBatch(selectedProducts)
     if (gate.action === 'cancel') return
     if (!gate.products.length) return
     try {
       trackPresence({ batchCount: gate.products.length })
+    const visibilitySnapshot = snapshotProductFields(gate.products, {
+      hidden: (p) => p.hidden === true,
+    })
       await setProductsHidden(
         gate.products.map((p) => p.id),
         hidden,
       )
+    pushUndo({
+      label: `${gate.products.length} 件商品已${hidden ? '隐藏' : '恢复显示'}`,
+      undo: () => restoreProductFields(visibilitySnapshot),
+    })
       showToast?.(
         `${gate.products.length} 件商品已${hidden ? '隐藏' : '恢复显示'}`,
         'success',
@@ -902,11 +921,21 @@ export default function ProductsPage() {
 
     try {
       trackPresence({ batchCount: gate.products.length })
+    const badgeSnapshot = snapshotProductFields(gate.products, {
+      tag: (product) => product.tag || '',
+      badge_color: (product) => product.badgeColor || null,
+      sub_tag: (product) => product.subTag || '',
+      sub_badge_color: (product) => product.subBadgeColor || null,
+    })
       const count = await setProductsBadge(
         gate.products.map((product) => product.id),
         badge || undefined,
         { sub },
       )
+      pushUndo({
+        label: `已更新 ${count} 件商品的标签`,
+        undo: () => restoreProductFields(badgeSnapshot),
+      })
       setBatchBadgeOpen(false)
       clearSelection()
       showToast?.(`已更新 ${count} 件商品：${parts.join(' · ')}`, 'success')
@@ -1101,7 +1130,14 @@ export default function ProductsPage() {
     setBulkHolidayBusy(true)
     try {
       trackPresence({ batchCount: gate.products.length })
+    const holidaySnapshot = snapshotProductFields(gate.products, {
+      is_holiday: (product) => product.isHoliday === true,
+    })
       await setProductsHoliday(gate.products.map((product) => product.id), next)
+    pushUndo({
+      label: next ? `已设为主题系列 ${gate.products.length} 件商品` : `已取消主题系列 ${gate.products.length} 件商品`,
+      undo: () => restoreProductFields(holidaySnapshot),
+    })
       showToast?.(
         next
           ? `已把 ${gate.products.length} 件商品设为主题系列`
@@ -1190,10 +1226,17 @@ export default function ProductsPage() {
     const target = String(batchGroupValue || '').trim()
     if (!target) return
     try {
+      const snapshot = snapshotProductFields(selectedProducts, {
+        group_name: (product) => product.groupName || '',
+      })
       const count = await setProductsGroup(
         selectedProducts.map((product) => product.id),
         target,
       )
+      pushUndo({
+        label: `已把 ${count} 件商品归到「${target}」`,
+        undo: () => restoreProductFields(snapshot),
+      })
       showToast?.('已把 ' + count + ' 件商品归到「' + target + '」', 'success', 3000)
       setBatchGroupOpen(false)
       setBatchGroupValue('')
@@ -1207,7 +1250,14 @@ export default function ProductsPage() {
     const ids = selectedProducts.map((product) => product.id)
     if (!ids.length) return
     try {
+    const freeSnapshot = snapshotProductFields(selectedProducts, {
+      free_only: (product) => product.freeOnly === true,
+    })
       const count = await setProductsFreeOnly(ids, value)
+    pushUndo({
+      label: value ? `已标记仅免费 ${count} 件商品` : `已取消仅免费 ${count} 件商品`,
+      undo: () => restoreProductFields(freeSnapshot),
+    })
       /* 取消标记后如果还停在「只看仅免费」，列表会立刻空 —— 顺手把筛选关掉。 */
       if (!value) setFreeOnlyOnly(false)
       showToast?.(
@@ -1942,6 +1992,7 @@ export default function ProductsPage() {
 
   return (
     <div className="mx-auto max-w-3xl lg:max-w-none">
+      <UndoToast />
       {reordering && (
         <div className="mb-2 flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1.5 text-[12px] text-amber-800 ring-1 ring-amber-200">
           <span className="h-3 w-3 animate-spin rounded-full border-2 border-amber-500 border-t-transparent" />
