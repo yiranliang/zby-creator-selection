@@ -972,7 +972,10 @@ const pageIds = useMemo(
 
 /* 只把这一页补成整行（含 variant_images）：卡片换图的体验不变。 */
 const { rows: pageRows, loading: rowsLoading } = useProductRows(pageIds)
-const visibleProducts = pageRows
+const visibleProducts = useMemo(
+  () => applyDealSlots(pageRows, dealSlots, dealNow),
+  [pageRows, dealSlots, dealNow],
+)
 
   const more = hasMore(limit, ordered.length, pageSize)
 
