@@ -1,5 +1,5 @@
 import { memo, useState } from 'react'
-import { Heart, ChevronDown } from './icons.jsx'
+import { Heart, ChevronDown, Plus } from './icons.jsx'
 import QuantityStepper from './QuantityStepper.jsx'
 import ProductImage from './ProductImage.jsx'
 import { sizedImage, imageSrcSet, CARD_IMAGE_SIZES } from '../utils/image.js'
@@ -201,6 +201,18 @@ function ProductCard({
           <div className="pointer-events-none absolute inset-0 ring-2 ring-inset ring-accent" />
         )}
 
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation()
+            onOpenDetail?.(product)
+          }}
+          aria-label={`Choose options for ${product.name}`}
+          className="absolute bottom-2.5 left-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-charcoal shadow-sm ring-1 ring-charcoal/10 transition hover:bg-white"
+        >
+          <Plus className="h-4 w-4" />
+        </button>
+
         {/* Units badge — the only place the card shows a count when there are
             several variants, since the stepper is replaced by Manage */}
         {!single && units > 0 && (
@@ -303,7 +315,26 @@ function ProductCard({
         {/* 运营徽章：图片上已清空，改到这里用**极细线框**显示 —— 无底色、
             10px、深灰字、2px 小圆角。`flex-wrap` + `gap-1`：一个 tag 里写
             `Bestseller, New` 会并排成两枚，写不下的自然换行。 */}
-        {/* 普通标签不再作为卡片角标展示（标签只用于导航集合 / 后台管理）。 */}
+        {trustBadges.length > 0 && (
+          <div className="mt-1.5 flex flex-wrap items-center gap-1">
+            {trustBadges.map((badge) => {
+              const style = badgeStyle(badge.value)
+              return (
+                <span
+                  key={badge.text}
+                  style={style || undefined}
+                  className={
+                    style
+                      ? 'rounded px-1.5 py-0.5 text-[10px] font-medium leading-4'
+                      : 'rounded border border-charcoal/20 px-1.5 py-0.5 text-[10px] font-medium leading-4 text-charcoal/70'
+                  }
+                >
+                  {badge.text}
+                </span>
+              )
+            })}
+          </div>
+        )}
 
         {/* 转化按钮：**没有按钮**。
             参考独立站的做法 —— 一行带细下划线的深灰文字，悬停时下划线变深。

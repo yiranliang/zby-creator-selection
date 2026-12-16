@@ -28,7 +28,10 @@ import { groupShopCategories } from '../utils/shopGroups.js'
  * 在后台改一次就够 —— 所以这里不能写死 "Holiday Picks"。 */
 function tagItemsOf(holidayLabel) {
   /* NEW、BESTSELLER、AMAZON'S CHOICE 只做商品卡徽标，不进导航；导航只保留主题系列。 */
-  return [{ value: TAG_VIEW.HOLIDAY, label: holidayLabel || HOLIDAY_TAB_DEFAULT_LABEL }]
+  return [
+    { value: TAG_VIEW.NEW, label: 'NEW' },
+    { value: TAG_VIEW.HOLIDAY, label: holidayLabel || HOLIDAY_TAB_DEFAULT_LABEL },
+  ]
 }
 
 const BUCKET_OPTIONS = [{ id: 'all', label: 'All deals' }, ...DEAL_BUCKETS]
@@ -199,7 +202,9 @@ export default function SiteNav({
   /* 数量为 0 的标签入口不显示 —— 点进去是空页的入口看起来像筛选坏了。 */
   const hiddenTagSet = new Set((hiddenTags || []).map((name) => String(name).toLowerCase()))
     const visibleTags = tagItemsOf(holidayLabel).filter(
-    (item) => (tagCounts[item.value] || 0) > 0 && !hiddenTagSet.has(item.label.toLowerCase()),
+    (item) =>
+    (tagCounts[item.value] || 0) > 0 &&
+    (item.value === TAG_VIEW.NEW || !hiddenTagSet.has(item.label.toLowerCase())),
   )
   const campaignName = campaignLabel || 'Campaign'
   const shopItems = [
