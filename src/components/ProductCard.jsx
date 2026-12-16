@@ -201,17 +201,6 @@ function ProductCard({
           <div className="pointer-events-none absolute inset-0 ring-2 ring-inset ring-accent" />
         )}
 
-        <button
-          type="button"
-          onClick={(event) => {
-            event.stopPropagation()
-            onOpenDetail?.(product)
-          }}
-          aria-label={`Choose options for ${product.name}`}
-          className="absolute bottom-2.5 left-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-charcoal shadow-sm ring-1 ring-charcoal/10 transition hover:bg-white"
-        >
-          <Plus className="h-4 w-4" />
-        </button>
 
         {/* Units badge — the only place the card shows a count when there are
             several variants, since the stepper is replaced by Manage */}
@@ -414,6 +403,16 @@ function ProductCard({
               Sold out
             </span>
           ) : null}
+            {!single && !selected && orderable && !teaser && (
+              <button
+                type="button"
+                onClick={openDetail}
+                aria-label={`Choose options for ${product.name}`}
+                className="ml-auto flex h-7 w-7 items-center justify-center rounded-full border border-charcoal/20 text-charcoal transition hover:border-charcoal/50"
+              >
+                <Plus className="h-3.5 w-3.5" />
+              </button>
+            )}
         </div>
       </div>
     </article>
