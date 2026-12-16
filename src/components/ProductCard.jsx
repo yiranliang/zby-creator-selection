@@ -408,9 +408,10 @@ function ProductCard({
                 type="button"
                 onClick={openDetail}
                 aria-label={`Choose options for ${product.name}`}
-                className="ml-auto flex h-7 w-7 items-center justify-center rounded-full border border-charcoal/20 text-charcoal transition hover:border-charcoal/50"
+                className="ml-auto inline-flex min-h-[44px] items-center gap-1 px-1 text-[11.5px] font-medium text-charcoal underline decoration-charcoal/25 underline-offset-4 transition hover:decoration-charcoal/60 active:opacity-60"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-3 w-3" />
+                Select
               </button>
             )}
         </div>
