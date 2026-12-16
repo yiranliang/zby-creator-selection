@@ -30,6 +30,12 @@ import {
   setProductsBrand,
   setProductsFreeOnly,
   restoreProductFields,
+  loadProductSortOrders,
+  loadFullProductRows,
+  restoreProductRows,
+  loadAsinRows,
+  restoreAsinRows,
+  deleteProductsBySkus,
   setProductsGroup,
   setProductsBadge,
   setProductsDeals,
@@ -736,15 +742,25 @@ export default function ProductsPage() {
       '已保存，但标签颜色没写进去 —— 数据库没有 badge_color 列。' +
       '先在 Supabase 跑一次 supabase/07-badge-color.sql，再保存一次。'
 
+  let handleSaveBefore = null
+  let createdId = ''
+    if (!creating && editing?.id) {
+      handleSaveBefore = {
+        products: await loadFullProductRows([editing.id]),
+        asins: await loadAsinRows([...new Set([previousSku, nextSku].filter(Boolean))]),
+        skus: [...new Set([previousSku, nextSku].filter(Boolean))],
+      }
+    }
+
     try {
       if (creating) {
-        const id = await createProduct(brandId ? { ...draft, brandId } : draft, { position: createPosition })
+        createdId = await createProduct(brandId ? { ...draft, brandId } : draft, { position: createPosition })
         /* One toast only — `useToast` keeps the newest one, so the warning has
          * to ride along with the success message or it would replace it. */
         showToast?.(
           badgeDropped
-            ? `已新增商品 ${id} —— 标签颜色没存进去（没有 badge_color 列）`
-            : `已新增商品 ${id}`,
+            ? `已新增商品 ${createdId} —— 标签颜色没存进去（没有 badge_color 列）`
+            : `已新增商品 ${createdId}`,
           badgeDropped ? 'error' : 'success',
           badgeDropped ? 6000 : 2000,
         )
@@ -818,6 +834,23 @@ export default function ProductsPage() {
         }
       }
 
+    if (handleSaveBefore) {
+      const snap = handleSaveBefore
+      pushUndo({
+        label: '已保存商品',
+        undo: async () => {
+          await restoreProductRows(snap.products)
+          await restoreAsinRows(snap.asins, snap.skus)
+        },
+      })
+    } else if (createdId) {
+      pushUndo({
+        label: '已新增商品',
+        undo: async () => {
+          await deleteProducts([createdId])
+        },
+      })
+    }
       trackPresence({ editingSku: null })
       setEditing(null)
       setCreating(false)
@@ -1202,10 +1235,17 @@ const handleBulkVisibility = async (hidden) => {
     try {
       const categories = [...new Set(selectedProducts.map((product) => product.category).filter(Boolean))]
       for (const category of categories) await ensureCategoryForBrand(target, category)
+    const brandSnapshot = snapshotProductFields(selectedProducts, {
+      brand_id: (product) => product.brandId,
+    })
       const moved = await setProductsBrand(
         selectedProducts.map((product) => product.id),
         target,
       )
+    pushUndo({
+      label: `已把 ${moved} 件商品移到新品牌`,
+      undo: () => restoreProductFields(brandSnapshot),
+    })
       showToast?.(
         `已把 ${moved} 件商品移到「${brands.find((entry) => entry.id === target)?.name || target}」`,
         'success',
@@ -1331,11 +1371,20 @@ const handleBulkVisibility = async (hidden) => {
     if (!gate.products.length) return
     try {
       trackPresence({ batchCount: gate.products.length })
+    const deletedProducts = await loadFullProductRows(gate.products.map((p) => p.id))
+    const deletedAsins = await loadAsinRows(gate.products.map((p) => p.sku).filter(Boolean))
       const ids = gate.products.map((p) => p.id)
       const skus = gate.products.map((p) => p.sku).filter(Boolean)
 
       await deleteProducts(ids)
       if (skus.length) await removeAsins(skus)
+      pushUndo({
+        label: `已删除 ${ids.length} 件商品`,
+        undo: async () => {
+          await restoreProductRows(deletedProducts)
+          await restoreAsinRows(deletedAsins, [])
+        },
+      })
 
       trackPresence({ batchCount: 0 })
       setConfirmBulkDelete(false)
@@ -1740,9 +1789,18 @@ const handleBulkVisibility = async (hidden) => {
       return
     }
     const selected = new Set(ids)
+    const snapshot = snapshotProductFields(selectedProducts, {
+      brand_sort: (product) => Number(product.brandSort) || 0,
+    })
     const rest = products.filter((product) => !selected.has(product.id)).map((product) => product.id)
     reorderBrandProducts([...ids, ...rest])
-      .then(() => showToast?.(`${ids.length} 件商品已在品牌内置顶`, 'success'))
+      .then(() => {
+        pushUndo({
+          label: `${ids.length} 件商品已在品牌内置顶`,
+          undo: () => restoreProductFields(snapshot),
+        })
+        showToast?.(`${ids.length} 件商品已在品牌内置顶`, 'success')
+      })
       .catch((error) => showToast?.(error.message, 'error'))
   }
 
@@ -1791,7 +1849,8 @@ const handleBulkVisibility = async (hidden) => {
     const to = products.findIndex((product) => product.id === over.id)
     if (from < 0 || to < 0) return
 
-    const nextIds = arrayMove(products, from, to).map((product) => product.id)
+    const previousIds = products.map((product) => product.id)
+  const nextIds = arrayMove(products, from, to).map((product) => product.id)
 
     /* 品牌内拖拽只写 brand_sort（不会改变其他品牌的货架顺序）。 */
     if (brandId) {
@@ -1946,7 +2005,18 @@ const handleBulkVisibility = async (hidden) => {
     }
     setImportBusy(true)
     try {
-      const stats = await executeImport(finalPlan, {
+      const importSnapshots = {
+      products: await loadFullProductRows([
+        ...new Set([
+          ...finalPlan.update.map((entry) => entry.product.id),
+          ...(finalPlan.backfill || []).map((entry) => entry.product.id),
+        ]),
+      ]),
+      asins: await loadAsinRows(finalPlan.asinWrites.map((write) => write.sku)),
+      skus: finalPlan.asinWrites.map((write) => write.sku),
+      createdSkus: finalPlan.create.map((row) => row.sku),
+    }
+    const stats = await executeImport(finalPlan, {
         isAdmin: auth.isAdmin === true,
         createProduct,
         updateProductSpecs,

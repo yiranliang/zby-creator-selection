@@ -22,6 +22,7 @@
  */
 
 import { supabase, isConfigured, requireClient } from '../lib/supabase.js'
+import { loadAsins } from '../utils/asinStore.js'
 import { products as DEFAULT_PRODUCTS } from '../data/products.js'
 import { normalizeProduct, rowToProduct, productToRow, nextSpecOrder, UNCATEGORISED } from './mapping.js'
 import { normaliseBadgeColor } from '../utils/badge.js'
@@ -1478,6 +1479,85 @@ export async function setProductsGroup(ids, group) {
   )
   notify()
   return list.length
+}
+
+/** 撤销导入：按货号删除本次新建的商品及其 ASIN。 */
+export async function deleteProductsBySkus(skus) {
+  const list = (Array.isArray(skus) ? skus : [skus]).map(String).filter(Boolean)
+  if (!list.length) return 0
+  const client = requireClient()
+  const { data, error } = await client.from('products').select('id').in('sku', list)
+  if (error) throw new Error(error.message)
+  const ids = (data || []).map((row) => row.id)
+  if (ids.length) {
+    const { error: deleteError } = await client.from('products').delete().in('id', ids)
+    if (deleteError) throw new Error(deleteError.message)
+  }
+  const { error: asinError } = await client.from('asins').delete().in('sku', list)
+  if (asinError) throw new Error(asinError.message)
+  await loadProducts({ silent: true, light: true }).catch(() => {})
+  notify()
+  return ids.length
+}
+
+/** 撤销辅助：读取商品的当前 sort_order。 */
+export async function loadProductSortOrders(ids) {
+  const list = (Array.isArray(ids) ? ids : [ids]).filter(Boolean)
+  if (!list.length) return []
+  const { data, error } = await requireClient().from('products').select('id, sort_order').in('id', list)
+  if (error) throw new Error(error.message)
+  return data || []
+}
+
+/** 撤销辅助：完整商品行快照（含 variant_images）。 */
+export async function loadFullProductRows(ids) {
+  const list = (Array.isArray(ids) ? ids : [ids]).filter(Boolean)
+  if (!list.length) return []
+  const { data, error } = await requireClient().from('products').select('*').in('id', list)
+  if (error) throw new Error(error.message)
+  return data || []
+}
+
+/** 撤销辅助：恢复完整商品行（按 id upsert）。 */
+export async function restoreProductRows(rows) {
+  const list = Array.isArray(rows) ? rows : []
+  if (!list.length) return
+  const { error } = await requireClient().from('products').upsert(list)
+  if (error) throw new Error(error.message)
+  await loadProducts({ silent: true, light: true }).catch(() => {})
+  notify()
+}
+
+/** 撤销辅助：ASIN 行快照。 */
+export async function loadAsinRows(skus) {
+  const list = (Array.isArray(skus) ? skus : [skus]).filter(Boolean)
+  if (!list.length) return []
+  const { data, error } = await requireClient().from('asins').select('*').in('sku', list)
+  if (error) throw new Error(error.message)
+  return data || []
+}
+
+/** 撤销辅助：恢复 ASIN 行（按 sku upsert / 还原）。 */
+export async function restoreAsinRows(rows, removeSkus = []) {
+  const client = requireClient()
+  if (removeSkus.length) {
+    const { error } = await client.from('asins').delete().in('sku', removeSkus)
+    if (error) throw new Error(error.message)
+  }
+  if (rows.length) {
+    const { error } = await client.from('asins').upsert(rows)
+    if (error) throw new Error(error.message)
+  }
+  await loadAsins({ silent: true, skus: rows.map((row) => row.sku) }).catch(() => {})
+  notify()
+}
+
+/** 撤销辅助：ASIN 整行替换。 */
+export async function replaceAsinVariants(sku, variants) {
+  const { error } = await requireClient()
+    .from('asins')
+    .upsert({ sku, variants: variants || {} }, { onConflict: 'sku' })
+  if (error) throw new Error(error.message)
 }
 
 /** 撤销：把批量操作前记录的字段值写回商品，然后刷新目录。 */
