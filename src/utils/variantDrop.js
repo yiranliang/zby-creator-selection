@@ -56,7 +56,24 @@ export function writeVariantDrag(transfer, { url, colour }) {
  */
 export function isVariantDrag(types) {
   if (!types) return false
-  return [...types].includes(VARIANT_IMAGE_MIME)
+  const list = [...types]
+  return (
+    list.includes(VARIANT_IMAGE_MIME) ||
+    /* 从颜色缩略图/网页图片开始拖时，浏览器的原生 payload 只有这些；没有私有 MIME
+     * 时也接受，读取时再从 URL/HTML 里取图片，避免"链接明明有却显示禁止图标"。 */
+    list.includes('text/uri-list') ||
+    list.includes('text/html')
+  )
+}
+
+function imageUrlOf(text) {
+  const raw = String(text || '').trim()
+  if (!raw) return ''
+  const htmlMatch = raw.match(/<img[^>]+src=["']([^"']+)["']/i)
+  const candidate = htmlMatch ? htmlMatch[1] : raw.split(/\r?\n/).find((line) => /^(https?:)?\/\//i.test(line.trim())) || raw
+  const url = String(candidate || '').trim()
+  if (!/^(https?:\/\/|data:image\/)/i.test(url)) return ''
+  return url
 }
 
 /**
@@ -70,9 +87,19 @@ export function isVariantDrag(types) {
  */
 export function readVariantDrop(transfer) {
   if (!transfer || typeof transfer.getData !== 'function') return null
-  const url = String(transfer.getData(VARIANT_IMAGE_MIME) || '').trim()
-  if (!url) return null
+  let url = String(transfer.getData(VARIANT_IMAGE_MIME) || '').trim()
   const colour = String(transfer.getData(VARIANT_COLOUR_MIME) || '').trim()
+  if (!url) {
+    for (const type of ['text/uri-list', 'text/html']) {
+      try {
+        url = imageUrlOf(transfer.getData(type))
+      } catch {
+        url = ''
+      }
+      if (url) break
+    }
+  }
+  if (!url) return null
   return { url, colour }
 }
 
