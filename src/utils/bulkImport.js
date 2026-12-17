@@ -478,7 +478,7 @@ export function planImport({
  *  letting the operator find out from a toast. */
 export function planIsEmpty(plan) {
   if (!plan) return true
-  return !plan.create.length && !plan.update.length && !plan.asinWrites.length
+  return !plan.create.length && !plan.update.length && !plan.asinWrites.length && !(plan.backfill || []).length
 }
 
 /* ── execution ─────────────────────────────────────────────────────────── */
