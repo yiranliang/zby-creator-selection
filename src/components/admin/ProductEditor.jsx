@@ -1677,6 +1677,15 @@ export default function ProductEditor({
                                  the URL field still works normally. */
                               draggable
                               onDragStart={(event) => {
+                                if (!url) {
+                                  event.preventDefault()
+                                  showToast?.(
+                                    `${option || '这个颜色'}还没有图片链接，先填写再拖拽`,
+                                    'error',
+                                    3500,
+                                  )
+                                  return
+                                }
                                 writeVariantDrag(event.dataTransfer, {
                                   url,
                                   colour: option,
