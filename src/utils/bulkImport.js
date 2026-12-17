@@ -327,6 +327,40 @@ export function planImport({
   const bySkuNew = {}
   const bySkuExisting = {}
   const dbBySku = new Map(dbProducts.filter((product) => product.sku).map((product) => [product.sku, product]))
+
+  /* ASIN 优先：同一货号里，如果新行的 ASIN 已经在库中另一个颜色下，
+   * 说明只是颜色写法不同 —— 归一到那个已有颜色，绝不追加一个重复颜色。 */
+  for (const [sku, variants] of Object.entries(bySku)) {
+    const existing = dbBySku.get(sku)
+    if (!existing) continue
+    const currentAsins = existingAsins?.[sku] || {}
+    const asinColour = new Map()
+    for (const [key, asin] of Object.entries(currentAsins)) {
+      const value = String(asin || "").trim().toUpperCase()
+      if (!value) continue
+      asinColour.set(value, splitVariantKey(key).colour)
+    }
+    const existingSpecs = existing.specs || {}
+    const colourAxis = existingSpecs.Colour || existingSpecs.Color || []
+    const sameColour = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase()
+    const remaps = new Map()
+    for (const [key, asin] of Object.entries(variants)) {
+      const value = String(asin || "").trim().toUpperCase()
+      if (!value) continue
+      const target = asinColour.get(value)
+      if (!target) continue
+      const { colour } = splitVariantKey(key)
+      if (sameColour(colour, target)) continue
+      if (colourAxis.some((name) => sameColour(name, target))) remaps.set(colour, target)
+    }
+    if (!remaps.size) continue
+    const canonical = {}
+    for (const [key, asin] of Object.entries(variants)) {
+      const { colour, size } = splitVariantKey(key)
+      canonical[variantKey({ colour: remaps.get(colour) || colour, size })] = asin
+    }
+    bySku[sku] = canonical
+  }
   for (const [sku, variants] of Object.entries(bySku)) {
     if (dbBySku.has(sku)) bySkuExisting[sku] = variants
     else bySkuNew[sku] = variants
