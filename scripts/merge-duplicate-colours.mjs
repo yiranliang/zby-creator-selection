@@ -22,10 +22,19 @@ for (let from = 0; ; from += 500) {
 const asinBySku = new Map(asins.map((row) => [String(row.sku), row.variants || {}]))
 
 const norm = (value) => String(value || '').trim().toLowerCase()
+const alias = (value) => {
+  const text = norm(value)
+  if (/^creamy? white$/.test(text)) return 'cream white'
+  if (/^(solid|pure) black$/.test(text)) return 'black'
+  if (text === 'leopard') return 'leopard print'
+  if (text === 'champagne gold') return 'champagne'
+  return text
+}
 const related = (a, b) => {
   const x = norm(a)
   const y = norm(b)
   if (!x || !y || x === y) return false
+  if (alias(a) === alias(b)) return true
   if (x.startsWith(y + ' ') || y.startsWith(x + ' ')) return true
   const strip = (s) => s.replace(/ (gold|light|dark|print)$/, '')
   return strip(x) === strip(y)
