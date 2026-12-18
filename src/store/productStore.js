@@ -2235,6 +2235,11 @@ export async function loadProductRows(ids) {
   return wanted.map((id) => rowCache.get(id)).filter(Boolean)
 }
 
+/** 实时更新后只清掉受影响的整行缓存，下一次 loadProductRows 会重新取。 */
+export function invalidateProductRows(ids) {
+  for (const id of Array.isArray(ids) ? ids : [ids]) rowCache.delete(String(id))
+}
+
 /** 清空前台分页缓存（品牌切换 / 手动刷新时用） */
 export function clearCatalogueCaches() {
   indexCache.clear()

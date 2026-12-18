@@ -5,6 +5,8 @@ import {
   getProducts,
   getCatalogueStatus,
   subscribeCatalogueStatus,
+  subscribeProducts,
+  invalidateProductRows,
 } from '../store/productStore.js'
 
 /**
@@ -33,21 +35,32 @@ export function useCatalogueIndex(brands = []) {
 
   useEffect(() => {
     let alive = true
+    let timer = 0
     setLoading(true)
     setError(false)
-    loadCatalogueIndex({ brands })
-      .then((rows) => {
-        if (!alive) return
-        setIndex(rows)
-        setLoading(false)
-      })
-      .catch(() => {
-        if (!alive) return
-        setError(true)
-        setLoading(false)
-      })
+    const load = (force = false) => {
+      loadCatalogueIndex({ brands, force })
+        .then((rows) => {
+          if (!alive) return
+          setIndex(rows)
+          setLoading(false)
+        })
+        .catch(() => {
+          if (!alive) return
+          setError(true)
+          setLoading(false)
+        })
+    }
+    load()
+    /* 后台编辑 / realtime 更新后，已打开的前台无需刷新即可看到新数据。 */
+    const unsubscribe = subscribeProducts(() => {
+      clearTimeout(timer)
+      timer = setTimeout(() => load(true), 250)
+    })
     return () => {
       alive = false
+      clearTimeout(timer)
+      unsubscribe()
     }
   }, [key])
 
@@ -76,21 +89,36 @@ export function useProductRows(ids = []) {
   useEffect(() => {
     if (!wanted.length) {
       setRows([])
-      return
+      return undefined
     }
-    setLoading(true)
-    loadProductRows(wanted)
-      .then((filled) => {
-        if (!alive.current) return
-        /* 按 wanted 的顺序排好；缺内容（比如刚好被删）就跳过。 */
-        const byId = new Map(filled.map((product) => [String(product.id), product]))
-        setRows(wanted.map((id) => byId.get(id)).filter(Boolean))
-        setLoading(false)
-      })
-      .catch(() => {
-        if (!alive.current) return
-        setLoading(false)
-      })
+    let timer = 0
+    const load = () => {
+      setLoading(true)
+      loadProductRows(wanted)
+        .then((filled) => {
+          if (!alive.current) return
+          /* 按 wanted 的顺序排好；缺内容（比如刚好被删）就跳过。 */
+          const byId = new Map(filled.map((product) => [String(product.id), product]))
+          setRows(wanted.map((id) => byId.get(id)).filter(Boolean))
+          setLoading(false)
+        })
+        .catch(() => {
+          if (!alive.current) return
+          setLoading(false)
+        })
+    }
+    load()
+    const unsubscribe = subscribeProducts(() => {
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        invalidateProductRows(wanted)
+        load()
+      }, 250)
+    })
+    return () => {
+      clearTimeout(timer)
+      unsubscribe()
+    }
   }, [wanted.join(',')])
 
   return { rows, loading }
