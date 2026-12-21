@@ -184,6 +184,9 @@ export default function ProductEditor({
    * holds data — the URL travels on the DataTransfer, never through React. */
   const [draggingOption, setDraggingOption] = useState(null)
   const [mainImageDropActive, setMainImageDropActive] = useState(false)
+  /* 同一次编辑器内的拖拽兜底：即使某些浏览器不把自定义 MIME 暴露给
+   * dragover / drop，也能拿到正在拖的图片地址。 */
+  const dragPayloadRef = useRef(null)
 
   // Re-seed the form whenever a different product is opened
   const [seedId, setSeedId] = useState(product?.id)
@@ -1099,7 +1102,7 @@ export default function ProductEditor({
                   /* `types` is readable here, the payload is not — so this is
                    * where the box decides whether it is a target at all. A file
                    * dragged in from the desktop never lights it up. */
-                  if (!isVariantDrag(event.dataTransfer?.types)) return
+                  if (!dragPayloadRef.current && !isVariantDrag(event.dataTransfer?.types)) return
                   event.preventDefault()
                   event.dataTransfer.dropEffect = 'copy'
                   setMainImageDropActive(true)
@@ -1114,11 +1117,12 @@ export default function ProductEditor({
                 onDrop={(event) => {
                   event.preventDefault()
                   setMainImageDropActive(false)
-                  const payload = readVariantDrop(event.dataTransfer)
+                  const payload = readVariantDrop(event.dataTransfer) || dragPayloadRef.current
                   /* Not our drag: do nothing, and do not pretend otherwise.
                    * There is deliberately no `text/plain` on the payload, so a
                    * drop anywhere else in the dialog is inert. */
                   if (!payload) return
+                  dragPayloadRef.current = null
                   useVariantAsMain(payload.url, payload.colour)
                 }}
                 className={`relative h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-white ring-1 transition lg:h-auto lg:w-full lg:aspect-square ${
@@ -1697,6 +1701,7 @@ export default function ProductEditor({
                                   )
                                   return
                                 }
+                                dragPayloadRef.current = { url, colour: option }
                                 writeVariantDrag(event.dataTransfer, {
                                   url,
                                   colour: option,
@@ -1704,7 +1709,12 @@ export default function ProductEditor({
                                 event.dataTransfer.effectAllowed = 'copy'
                                 setDraggingOption(oi)
                               }}
-                              onDragEnd={() => setDraggingOption(null)}
+                              onDragEnd={() => {
+                  setDraggingOption(null)
+                  setTimeout(() => {
+                    dragPayloadRef.current = null
+                  }, 250)
+                }}
                               data-drag-colour={option || ''}
                               className={`rounded-lg bg-cream-dark/60 p-1.5 transition ${
                                 draggingOption === oi ? 'opacity-40' : ''
