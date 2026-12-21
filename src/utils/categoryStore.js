@@ -325,6 +325,19 @@ export function subscribeCategories(listener) {
   return () => listeners.delete(listener)
 }
 
+/** 只读某个品牌的分类（供后台全品牌视图里的编辑器使用，不改变全局 activeBrand）。 */
+export async function loadCategoryGroupsForBrand(brandId) {
+  const id = String(brandId || '').trim()
+  if (!id || !isConfigured) return []
+  const { data, error } = await requireClient()
+    .from('category_groups')
+    .select('name, sort_order')
+    .eq('brand_id', id)
+    .order('sort_order', { ascending: true })
+  if (error) return []
+  return normalize((data || []).map((row) => row.name))
+}
+
 /* ── loading ─────────────────────────────────────────────────────────────── */
 
 /** 读一级分组表；表不存在时保留内置五个，不抛错。 */

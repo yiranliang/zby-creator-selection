@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import {
+  loadCategoryGroupsForBrand,
   getCategories,
   getCategoryGroups,
   getCategoryGroupList,
@@ -43,4 +44,41 @@ export function useCategoryGroupList() {
   }, [])
 
   return list
+}
+
+
+/**
+ * 某个品牌的分类列表（后台全品牌视图里编辑某商品时使用）。
+ * 没有品牌时返回空数组；全品牌分类由调用方改用 useCategoryGroupList()。
+ */
+export function useBrandCategoryGroups(brandId) {
+  const id = String(brandId || '').trim()
+  const [list, setList] = useState([])
+  const [loading, setLoading] = useState(Boolean(id))
+
+  useEffect(() => {
+    const brand = String(brandId || '').trim()
+    if (!brand) {
+      setList([])
+      setLoading(false)
+      return undefined
+    }
+    let alive = true
+    setLoading(true)
+    const load = () => {
+      loadCategoryGroupsForBrand(brand).then((rows) => {
+        if (!alive) return
+        setList(rows)
+        setLoading(false)
+      })
+    }
+    load()
+    const unsubscribe = subscribeCategories(load)
+    return () => {
+      alive = false
+      unsubscribe()
+    }
+  }, [id])
+
+  return { list, loading }
 }

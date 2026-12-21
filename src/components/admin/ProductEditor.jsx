@@ -14,7 +14,7 @@ import { isColourType, specTypeLabel } from '../../utils/variantImage.js'
 import { deleteDealSlotsBySku } from '../../store/dealStore.js'
 import { isSizeType, sizeOrder } from '../../utils/sizes.js'
 import { useDealSlots } from '../../hooks/useDealSlots.js'
-import { useCategoryGroups, useCategoryGroupList } from '../../hooks/useCategories.js'
+import { useBrandCategoryGroups, useCategoryGroups, useCategoryGroupList } from '../../hooks/useCategories.js'
 import { looksLikeUrl } from '../../utils/lines.js'
 import { variantKey } from '../../utils/sku.js'
 import {
@@ -134,7 +134,12 @@ export default function ProductEditor({
   const knownCategories = useCategories()
   const { brands } = useBrands()
   const categoryGroups = useCategoryGroups()
-  const categoryGroupOrder = useCategoryGroupList()
+  const allCategoryGroups = useCategoryGroupList()
+  const brandCategoryGroups = useBrandCategoryGroups(draft?.brandId)
+  /* 编辑已有品牌的商品时只显示该品牌的分类；没有品牌才回退到全部分类。 */
+  const categoryGroupOrder = String(draft?.brandId || '').trim()
+    ? brandCategoryGroups.list
+    : allCategoryGroups
 
   /* ASIN edits, keyed by `"Colour|Size"`. Deliberately a sparse overlay on top
    * of the store rather than a copy of it: the map can land after the modal
