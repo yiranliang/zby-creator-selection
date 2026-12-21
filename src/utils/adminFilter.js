@@ -43,13 +43,22 @@ const SEPARATORS = /[\s,;，；、]+/
  * @returns {string[]} in the order they were pasted
  */
 export function parseBulkQuery(raw) {
+  /* Excel/Sheets 复制出来的单元格可能自带引号和 CRLF：`"N8Z106\r\n"`。
+   * 这些引号不是货号的一部分，若不剥掉，普通搜索会要求每个词都命中，
+   * 一个孤立的引号就会让整批货号全部搜不到。 */
   const text = String(raw ?? '')
+    .replace(/\uFEFF/g, '')
+    /* 有的粘贴会把换行原样写成 \\r\\n 两个字符，也一起当成换行分隔。 */
+    .replace(/\\r\\n|\\r|\\n/g, '\n')
   if (!text) return []
 
   const tokens = []
   const seen = new Set()
   for (const part of text.split(SEPARATORS)) {
-    const token = part.trim()
+    const token = part
+      .trim()
+      .replace(/^["'“”‘’]+|["'“”‘’]+$/g, '')
+      .trim()
     if (!token) continue
     const key = token.toLowerCase()
     if (seen.has(key)) continue
