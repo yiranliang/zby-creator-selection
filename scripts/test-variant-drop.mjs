@@ -67,7 +67,7 @@ check('and the colour', written.getData(VARIANT_COLOUR_MIME), 'Black')
 check('and nothing in text/plain', written.getData('text/plain'), '')
 
 check('a drag of ours is recognised', isVariantDrag(written.types), true)
-check('a drag of something else is not', isVariantDrag(['text/plain', 'Files']), false)
+check('a drag of something else is not', isVariantDrag(['application/pdf', 'Files']), false)
 check('an empty type list is not', isVariantDrag([]), false)
 check('and neither is a missing one', isVariantDrag(undefined), false)
 

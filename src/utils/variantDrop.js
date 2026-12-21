@@ -62,7 +62,8 @@ export function isVariantDrag(types) {
     /* 从颜色缩略图/网页图片开始拖时，浏览器的原生 payload 只有这些；没有私有 MIME
      * 时也接受，读取时再从 URL/HTML 里取图片，避免"链接明明有却显示禁止图标"。 */
     list.includes('text/uri-list') ||
-    list.includes('text/html')
+    list.includes('text/html') ||
+    list.includes('text/plain')
   )
 }
 
@@ -90,7 +91,7 @@ export function readVariantDrop(transfer) {
   let url = String(transfer.getData(VARIANT_IMAGE_MIME) || '').trim()
   const colour = String(transfer.getData(VARIANT_COLOUR_MIME) || '').trim()
   if (!url) {
-    for (const type of ['text/uri-list', 'text/html']) {
+    for (const type of ['text/uri-list', 'text/html', 'text/plain']) {
       try {
         url = imageUrlOf(transfer.getData(type))
       } catch {

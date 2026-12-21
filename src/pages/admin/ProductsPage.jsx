@@ -728,6 +728,18 @@ export default function ProductsPage() {
     setCreating(true)
   }
 
+  /* 编辑器左右箭头：在当前筛选后的商品顺序里找上一个/下一个。 */
+  const editorNeighbors = (() => {
+    if (!editing || creating) return { prev: null, next: null }
+    const list = visible.length ? visible : products
+    const index = list.findIndex((product) => String(product.id) === String(editing.id))
+    if (index < 0) return { prev: null, next: null }
+    return {
+      prev: index > 0 ? list[index - 1] : null,
+      next: index < list.length - 1 ? list[index + 1] : null,
+    }
+  })()
+
   /* ── save (create or update) ── */
   const handleSave = async (draft) => {
     const nextSku = String(draft.sku || '').trim()
@@ -2997,6 +3009,16 @@ const handleBulkVisibility = async (hidden) => {
         loadError={detailState.id === editing?.id ? detailState.error : ''}
         onReload={() => editing && hydrateEditor(editing)}
         lockedBy={editorPeer?.name || ''}
+        onPrev={() => {
+          const target = editorNeighbors.prev
+          if (target) openEditor(target)
+        }}
+        onNext={() => {
+          const target = editorNeighbors.next
+          if (target) openEditor(target)
+        }}
+        hasPrev={Boolean(editorNeighbors.prev)}
+        hasNext={Boolean(editorNeighbors.next)}
         onSave={handleSave}
         onClose={() => {
           trackPresence({ editingSku: null })
