@@ -2116,9 +2116,9 @@ export default function ProductEditor({
           aria-label="上一个商品"
           title="上一个商品"
           style={{ left: 'max(0.5rem, calc(50% - 36rem - 3rem))' }}
-          className="fixed top-1/2 z-[60] hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-xl text-charcoal shadow-lg ring-1 ring-charcoal/10 transition hover:bg-cream disabled:cursor-not-allowed disabled:opacity-30 xl:flex"
+          className="fixed top-1/2 z-[60] hidden h-12 w-12 -translate-y-1/2 items-center justify-center leading-none rounded-full bg-white text-charcoal shadow-lg ring-1 ring-charcoal/10 transition hover:bg-cream disabled:cursor-not-allowed disabled:opacity-30 xl:flex"
         >
-          ‹
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M15 4.5 7.5 12 15 19.5" /></svg>
         </button>
         <button
           type="button"
@@ -2127,9 +2127,9 @@ export default function ProductEditor({
           aria-label="下一个商品"
           title="下一个商品"
           style={{ right: 'max(0.5rem, calc(50% - 36rem - 3rem))' }}
-          className="fixed top-1/2 z-[60] hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-xl text-charcoal shadow-lg ring-1 ring-charcoal/10 transition hover:bg-cream disabled:cursor-not-allowed disabled:opacity-30 xl:flex"
+          className="fixed top-1/2 z-[60] hidden h-12 w-12 -translate-y-1/2 items-center justify-center leading-none rounded-full bg-white text-charcoal shadow-lg ring-1 ring-charcoal/10 transition hover:bg-cream disabled:cursor-not-allowed disabled:opacity-30 xl:flex"
         >
-          ›
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m9 4.5 7.5 7.5L9 19.5" /></svg>
         </button>
       </>
     )}
