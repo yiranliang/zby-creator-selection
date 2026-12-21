@@ -1020,6 +1020,7 @@ export default function ProductEditor({
   const amazonListing = firstListing([...asinRows, ...asinExtras])
 
   return (
+    <>
     <Modal
       open={open}
       /* Esc / 点遮罩：确认弹窗开着时只关它。两个 Modal 各自监听 window 的
@@ -1053,30 +1054,6 @@ export default function ProductEditor({
       )}
 
       
-        {!isNew && (onPrev || onNext) && (
-          <>
-            <button
-              type="button"
-              onClick={onPrev}
-              disabled={!hasPrev}
-              aria-label="上一个商品"
-              title="上一个商品"
-              className="absolute left-2 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-lg text-charcoal shadow-sm ring-1 ring-charcoal/10 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-30 lg:flex"
-            >
-              ‹
-            </button>
-            <button
-              type="button"
-              onClick={onNext}
-              disabled={!hasNext}
-              aria-label="下一个商品"
-              title="下一个商品"
-              className="absolute right-2 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-lg text-charcoal shadow-sm ring-1 ring-charcoal/10 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-30 lg:flex"
-            >
-              ›
-            </button>
-          </>
-        )}
 
         <button
           type="button"
@@ -2130,6 +2107,33 @@ export default function ProductEditor({
         )}
       </Modal>
     </Modal>
+    {open && !isNew && !optionPrompt && (onPrev || onNext) && (
+      <>
+        <button
+          type="button"
+          onClick={onPrev}
+          disabled={!hasPrev}
+          aria-label="上一个商品"
+          title="上一个商品"
+          style={{ left: 'max(0.5rem, calc(50% - 36rem - 3rem))' }}
+          className="fixed top-1/2 z-[60] hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-xl text-charcoal shadow-lg ring-1 ring-charcoal/10 transition hover:bg-cream disabled:cursor-not-allowed disabled:opacity-30 xl:flex"
+        >
+          ‹
+        </button>
+        <button
+          type="button"
+          onClick={onNext}
+          disabled={!hasNext}
+          aria-label="下一个商品"
+          title="下一个商品"
+          style={{ right: 'max(0.5rem, calc(50% - 36rem - 3rem))' }}
+          className="fixed top-1/2 z-[60] hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-xl text-charcoal shadow-lg ring-1 ring-charcoal/10 transition hover:bg-cream disabled:cursor-not-allowed disabled:opacity-30 xl:flex"
+        >
+          ›
+        </button>
+      </>
+    )}
+    </>
   )
 }
 
