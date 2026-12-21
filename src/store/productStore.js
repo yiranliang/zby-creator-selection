@@ -1563,10 +1563,17 @@ export async function replaceAsinVariants(sku, variants) {
 /** 撤销：把批量操作前记录的字段值写回商品，然后刷新目录。 */
 export async function restoreProductFields(patches) {
   const client = requireClient()
-  for (const patch of Array.isArray(patches) ? patches : []) {
-    if (!patch?.id || !patch?.fields) continue
-    const { error } = await client.from('products').update(patch.fields).eq('id', patch.id)
-    if (error) throw new Error(error.message)
+  const list = (Array.isArray(patches) ? patches : []).filter((patch) => patch?.id && patch?.fields)
+  /* 品牌排序一次会改几百行，逐行串行撤销要十来秒、用户以为没生效；
+   * 分块并行写，既快又不会一次打太多请求。 */
+  const CHUNK = 40
+  for (let start = 0; start < list.length; start += CHUNK) {
+    const slice = list.slice(start, start + CHUNK)
+    const results = await Promise.all(
+      slice.map((patch) => client.from('products').update(patch.fields).eq('id', patch.id)),
+    )
+    const failed = results.find((result) => result.error)
+    if (failed) throw new Error(failed.error.message)
   }
   await loadProducts({ silent: true, light: true }).catch(() => {})
   notify()
@@ -2385,13 +2392,9 @@ export async function reorderBrandProducts(ids) {
     return [...ranked, ...rest]
   }
 
-  for (const [key, rows] of brandCaches.entries()) {
-    brandCaches.set(key, optimistic(rows))
-  }
-  notifyBrand()
-
   /* 只写真正变了的行：拖一次如果顺序没变（比如拖回原位），
-   * 以前会把整个品牌重写一遍，白白烧磁盘 IO。 */
+   * 以前会把整个品牌重写一遍，白白烧磁盘 IO。
+   * 必须在乐观更新之前取原始 rank，否则拿到的已经是目标值，changed 永远为空。 */
   const currentRank = new Map()
   for (const rows of [...brandCaches.values(), cache]) {
     for (const product of rows) {
@@ -2399,6 +2402,11 @@ export async function reorderBrandProducts(ids) {
       if (!currentRank.has(id)) currentRank.set(id, Number(product.brandSort) || 0)
     }
   }
+  for (const [key, rows] of brandCaches.entries()) {
+    brandCaches.set(key, optimistic(rows))
+  }
+  notifyBrand()
+
   const changed = []
   list.forEach((id, index) => {
     const target = index + 1

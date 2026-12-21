@@ -1781,17 +1781,38 @@ const handleBulkVisibility = async (hidden) => {
       .catch((err) => showToast?.(err.message, 'error'))
   }
 
-  const handleBulkMoveToEdge = (edge) => {
+  const handleBulkMoveToEdge = async (edge) => {
     const ids = selectedProducts.map((product) => product.id)
     if (ids.length === 0) return
-    moveProductsToEdge(ids, edge)
-      .then((moved) => {
-        // Selection is deliberately kept: the ids did not change, only their
-        // position, and the next thing you want is usually Hide or Edit on the
-        // same rows. Silently deselecting would make you find them again.
-        showToast?.(`${moved} 件商品已${edge === 'top' ? '移到最前' : '移到最后'}`, 'success')
+    /* 品牌页的顺序由 brand_sort 决定，全局 sort_order 在那里不参与排序；
+     * 所以品牌控制台的置顶/置底必须改 brand_sort，否则点了看不到变化。 */
+    if (brandId) {
+      const selected = new Set(ids)
+      const rest = products.filter((product) => !selected.has(product.id)).map((product) => product.id)
+      const snapshot = snapshotProductFields(products, {
+        brand_sort: (product) => Number(product.brandSort) || 0,
       })
-      .catch((err) => showToast?.(err.message, 'error'))
+      try {
+        await reorderBrandProducts(edge === 'top' ? [...ids, ...rest] : [...rest, ...ids])
+        pushUndo({
+          label: `${ids.length} 件商品已在品牌内${edge === 'top' ? '置顶' : '置底'}`,
+          undo: () => restoreProductFields(snapshot),
+        })
+        showToast?.(`${ids.length} 件商品已在品牌内${edge === 'top' ? '置顶' : '置底'}`, 'success')
+      } catch (err) {
+        showToast?.(err.message, 'error')
+      }
+      return
+    }
+    try {
+      const moved = await moveProductsToEdge(ids, edge)
+      // Selection is deliberately kept: the ids did not change, only their
+      // position, and the next thing you want is usually Hide or Edit on the
+      // same rows. Silently deselecting would make you find them again.
+      showToast?.(`${moved} 件商品已${edge === 'top' ? '移到最前' : '移到最后'}`, 'success')
+    } catch (err) {
+      showToast?.(err.message, 'error')
+    }
   }
 
   /** 品牌置顶：品牌页写 brand_sort；全部品牌页回退到全局排序。 */
@@ -1803,7 +1824,7 @@ const handleBulkVisibility = async (hidden) => {
       return
     }
     const selected = new Set(ids)
-    const snapshot = snapshotProductFields(selectedProducts, {
+    const snapshot = snapshotProductFields(products, {
       brand_sort: (product) => Number(product.brandSort) || 0,
     })
     const rest = products.filter((product) => !selected.has(product.id)).map((product) => product.id)
