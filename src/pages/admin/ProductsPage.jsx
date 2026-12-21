@@ -131,6 +131,7 @@ import { computeBulkDeleteGuard } from '../../utils/adminSecurity.js'
 import { useAdminPresence, trackPresence, usePresencePeers, colorOf, PRESENCE_SELF_ID } from '../../utils/presence.js'
 import {
   BADGE_COLOR_PRESETS,
+  BADGE_TEMPLATES,
   badgeStyle,
   normaliseBadgeColor,
   normaliseTagList,
@@ -138,7 +139,6 @@ import {
 import {
   BATCH_BADGE_MAX,
   BATCH_BADGE_MAX_TAGS,
-  BATCH_BADGE_QUICK_PICKS,
   CAMPAIGN_QUICK_PICKS,
   normaliseBadgeDraft,
   normaliseCampaignDraft,
@@ -3384,6 +3384,7 @@ function SingleDeleteDialog({ open, product, onCancel, onConfirm }) {
 function BatchBadgeDialog({ open, products, columnMissing, onClose, onApply, onClear }) {
   const [text, setText] = useState('')
   const [color, setColor] = useState('')
+  const [customTemplates, setCustomTemplates] = useState([])
   /* 大促标签是**独立开关**：不勾就完全不碰 `sub_tag`，勾了才会写（空文字 =
    * 清空）。这是"改运营标签不会顺手清掉活动名"的 UI 那一半保证。 */
   const [campaignOn, setCampaignOn] = useState(false)
@@ -3410,6 +3411,13 @@ function BatchBadgeDialog({ open, products, columnMissing, onClose, onApply, onC
     () => Object.keys(tagCountsInSelection).sort((a, b) => a.localeCompare(b)),
     [tagCountsInSelection],
   )
+
+  /* 与编辑器同一套快捷模板：点一下同时填文字和颜色，避免同一个标签在不同
+   * 商品上出现不同颜色。运营在编辑器里存的模板也一并读出来。 */
+  const visibleTemplates = useMemo(() => {
+    const hidden = ['Coming Soon', 'Restock']
+    return [...BADGE_TEMPLATES, ...customTemplates].filter((tpl) => !hidden.includes(tpl.text))
+  }, [customTemplates])
 
   /** 从这一批商品里摘掉指定的那一枚标签，其余标签原样保留。 */
   const handleRemoveTag = async () => {
@@ -3491,6 +3499,16 @@ function BatchBadgeDialog({ open, products, columnMissing, onClose, onApply, onC
     setCampaign('')
     setCampaignColor('')
     setBusy(false)
+    try {
+      const saved = JSON.parse(localStorage.getItem('sdm-badge-templates') || '[]')
+      setCustomTemplates(
+        Array.isArray(saved)
+          ? saved.filter((tpl) => tpl && tpl.text && tpl.value)
+          : [],
+      )
+    } catch {
+      setCustomTemplates([])
+    }
   }, [open])
 
   const apply = async () => {
@@ -3549,20 +3567,25 @@ function BatchBadgeDialog({ open, products, columnMissing, onClose, onApply, onC
           </span>
         </label>
 
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {BATCH_BADGE_QUICK_PICKS.map((pick) => {
-            const on = text.trim() === pick
+        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          {visibleTemplates.map((tpl) => {
+            const on = text.trim() === tpl.text && pickedColor === tpl.value
             return (
               <button
-                key={pick}
+                key={tpl.value}
                 type="button"
-                onClick={() => setText(pick)}
+                onClick={() => {
+                  setText(tpl.text)
+                  setColor(tpl.value)
+                }}
+                aria-label={`Batch badge template ${tpl.text} (${tpl.label})`}
                 aria-pressed={on}
+                style={badgeStyle(tpl.value) || undefined}
                 className={`rounded-full px-2.5 py-1 text-[12px] font-medium transition ${
-                  on ? 'bg-charcoal text-cream' : 'bg-cream-dark text-charcoal/70 hover:text-charcoal'
+                  on ? 'ring-2 ring-charcoal/70 ring-offset-1' : 'ring-1 ring-charcoal/20 hover:ring-charcoal/40'
                 }`}
               >
-                {pick}
+                {tpl.text}
               </button>
             )
           })}
