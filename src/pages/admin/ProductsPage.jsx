@@ -561,11 +561,13 @@ export default function ProductsPage() {
   filtered =
     category === ALL
       ? filtered
-      : filtered.filter((product) =>
-          category === ''
-            ? !String(product.groupName || '').trim()
-            : String(product.groupName || '').trim() === category,
-        )
+      : category === HOLIDAY_ITEMS
+        ? filtered.filter((product) => matchesTagView(product, TAG_VIEW.HOLIDAY))
+        : filtered.filter((product) =>
+            category === ''
+              ? !String(product.groupName || '').trim()
+              : String(product.groupName || '').trim() === category,
+          )
     /* 品牌控制台的顺序来自 brand_sort（拖拽/置顶写的就是它），
      * 不能用全站的 sort_order —— 否则拖完看起来没反应。 */
     if (brandId) {
@@ -1132,7 +1134,7 @@ const handleBulkVisibility = async (hidden) => {
     const base = [
       { value: ALL, label: '全部', count: products.length },
       { value: DEAL_ITEMS, label: '秒杀商品', count: dealItemsCount },
-      { value: HOLIDAY_ITEMS, label: '主题系列', count: holidayCount },
+      { value: HOLIDAY_ITEMS, label: '节日特选', count: holidayCount },
     ]
 
     const grouped = new Map()
@@ -2276,6 +2278,7 @@ const handleBulkVisibility = async (hidden) => {
           onChange={setCategory}
           options={[
     { value: ALL, label: '全部分类' },
+          { value: HOLIDAY_ITEMS, label: '节日特选', count: holidayCount },
     ...[...new Map(categoryGroupList.map((group) => [group.toLowerCase(), group])).values()].map(
       (group) => ({ value: group, label: group }),
     ),
