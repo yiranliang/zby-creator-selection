@@ -1,0 +1,36 @@
+import { readFileSync } from 'node:fs'
+import { chromium } from 'playwright-core'
+
+const envText = readFileSync('.env', 'utf8')
+const pick = (k) => (envText.match(new RegExp(`^${k}=(.*)$`, 'm')) || [])[1]?.trim() || ''
+const browser = await chromium.launch({ executablePath: 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', headless: true })
+const context = await browser.newContext({ viewport: { width: 1500, height: 1000 }, permissions: ['clipboard-read', 'clipboard-write'] })
+const page = await context.newPage()
+await page.goto('http://localhost:5199/#/admin', { waitUntil: 'networkidle' })
+await page.waitForTimeout(1200)
+if (await page.locator('text=Admin access').count()) {
+  await page.locator('input[type="email"]').fill(pick('SUPABASE_ADMIN_EMAIL'))
+  await page.locator('input[type="password"]').fill(pick('SUPABASE_ADMIN_PASSWORD'))
+  await page.locator('button', { hasText: /Sign in/ }).first().click()
+  await page.waitForTimeout(3500)
+}
+await page.goto('http://localhost:5199/#/admin/products', { waitUntil: 'networkidle' })
+await page.waitForTimeout(3000)
+await page.locator('input[placeholder*="搜索货号"]').first().fill('M5D344')
+await page.waitForTimeout(2000)
+await page.locator('button[aria-label^="Edit"]').first().click()
+await page.waitForTimeout(2500)
+const card = page.locator('[data-drag-colour]').first()
+await card.evaluate((el) => { el.draggable = false })
+const urlInput = card.locator('input').last()
+const box = await urlInput.boundingBox()
+await page.mouse.move(box.x + 10, box.y + box.height / 2)
+await page.mouse.down()
+await page.mouse.move(box.x + 120, box.y + box.height / 2, { steps: 15 })
+await page.mouse.up()
+await page.waitForTimeout(300)
+console.log('selection after draggable=false:', await urlInput.evaluate((el) => el.value.slice(el.selectionStart, el.selectionEnd)))
+await page.keyboard.press('Control+C')
+await page.waitForTimeout(300)
+console.log('clipboard:', JSON.stringify(await page.evaluate(() => navigator.clipboard.readText())))
+await browser.close()

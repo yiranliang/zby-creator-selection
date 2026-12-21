@@ -183,6 +183,9 @@ export default function ProductEditor({
    * main image box is currently a valid target (so it can light up). Neither
    * holds data — the URL travels on the DataTransfer, never through React. */
   const [draggingOption, setDraggingOption] = useState(null)
+  /* 鼠标正在某个颜色卡片的输入框里选字时，暂时关掉整卡的 draggable，
+   * 否则浏览器会把"拖选文字"识别成拖动卡片，Ctrl+C 也就复制不到东西。 */
+  const [dragTextOption, setDragTextOption] = useState(null)
   const [mainImageDropActive, setMainImageDropActive] = useState(false)
   /* 同一次编辑器内的拖拽兜底：即使某些浏览器不把自定义 MIME 暴露给
    * dragover / drop，也能拿到正在拖的图片地址。 */
@@ -1690,7 +1693,7 @@ export default function ProductEditor({
                                  ancestors' children that start a text
                                  selection instead — so typing in the name or
                                  the URL field still works normally. */
-                              draggable
+                              draggable={dragTextOption !== oi}
                               onDragStart={(event) => {
                                 if (!url) {
                                   event.preventDefault()
@@ -1783,6 +1786,8 @@ export default function ProductEditor({
                                 type="text"
                                 value={group.images[oi] || ''}
                                 onChange={(e) => setOptionImage(gi, oi, e.target.value)}
+                                onFocus={() => setDragTextOption(oi)}
+                                onBlur={() => setDragTextOption((current) => (current === oi ? null : current))}
                                 placeholder={t('Image URL (optional)')}
                                 aria-label={`Image URL for ${option || 'this colour'}`}
                                 className="mt-1.5 w-full rounded-md bg-white px-2 py-1 text-[10px] text-charcoal placeholder:text-charcoal-light/45 focus:outline-none focus:ring-1 focus:ring-accent"
