@@ -10,6 +10,7 @@ import {
   collectSkus,
   skusToText,
   selectionListText,
+  selectionListHtml,
 } from '../../utils/clipboard.js'
 
 /**
@@ -68,15 +69,17 @@ export default function AdminResult({ result, code, onReset, showToast }) {
    */
   const handleCopyText = async () => {
     const list = selectionListText(result)
-    const lines = [
+    const headerLines = [
       `Creator: ${result.ref}`,
       `Generated: ${when}`,
       summary,
       `Code: ${code}`,
       '─────────────',
-      list,
     ]
-    const ok = await copyToClipboard(lines.join('\n'))
+    const header = headerLines.join('\n')
+    const ok = await copyToClipboard(`${header}\n${list}`, {
+      html: selectionListHtml(result, { header }),
+    })
     if (ok) {
       setCopied(true)
       /* Rows with no ASIN print "(no ASIN on file)" instead of a link. Say it out

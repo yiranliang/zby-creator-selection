@@ -4,14 +4,51 @@
  * 优先使用现代 Clipboard API，降级到 execCommand
  */
 
-export async function copyToClipboard(text) {
-  // 现代 API
+export async function copyToClipboard(text, { html = '' } = {}) {
+  // 现代 API：有 HTML 时同时写 text/html，粘贴到邮件/文档里的链接才是可点的
   if (navigator.clipboard && window.isSecureContext) {
+    if (html && typeof ClipboardItem !== 'undefined' && typeof navigator.clipboard.write === 'function') {
+      try {
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            'text/html': new Blob([html], { type: 'text/html' }),
+            'text/plain': new Blob([text], { type: 'text/plain' }),
+          }),
+        ])
+        return true
+      } catch {
+        // 浏览器不支持/拒绝富文本，降级到纯文本或下面两种方案
+      }
+    }
     try {
       await navigator.clipboard.writeText(text)
       return true
     } catch {
       // 降级
+    }
+  }
+
+  /* 富文本降级：内容不可见但不能 display:none，否则 execCommand 选不中。 */
+  if (html) {
+    const holder = document.createElement('div')
+    holder.contentEditable = 'true'
+    holder.innerHTML = html
+    holder.style.position = 'fixed'
+    holder.style.left = '-9999px'
+    holder.style.top = '0'
+    holder.style.opacity = '0'
+    document.body.appendChild(holder)
+    try {
+      const range = document.createRange()
+      range.selectNodeContents(holder)
+      const selection = window.getSelection()
+      selection.removeAllRanges()
+      selection.addRange(range)
+      const ok = document.execCommand('copy')
+      holder.remove()
+      if (ok) return true
+    } catch {
+      holder.remove()
     }
   }
 
@@ -139,6 +176,45 @@ export function amazonLink(asin) {
  * @param {{ items?: Array<{ name?: string, specText?: string, qty?: number, asin?: string }> }} result
  * @returns {string} 没有可复制的行时返回空字符串
  */
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+/**
+ * 「复制清单」的富文本版本：链接包成 <a>，粘贴到 Gmail / 文档时可以直接点。
+ * 行内容和纯文本版本完全一致，只是 `https://...` 从文本变成了超链接。
+ *
+ * @param {{ items?: Array<{ name?: string, specText?: string, qty?: number, asin?: string }> }} result
+ * @param {{ header?: string }} [options] 头部文字（纯文本，这里负责转义）
+ * @returns {string}
+ */
+export function selectionListHtml(result, { header = '' } = {}) {
+  const lines = []
+  const headerText = String(header || '').trim()
+  if (headerText) {
+    lines.push(headerText.split('\n').map(escapeHtml).join('<br>'))
+  }
+  for (const item of result?.items || []) {
+    const name = String(item?.name ?? '').trim()
+    if (!name) continue
+    const options =
+      typeof item.specText === 'string' && item.specText && item.specText !== '—'
+        ? ` (${item.specText})`
+        : ''
+    const qty = Number.isFinite(Number(item?.qty)) ? Number(item.qty) : 1
+    const link = amazonLink(item?.asin)
+    const linkHtml = link
+      ? `<a href="${escapeHtml(link)}" style="color:#1155cc;text-decoration:underline">${escapeHtml(link)}</a>`
+      : '(no ASIN on file)'
+    lines.push(`${escapeHtml(name + options)} × ${qty} - ${linkHtml}`)
+  }
+  return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5">${lines.join('<br>')}</div>`
+}
+
 export function selectionListText(result) {
   const lines = []
   for (const item of result?.items || []) {

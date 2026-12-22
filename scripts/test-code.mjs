@@ -25,6 +25,7 @@ import {
   collectAsins,
   asinsToText,
   selectionListText,
+  selectionListHtml,
   amazonLink,
 } from '../src/utils/clipboard.js'
 import { products } from '../src/data/products.js'
@@ -529,6 +530,27 @@ check(
 )
 check('null-safe', selectionListText(null), '')
 check('no items → empty', selectionListText({ items: [] }), '')
+const richList = selectionListHtml(
+  { items: [{ name: 'Plain <Tee> & Co', specText: '—', qty: 1, asin: 'B0Z' }] },
+  { header: 'Creator: A & B' },
+)
+check('rich list escapes header text', richList.includes('Creator: A &amp; B'), true)
+check('rich list escapes product names', richList.includes('Plain &lt;Tee&gt; &amp; Co'), true)
+check(
+  'rich list wraps the Amazon link in an anchor',
+  richList.includes('<a href="https://www.amazon.com/dp/B0Z"'),
+  true,
+)
+check(
+  'rich list keeps the URL as visible link text',
+  richList.includes('>https://www.amazon.com/dp/B0Z</a>'),
+  true,
+)
+check(
+  'rich list without an ASIN has no anchor',
+  selectionListHtml({ items: [{ name: 'No Link', qty: 1 }] }).includes('<a '),
+  false,
+)
 /* Deep-link helpers on their own */
 check('link helper trims', amazonLink('  B0Z  '), 'https://www.amazon.com/dp/B0Z')
 check('link helper on a blank ASIN', amazonLink(''), '')
