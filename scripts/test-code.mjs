@@ -29,6 +29,7 @@ import {
   amazonLink,
 } from '../src/utils/clipboard.js'
 import { products } from '../src/data/products.js'
+import { nextVariantIds } from '../src/utils/variantIdentity.js'
 import { __setCatalogueForTests as setProducts } from '../src/store/productStore.js'
 import { __setAsinsForTests as setAsins } from '../src/utils/asinStore.js'
 
@@ -66,7 +67,7 @@ const decoded = decodeCode(code)
 
 console.log(`  code: ${code}  (${code.length} chars)`)
 check('ok flag', decoded.ok, true)
-check('version', decoded.version, 7)
+check('version', decoded.version, 8)
 check('not legacy', decoded.legacy, false)
 check('匿名码没有 creator', decoded.ref, '')
 check('style count', decoded.totalStyles, 3)
@@ -127,7 +128,7 @@ check('CODE_PREFIX is the current brand', CODE_PREFIX, 'zby')
 check('历史前缀仍然可解', LEGACY_CODE_PREFIXES.includes('sdm'), true)
 check('accepted prefixes = current + legacy', ACCEPTED_CODE_PREFIXES, ['zby', 'sdm', 'aoysky'])
 check(`code starts with ${CODE_PREFIX}-`, prefixSample.startsWith(`${CODE_PREFIX}-`), true)
-check('body is plain text, not base64', prefixBody.includes('.') && prefixBody.split('.').length === 5, true)
+check('body is plain text, not base64', prefixBody.includes('.') && prefixBody.split('.').length === 6, true)
 check('no base64 padding, plus or slash', /[+/=]/.test(prefixSample), false)
 
 /* 新码走当前品牌 */
@@ -357,7 +358,7 @@ console.log(`  code: ${multi.code}  (${multi.code.length} chars)`)
 check('two lines are encoded', multiDecoded.totalStyles, 2)
 check('but it is one style', multiDecoded.distinctProducts, 1)
 check('units are summed', multiDecoded.totalUnits, 3)
-check('still v7 when a product repeats', multiDecoded.version, 7)
+check('still v8 when a product repeats', multiDecoded.version, 8)
 check('both ids are the same product', multiDecoded.items.map((i) => i.id), ['p001', 'p001'])
 check(
   'the two options survive in order',
@@ -381,7 +382,7 @@ check('identical lines are still one style', dupDecoded.distinctProducts, 1)
 const single = generateCodeFromLines('luna', [
   { productId: 'p001', qty: 2, specs: { Colour: 'Black', Size: 'M' } },
 ])
-check('one line is v7 as well', decodeCode(single.code).version, 7)
+check('one line is v8 as well', decodeCode(single.code).version, 8)
 check('and reports one distinct product', decodeCode(single.code).distinctProducts, 1)
 
 /* a colour deleted from the catalogue must not survive into the code */
@@ -583,7 +584,7 @@ const flatCode = generateCodeFromLines('luna', flatLines)
 const flatDecoded = decodeCode(flatCode.code)
 console.log(`  code: ${flatCode.code}  (${flatCode.code.length} chars)`)
 
-check('every line is v7', flatDecoded.version, 7)
+check('every line is v8', flatDecoded.version, 8)
 check('all ten lines survive', flatDecoded.totalStyles, 10)
 check(
   'values are unchanged',
@@ -638,8 +639,8 @@ console.log(`  70 styles: ${seventy.code.length} chars`)
 
 check('50 styles decode', fiftyDecoded.ok, true)
 check('50 styles are all there', fiftyDecoded.totalStyles, 50)
-check('50 styles stay under 200 characters', fifty.code.length < 200, true)
-check('70 styles stay under 240 characters', seventy.code.length < 240, true)
+check('50 styles stay under 360 characters', fifty.code.length < 360, true)
+check('70 styles stay under 480 characters', seventy.code.length < 480, true)
 check('70 styles decode', decodeCode(seventy.code).totalStyles, 70)
 check(
   'every 50-style option survives',
@@ -654,7 +655,7 @@ const scatteredCode = generateCodeFromLines(
   'luna',
   scattered.map((p) => ({ productId: p.id, qty: 1, specs: { Colour: 'Black', Size: 'S' } })),
 )
-check('scattered picks are a bitmap', scatteredCode.code.split('-')[1].split('.')[0].startsWith('b'), true)
+check('scattered picks are a bitmap', scatteredCode.code.split('-')[1].split('.')[1].startsWith('b'), true)
 check(
   'scattered picks decode to the same ids',
   decodeCode(scatteredCode.code).items.map((i) => i.id),
@@ -665,7 +666,7 @@ const runCode = generateCodeFromLines(
   'luna',
   wideCatalogue.slice(0, 5).map((p) => ({ productId: p.id, qty: 1, specs: { Colour: 'Black', Size: 'S' } })),
 )
-check('a run of five ids is a range', runCode.code.split('-')[1].split('.')[0].startsWith('r'), true)
+check('a run of five ids is a range', runCode.code.split('-')[1].split('.')[1].startsWith('r'), true)
 check('the range decodes back', decodeCode(runCode.code).items.map((i) => i.id), wideCatalogue.slice(0, 5).map((p) => p.id))
 
 /* Repeats keep their exact order, so they use the explicit sequence mode. */
@@ -673,7 +674,7 @@ const repeatCode = generateCodeFromLines('luna', [
   { productId: 'p001', qty: 2, specs: { Colour: 'Black', Size: 'M' } },
   { productId: 'p001', qty: 1, specs: { Colour: 'White', Size: 'L' } },
 ])
-check('a repeated id uses the sequence mode', repeatCode.code.split('-')[1].split('.')[0].startsWith('s'), true)
+check('a repeated id uses the sequence mode', repeatCode.code.split('-')[1].split('.')[1].startsWith('s'), true)
 check(
   'the two variants keep their order',
   decodeCode(repeatCode.code).items.map((i) => i.specText),
@@ -733,6 +734,69 @@ check('and its quantity', midResult.items[24].qty, 1)
 setAsins({})
 setProducts(original)
 
+/* ── 21b. Stable variant IDs: deleting/renaming a colour ── */
+console.log('\n[21b] Stable variant IDs survive deletion and rename')
+const baseSpecs = { Colour: ['Red', 'Blue', 'Green'], Size: ['S', 'M'] }
+const stableBase = {
+  id: 'p900',
+  sku: 'STABLE-900',
+  name: 'Stable Colour Test',
+  category: 'Tops',
+  image: './placeholders/placeholder.svg',
+  specs: baseSpecs,
+  variantIds: nextVariantIds({}, {}, baseSpecs),
+}
+
+setProducts([stableBase])
+const redCode = generateCodeFromLines('luna', [
+  { productId: 'p900', qty: 1, specs: { Colour: 'Red', Size: 'S' } },
+]).code
+const blueCode = generateCodeFromLines('luna', [
+  { productId: 'p900', qty: 1, specs: { Colour: 'Blue', Size: 'M' } },
+]).code
+
+/* Delete RED (the first colour). */
+const withoutRed = { Colour: ['Blue', 'Green'], Size: ['S', 'M'] }
+const noRed = {
+  ...stableBase,
+  specs: withoutRed,
+  variantIds: nextVariantIds(stableBase.variantIds, baseSpecs, withoutRed),
+}
+setProducts([noRed])
+const redAfterDelete = decodeCode(redCode)
+check('deleting the selected colour is flagged, never remapped', redAfterDelete.items[0].variantUncertain, true)
+check('and its specs are not guessed', redAfterDelete.items[0].specs, {})
+const blueAfterDelete = decodeCode(blueCode)
+check('deleting an earlier colour does not shift another selected variant', blueAfterDelete.items[0].specs, {
+  Colour: 'Blue',
+  Size: 'M',
+})
+check('and that line is not flagged', blueAfterDelete.optionsChanged, false)
+
+/* Rename Red → Navy: the old token moves with the renamed option. */
+setProducts([stableBase])
+const renameCode = generateCodeFromLines('luna', [
+  { productId: 'p900', qty: 1, specs: { Colour: 'Red', Size: 'M' } },
+]).code
+const renamedSpecs = { Colour: ['Navy', 'Blue', 'Green'], Size: ['S', 'M'] }
+const renamed = {
+  ...stableBase,
+  specs: renamedSpecs,
+  variantIds: nextVariantIds(stableBase.variantIds, baseSpecs, renamedSpecs, {
+    colour: [{ from: 'Red', to: 'Navy' }],
+    size: [],
+  }),
+}
+setProducts([renamed])
+const afterRename = decodeCode(renameCode)
+check('renaming a colour preserves the stale code’s token', afterRename.items[0].specs, {
+  Colour: 'Navy',
+  Size: 'M',
+})
+check('and the renamed variant is not flagged', afterRename.optionsChanged, false)
+
+setProducts(original)
+
 /* ── 22. 校验和：任何手改都必须整条拒绝 ──
    线上事故：一条被截断的码（fp 只有 3 位）会提示"少了字母"，但**随手补一个
    字母**就能解析出商品 —— 因为旧版失配只记 warning。现在两种校验（整串校验
@@ -778,7 +842,7 @@ const flip = (text, index) => {
   return `${text.slice(0, index)}${next}${text.slice(index + 1)}`
 }
 check('a wrong checksum character is rejected', decodeCode(flip(strictBase, strictBase.length - 5)).ok, false)
-check('a wrong option fingerprint still decodes', decodeCode(flip(strictBase, strictBase.length - 1)).ok, true)
+check('a wrong token checksum is rejected', decodeCode(flip(strictBase, strictBase.length - 1)).ok, false)
 
 /* ── 23. 粘贴污染：中文标点 / 零宽字符 / 空白 ──
    红人在 Gmail 或手机上复制时，英文句号会被替换成全角句号。清洗只负责把
@@ -814,15 +878,15 @@ check('a Chinese comma in the qty segment', decodeCode(commaCode.replace(/,/g, '
 check('cleaning does not repair a truncated code', decodeCode(`${dotted.slice(0, -1)}`).ok, false)
 
 /* ── 19. 新格式（无版本号、无红人代号、5 段） ── */
-console.log('\n[19] 新格式 zby- 5 段')
+console.log('\n[19] 新格式 zby- 6 段（稳定变体 ID）')
 const shortCode = generateCodeFromLines('luna', [
   { productId: 'p001', qty: 1, specs: { Colour: 'Black', Size: 'M' } },
   { productId: 'p003', qty: 2, specs: { Colour: 'Black', Size: 'M' } },
 ]).code
 
 check('前缀 zby-', shortCode.startsWith('zby-'), true)
-check('正好 5 段', shortCode.split('-')[1].split('.').length, 5)
-check('不含版本号', /^zby-\d\./.test(shortCode), false)
+check('正好 6 段', shortCode.split('-')[1].split('.').length, 6)
+check('带版本号 8', /^zby-8\./.test(shortCode), true)
 check('不含 guest', shortCode.includes('guest'), false)
 check('新码可解', decodeCode(shortCode).ok, true)
 check('解码后 ref 为空（纯匿名）', decodeCode(shortCode).ref, '')

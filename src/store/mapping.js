@@ -25,6 +25,7 @@
 import { PLACEHOLDER_IMAGE, normalizeVariantImages } from '../utils/variantImage.js'
 import { normalizeSoldOut } from '../utils/soldOut.js'
 import { normaliseBadgeColor } from '../utils/badge.js'
+import { normalizeVariantIds } from '../utils/variantIdentity.js'
 
 /**
  * 计算下一次保存时的稳定顺序（spec_order）。
@@ -94,6 +95,7 @@ function shared(product) {
     groupName: product?.groupName || '',
     image: product?.image || PLACEHOLDER_IMAGE,
     specOrder: product?.specOrder || {},
+    variantIds: normalizeVariantIds(product?.variantIds),
     tag: product?.tag || '',
     ...(product?.brandSort !== undefined ? { brand_sort: Number(product.brandSort) || 0 } : {}),
     specs: normalizeSpecs(product?.specs),
@@ -235,6 +237,7 @@ export function rowToProduct(row) {
       categoryPins: row.category_pins,
     groupName: row.group_name || '',
     specOrder: row.spec_order || {},
+    variantIds: normalizeVariantIds(row.variant_ids),
     freeOnly: row.free_only === true,
       /* 13-*.sql。没跑过迁移的库读回来是 `undefined` → `false`（常规秒杀），
        * 正好等于拆分之前的行为：所有秒杀都在同一个 Tab 里。 */
@@ -282,6 +285,7 @@ export function productToRow(product, { id, sortOrder } = {}) {
     image: product?.image || PLACEHOLDER_IMAGE,
     specs: normalizeSpecs(product?.specs),
     spec_order: product?.specOrder || {},
+    variant_ids: normalizeVariantIds(product?.variantIds),
     variant_images: normalizeVariantImages(product?.variantImages) || {},
     sold_out_variants: normalizeSoldOut(product?.soldOutVariants),
     hidden: product?.hidden === true,

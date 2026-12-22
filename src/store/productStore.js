@@ -128,6 +128,7 @@ const OPTIONAL_COLUMNS = [
   'deal_priority',
   'category_pins',
   'spec_order',
+  'variant_ids',
   'free_only',
   'group_name',
   'brand_id',
@@ -155,6 +156,7 @@ const ABSENT_HINTS = {
   deal_priority: { meaning: '「秒杀专区全部不置顶」', sql: 'supabase/11-sub-badge-deal-priority.sql' },
   category_pins: { meaning: '「分类内全部不置顶」', sql: 'supabase/23-category-pins.sql' },
   photo_count: { meaning: '「列表仍会带上变体图 JSON」', sql: 'supabase/15-photo-count.sql' },
+  variant_ids: { meaning: '「新 code 仍用哈希兜底，颜色改名暂不保留旧码」', sql: 'supabase/42-variant-ids.sql' },
 }
 
 /** Columns the database turned out not to have (yet). */
@@ -569,6 +571,7 @@ function rowFor(product, options) {
   if (missingColumns.has('free_only')) delete row.free_only
   if (missingColumns.has('group_name')) delete row.group_name
   if (missingColumns.has('spec_order')) delete row.spec_order
+  if (missingColumns.has('variant_ids')) delete row.variant_ids
   if (missingColumns.has('sold_out_variants')) delete row.sold_out_variants
   for (const column of DEAL_COLUMNS) if (missingColumns.has(column)) delete row[column]
   if (!accColumnAvailable) {

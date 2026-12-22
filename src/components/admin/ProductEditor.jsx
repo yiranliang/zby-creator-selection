@@ -34,6 +34,7 @@ import {
   normaliseTagList,
 } from '../../utils/badge.js'
 import { ACC_BADGE } from '../../utils/acc.js'
+import { nextVariantIds } from '../../utils/variantIdentity.js'
 import { parsePriorityInput } from '../../utils/batchOps.js'
 import { t } from '../../i18n/admin.js'
 import {
@@ -789,6 +790,7 @@ export default function ProductEditor({
       image: draft.image.trim() || './placeholders/placeholder.svg',
       specs,
       variantImages,
+      variantIds: nextVariantIds(product?.variantIds, product?.specs, specs, renamePlan),
       /* Pruned against the specs being saved: renaming a colour or removing a
        * size would otherwise leave marks pointing at combinations that no
        * longer exist, which inflates the "N / M sold out" count forever. */

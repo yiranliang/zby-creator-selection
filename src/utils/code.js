@@ -109,6 +109,7 @@ import { getProducts } from '../store/productStore.js'
 import { getAsinFor } from './asinStore.js'
 import { specPair } from './sku.js'
 import { resolveProductImage } from './variantImage.js'
+import { variantTokenFor, isValidVariantToken } from './variantIdentity.js'
 import { MAX_QTY, clampQty, sanitizeSpecs, isComplete } from './lines.js'
 
 /**
@@ -139,6 +140,8 @@ export const LEGACY_CODE_PREFIXES = ['sdm', 'aoysky']
 export const ACCEPTED_CODE_PREFIXES = [CODE_PREFIX, ...LEGACY_CODE_PREFIXES]
 
 const VERSION_COMPACT = '7'
+/* v8: stable variant tokens instead of option positions. */
+const VERSION_VARIANT = '8'
 
 /** Digits used by v7. Order matters only for uniqueness, not for sorting. */
 const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
@@ -353,16 +356,11 @@ export function generateCodeFromLines(ref, lines = []) {
   const refSlug = slugifyRef(ref)
   const idSegment = encodeIdSegment(sequence)
 
-  /* 4. options → one integer. Every line contributes one digit: its index in
-   *    the product's own cartesian product (colour × size). The digits are
-   *    packed in a single global radix so the decoder never needs to know a
-   *    product's layout to find where the next line starts — that is what keeps
-   *    the rest of the code readable when one product is deleted or edited. */
-  const coords = sequence.map((line) => comboDigitOf(line))
-  const radix = coords.reduce((max, coord) => Math.max(max, coord.count + 1), 1)
-  let packed = 0n
-  for (const coord of coords) packed = packed * BigInt(radix) + BigInt(coord.digit)
-  const specSegment = packed === 0n ? '_' : b62(packed)
+  /* 4. stable variant tokens. Each line carries the token of the selected
+   * variant instead of its position in the colour × size grid. Deleting or
+   * reordering another colour therefore leaves this line untouched. */
+  const tokenList = sequence.map((line) => variantTokenFor(line.product, line.specs))
+  const tokenSegment = tokenList.length ? tokenList.join('') : '_'
 
   /* 5. quantities — one "line:qty" pair per line that is not 1 unit */
   const sparseQty = sequence
@@ -371,21 +369,14 @@ export function generateCodeFromLines(ref, lines = []) {
   const qtySegment = sparseQty.length ? sparseQty.join(',') : '_'
 
   const tsSegment = b62(timestampSec)
-  /* fp 段是**两段拼起来**的 8 位：
-   *   前 4 位 校验和 —— 只由前 7 段算出，与目录无关（防手改、防截断）
-   *   后 4 位 选项指纹 —— 由商品当前的尺码/颜色表算出（防"规格表被改过"）
-   * 两者职责不同，缺一个都会出事：只有校验和，运营重排尺码表时旧码会静默
-   * 解成另一个尺码；只有指纹，删掉一个商品就没法验证、手改也拦不住。 */
-  /* 新格式（5 段）：ids . radix_specs . qty . ts . fp
-   * 版本号和红人代号都不再写进码里 —— 只剩一套逻辑，它们没有信息量。 */
-  const segments = [idSegment, `${b62(radix)}_${specSegment}`, qtySegment, tsSegment]
-  const bodyText = segments.join('.')
-  const fpSegment = `${checksumOf(bodyText)}${optionShapeFingerprintOf(sequence)}`
+  const segments = [VERSION_VARIANT, idSegment, tokenSegment, qtySegment, tsSegment]
+  const bodyText = [idSegment, tokenSegment, qtySegment, tsSegment].join('.')
+  const fpSegment = `${checksumOf(bodyText)}${checksumOf(tokenSegment)}`
 
   return {
     code: `${CODE_PREFIX}-${[...segments, fpSegment].join('.')}`,
     payload: {
-      version: Number(VERSION_COMPACT),
+      version: Number(VERSION_VARIANT),
       /* 纯匿名选款：码里不再有红人代号，这里恒为空串。 */
       ref: '',
       items: sequence.map((line) => ({
@@ -638,7 +629,7 @@ export function generateCode(ref, selection = {}, specs = {}) {
  * 前缀和版本号之间漏了一个连字符的码：sdm7.guest… → sdm-7.guest…
  *
  * 这不是"帮人猜码"，只是把一种**复制过程产生的**丢失补回来：所有版本号都是
- * 单个数字 1–7，而前缀后面紧跟数字在合法码里不可能出现，所以补上不会把两条
+ * 单个数字 1–8，而前缀后面紧跟数字在合法码里不可能出现，所以补上不会把两条
  * 不同的码混成一条。补完仍然要走完整的校验和检查。
  */
 export function repairedPrefixSeparator(trimmed) {
@@ -647,7 +638,7 @@ export function repairedPrefixSeparator(trimmed) {
     const head = text.slice(0, prefix.length)
     if (head.toUpperCase() !== prefix.toUpperCase()) continue
     const next = text.charAt(prefix.length)
-    if (/^[1-7]$/.test(next)) return `${head}-${text.slice(prefix.length)}`
+    if (/^[1-8]$/.test(next)) return `${head}-${text.slice(prefix.length)}`
   }
   return text
 }
@@ -761,6 +752,7 @@ export function decodeCode(code) {
   /* ── 新旧格式切分 ──
    * 老码第一段是版本号（1–7 的单个数字）；新码没有版本号，第一段是商品 ID 段，
    * 一定以 r / i 等模式字母开头且长度 ≥ 2，所以这条判据没有歧义。 */
+  if (parts[0] === VERSION_VARIANT) return decodeVariantCode(parts)
   if (!/^[1-7]$/.test(parts[0])) return decodeShort(parts)
 
   const version = parts[0]
@@ -913,6 +905,154 @@ function decodeShort(parts) {
   /* 新码是纯匿名选款：结果里不该冒出一个"guest"当红人代号。 */
   return result.ok ? { ...result, ref: '' } : result
 }
+
+/** Resolve one stored variant token against the product's current variants. */
+function specsForVariantToken(product, token) {
+  if (!isValidVariantToken(token)) return null
+  const count = comboCountOf(product)
+  for (let digit = 0; digit < count; digit += 1) {
+    const specs = specsFromDigit(product, digit)
+    if (!specs) continue
+    if (variantTokenFor(product, specs) === token) return specs
+  }
+  return null
+}
+
+/**
+ * v8: stable variant tokens.
+ * Layout: 8.{ids}.{tokens}.{qty}.{ts}.{fp}
+ *   tokens: 6 base62 chars per line, aligned with ids.
+ */
+function decodeVariantCode(parts) {
+  const fail = (error) => ({ ok: false, error })
+  if (parts.length !== 6) return fail('Malformed v8 code')
+  const [, idSegment, tokenSegment, qtySegment, tsSegment, fp] = parts
+  if (!/^[0-9A-Za-z]{8}$/.test(fp)) {
+    return fail('Code looks truncated — check the last characters')
+  }
+
+  const ids = decodeIdSegment(idSegment)
+  if (!ids || !ids.length) return fail('This code contains no selected items')
+
+  if (
+    !tokenSegment ||
+    tokenSegment.length !== ids.length * 6 ||
+    !/^[0-9A-Za-z]+$/.test(tokenSegment)
+  ) {
+    return fail('Malformed v8 variant segment')
+  }
+
+  const bodyText = [idSegment, tokenSegment, qtySegment, tsSegment].join('.')
+  if (checksumOf(bodyText) !== fp.slice(0, 4) || checksumOf(tokenSegment) !== fp.slice(4)) {
+    return fail('Code does not match — it may be mistyped or truncated. Check every character, or ask for a new code.')
+  }
+
+  const quantities = decodeQtySegment(qtySegment, ids.length)
+  if (!quantities) return fail('Malformed v8 quantities')
+
+  const products = getProducts()
+  const lookup = new Map(products.map((product, index) => [product.id, { product, index }]))
+  const byNumber = new Map()
+  for (const product of products) {
+    const match = /^p(\d+)$/.exec(product.id)
+    if (match) byNumber.set(Number(match[1]), product.id)
+  }
+
+  const items = []
+  const missing = []
+  const uncertain = []
+
+  ids.forEach((rawId, order) => {
+    const direct = lookup.get(rawId)
+    const match = /^p(\d+)$/.exec(rawId)
+    const fallback = direct ? null : byNumber.get(Number(match?.[1]))
+    const hit = direct || (fallback ? lookup.get(fallback) : null)
+    const id = hit ? hit.product.id : rawId
+    const qty = quantities[order]
+    const token = tokenSegment.slice(order * 6, order * 6 + 6)
+
+    if (!hit) {
+      missing.push(id)
+      items.push({
+        index: order,
+        catalogueIndex: -1,
+        id,
+        sku: '',
+        asin: '',
+        name: `已下架商品（${id}）`,
+        category: '',
+        image: MISSING_IMAGE,
+        qty,
+        specs: {},
+        specText: specTextOf({}),
+        hidden: false,
+        found: false,
+        missing: true,
+      })
+      return
+    }
+
+    let specs = {}
+    let variantLost = false
+    const resolved = specsForVariantToken(hit.product, token)
+    if (resolved) specs = resolved
+    else {
+      /* The selected variant was deleted after this code was issued. Never
+       * fall back to a positional guess — tell ops to check the line. */
+      variantLost = true
+      uncertain.push(id)
+    }
+
+    const sku = hit.product.sku || ''
+    const { colour, size } = specPair(specs)
+    items.push({
+      index: order,
+      catalogueIndex: hit.index,
+      id,
+      sku,
+      asin: variantLost ? '' : getAsinFor(sku, colour, size),
+      name: hit.product.name,
+      category: hit.product.category,
+      brandId: hit.product.brandId || '',
+      image: resolveProductImage(hit.product, specs),
+      qty,
+      specs,
+      specText: specTextOf(specs),
+      hidden: Boolean(hit.product.hidden),
+      freeOnly: Boolean(hit.product.freeOnly),
+      found: true,
+      missing: false,
+      variantUncertain: variantLost,
+    })
+  })
+
+  const warnings = []
+  if (missing.length) {
+    warnings.push(
+      `${missing.length} of ${ids.length} item(s) are no longer in the catalogue: ${missing.join(', ')}. ` +
+        'Their quantity is kept; the colour and size cannot be recovered from a v8 code.',
+    )
+  }
+  if (uncertain.length) {
+    warnings.push(
+      `The colour/size list of ${uncertain.length} style(s) changed after this code was generated. ` +
+        'Check the variant on those lines before ordering — the selected variant is no longer available.',
+    )
+  }
+
+  return buildResult({
+    version: 8,
+    legacy: false,
+    ref: '',
+    tsMs: (Number(from62(tsSegment) || 0n) || 0) * 1000,
+    items,
+    missing,
+    warnings,
+    optionsChanged: uncertain.length > 0,
+  })
+}
+
+
 
 function decodeCompact(parts, { checksumBody } = {}) {
   const fail = (error) => ({ ok: false, error })
