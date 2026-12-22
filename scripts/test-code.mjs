@@ -699,6 +699,7 @@ const changedResult = decodeCode(issuedCode)
  * 下标会被标成"待确认"，而不是悄悄解成另一个颜色。 */
 check('a catalogue edit does not invalidate an issued code', changedResult.ok, true)
 check('the affected line is flagged instead', changedResult.optionsChanged, true)
+check('old positional lines are marked uncertain, not trusted', changedResult.items[0].variantUncertain, true)
 check('with a warning', changedResult.warnings.some((w) => /changed/.test(w)), true)
 
 /* Shrinking the list can push the stored index out of range. The line must be

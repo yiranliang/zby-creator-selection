@@ -1203,6 +1203,15 @@ function decodeCompact(parts, { checksumBody } = {}) {
     }
   }
 
+  /* Old v7 codes still index by position. If the option shape changed, their
+   * digits may resolve to a different colour/size with no out-of-range signal;
+   * flag every found line for manual checking rather than trusting the guess. */
+  if (optionsChanged) {
+    for (const item of items) {
+      if (item.found) item.variantUncertain = true
+    }
+  }
+
   const warnings = []
   if (missing.length) {
     warnings.push(
