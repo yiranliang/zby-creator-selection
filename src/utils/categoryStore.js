@@ -180,6 +180,15 @@ export async function renameCategoryGroup(from, to) {
     .eq('brand_id', brandForWrite())
   if (moveError) throw new Error(moveError.message)
 
+  /* 分类归组现在已经直接存在 products.group_name；只改旧 categories 表会让
+   * 商品仍挂着旧组名，前台就会冒出一个后台已经不存在的分组。 */
+  const { error: productMoveError } = await client
+    .from('products')
+    .update({ group_name: newName })
+    .eq('group_name', oldName)
+    .eq('brand_id', brandForWrite())
+  if (productMoveError) throw new Error(productMoveError.message)
+
   await client.from('category_groups').delete().eq('name', oldName).eq('brand_id', brandForWrite())
 
   groupList = groupList.map((item) => (item === oldName ? newName : item))
@@ -202,6 +211,14 @@ export async function removeCategoryGroup(name) {
     .update({ group_name: '' })
     .eq('group_name', value)
     .eq('brand_id', brandForWrite())
+  /* 删分组时商品也要跟着离开该分组，否则前台还会从商品的 groupName 里把
+   * 这个已经删掉的分组“捡回来”显示。 */
+  const { error: productClearError } = await client
+    .from('products')
+    .update({ group_name: '' })
+    .eq('group_name', value)
+    .eq('brand_id', brandForWrite())
+  if (productClearError) throw new Error(productClearError.message)
   const { error } = await client
     .from('category_groups')
     .delete()
