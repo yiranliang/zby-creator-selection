@@ -244,6 +244,25 @@ const {
     hiddenGroups,
   } = useSettings()
   const campaignTabLabel = campaignTabLabelOf(dealsTabLabel)
+
+/* 面包屑自己也是吸顶的，但它的高度会随字号/换行变化。把实测高度写进
+ * CSS 变量，推荐区的吸顶标题才能贴在面包屑下方，而不是被它盖住。 */
+const breadcrumbBarRef = useRef(null)
+const [breadcrumbHeight, setBreadcrumbHeight] = useState(0)
+useEffect(() => {
+  const node = breadcrumbBarRef.current
+  if (!node) return undefined
+  const publish = () => {
+    const height = Math.round(node.getBoundingClientRect().height)
+    document.documentElement.style.setProperty('--breadcrumb-h', `${height}px`)
+    setBreadcrumbHeight(height)
+  }
+  publish()
+  if (typeof ResizeObserver !== 'function') return undefined
+  const observer = new ResizeObserver(publish)
+  observer.observe(node)
+  return () => observer.disconnect()
+}, [])
   /* 节日专区在导航上的名字来自 settings（`holiday_label`），换季时运营自己改。 */
   /* 主题系列命名：
    *   单品牌 → 用该品牌设置的名字（没设就是 Occasion）；

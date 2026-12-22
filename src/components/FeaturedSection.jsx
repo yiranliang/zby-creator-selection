@@ -90,7 +90,7 @@ export default function FeaturedSection({
       <div
         ref={headRef}
         className="-mx-5 mb-4 px-5 sm:-mx-8 sm:mb-5 sm:px-8 sticky z-20 bg-cream/95 pt-2 backdrop-blur-sm"
-        style={{ top: 'var(--site-nav-h, 0px)' }}
+        style={{ top: 'calc(var(--site-nav-h, 0px) + var(--breadcrumb-h, 0px))' }}
       >
         <h2 className="text-[26px] font-semibold leading-tight tracking-tight text-charcoal">
         <div className="flex items-start justify-between gap-3">
