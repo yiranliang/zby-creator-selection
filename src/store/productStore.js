@@ -91,7 +91,7 @@ export function subscribeCatalogueStatus(listener) {
  * payload until then. Without that, every save would fail with "column
  * badge_color does not exist" — and losing the ability to edit products is a far
  * worse outcome than losing the badge colour for a few minutes. */
-const BASE_COLUMNS = 'id, sku, name, category, image, specs, variant_images, hidden, tag, sort_order'
+const BASE_COLUMNS = 'id, sku, name, category, image, specs, variant_images, hidden, tag, sort_order, updated_at'
 /* Five separate columns for one feature: a database that has run 09-deal.sql
  * has all five, and one that has not has none, so they are discovered (and
  * stripped from writes) individually like every other optional column. The
@@ -742,12 +742,12 @@ export function isCatalogueLight() {
  */
 const detailInflight = new Map()
 
-export async function loadProduct(id) {
+export async function loadProduct(id, { force = false } = {}) {
   const key = String(id)
   const cached = cache.find((product) => String(product.id) === key)
 
   if (!isConfigured) return cached || null
-  if (cached && !partialIds.has(key)) return cached
+  if (!force && cached && !partialIds.has(key)) return cached
   if (detailInflight.has(key)) return detailInflight.get(key)
 
   const job = (async () => {
@@ -968,13 +968,20 @@ export async function updateProduct(id, patch, options = {}) {
   const { data: written, error } = await write.select('id, updated_at')
 
   if (error) throw new Error(error.message)
-  if (options.expectedUpdatedAt && (!written || written.length === 0)) {
-    const conflict = new Error('conflict')
-    conflict.code = 'conflict'
-    throw conflict
+  /* 不管有没有乐观锁，都必须确认数据库真的写到了行。Supabase 对
+   * 0 行命中的 UPDATE 不报错，只看 error 会把“没保存”显示成成功。 */
+  if (!written || written.length === 0) {
+    if (options.expectedUpdatedAt) {
+      const conflict = new Error('conflict')
+      conflict.code = 'conflict'
+      throw conflict
+    }
+    throw new Error('保存失败：数据库没有确认写入这行商品，请刷新后重试')
   }
 
-  patchCachedRow(id, row)
+  /* 把数据库返回的新 updated_at 一起写回缓存，否则连续保存第二次会被自己
+   * 的旧时间戳误判成冲突。 */
+  patchCachedRow(id, { ...row, updated_at: written[0]?.updated_at })
   /* Re-derive the order from `orderById`, which only the reorder writers touch.
    * A save never moves the row, so the number here is unchanged — a drag made
    * in another tab arrives through the realtime refetch, not through this call. */

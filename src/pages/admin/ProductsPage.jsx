@@ -263,7 +263,7 @@ export default function ProductsPage() {
     if (!product?.id) return
     setDetailState((prev) => ({ ...prev, id: product.id, loading: true, error: '' }))
     try {
-      const full = await loadProduct(product.id)
+      const full = await loadProduct(product.id, { force: true })
       setEditing((current) => (current && current.id === full.id ? full : current))
       /* 只在"这次加载还是当前这件商品"时才清骨架屏：连着点开两件商品时，
        * 前一件的结果不该把后一件的 loading 关掉。 */
@@ -284,11 +284,7 @@ export default function ProductsPage() {
     trackPresence({ editingSku: String(product.sku || '') })
     setEditing(product)
     setCreating(false)
-    if (isProductPartial(product.id)) {
-      hydrateEditor(product)
-      return
-    }
-    setDetailState({ id: '', loading: false, error: '' })
+    hydrateEditor(product)
   }
 
   /* ── 前台秒杀专区的展示名 ── */
@@ -805,14 +801,9 @@ export default function ProductsPage() {
       const prevBrand = String(editing?.brandId || '').trim()
       const brandMoved = Boolean(nextBrand && prevBrand && nextBrand !== prevBrand)
       if (brandMoved) await ensureCategoryForBrand(nextBrand, payload.category)
-        try {
-          await updateProduct(payload.id, payload, { expectedUpdatedAt: editing?.updatedAt })
-        } catch (error) {
-          if (error?.code !== 'conflict') throw error
-          /* 别人刚保存过：用最新时间戳重试一次，避免运营被一句"刷新后再试"卡死。 */
-          const fresh = await loadProduct(payload.id)
-          await updateProduct(payload.id, payload, { expectedUpdatedAt: fresh?.updatedAt })
-        }
+    /* 不做“带最新时间戳自动重试”：那会把别人刚保存的内容直接覆盖掉。
+     * 冲突时提示用户刷新后重新打开编辑器。 */
+    await updateProduct(payload.id, payload, { expectedUpdatedAt: editing?.updatedAt })
         const savedMsg = brandMoved
         ? `已移到「${brands.find((entry) => entry.id === nextBrand)?.name || nextBrand}」`
         : droppedTag
@@ -871,11 +862,12 @@ export default function ProductsPage() {
       trackPresence({ editingSku: null })
       setEditing(null)
       setCreating(false)
+      return true
     } catch (err) {
       if (err?.code === 'conflict') {
-        showToast?.('这个商品刚被其他人保存过，请刷新后再修改', 'error', 6000)
+        showToast?.('这个商品刚被其他人保存过，已刷新数据，请重新打开编辑器再保存', 'error', 6000)
         loadProducts({ silent: true, light: true }).catch(() => {})
-        return
+        return false
       }
       /* 最后一道：底层闸门仍然会拒绝"没加载完就写整行"（这是防丢图的红线）。
        * 但 UI 不把这句话当错误砸给运营 —— 重新补数据、把弹层留在原地，
@@ -883,9 +875,10 @@ export default function ProductsPage() {
       if (draft?.id && /完整数据/.test(err.message)) {
         showToast?.('商品数据刚刚被刷新，已重新加载，请再点一次保存', 'default', 4000)
         hydrateEditor(editing || draft)
-        return
+        return false
       }
       showToast?.(err.message, 'error')
+    return false
     }
   }
 

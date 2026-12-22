@@ -765,7 +765,7 @@ export default function ProductEditor({
         deleteDealSlotsBySku([sku]).catch(() => {})
       }
 
-      await onSave({
+      const saveResult = await onSave({
       id: product.id,
       sku,
       name: draft.name.trim() || sku,
@@ -823,6 +823,8 @@ export default function ProductEditor({
        * this. Empty when no option was renamed. */
       asinRenames: sku && asinsReady && renameNotes.length ? renameNotes : undefined,
       })
+    /* 保存失败时不要再补写额外分类、关掉编辑器 —— 让用户留在原地重试。 */
+    if (saveResult === false) return
 
       /* 额外分类单独一张表：主分类已经随商品写完了，这里补成员行。
        * 必须在 onSave 成功之后 —— 之前误放在 catch 里，等于"只有保存失败才写"，
