@@ -825,8 +825,11 @@ export function applyProductEvent(payload) {
 
 /** Load once, for callers that must not proceed without a catalogue. */
 export async function ensureCatalogue() {
-  if (status === 'ready' && cache.length) return cache
-  await loadProducts({ silent: status === 'ready' })
+  /* 后台商品列表用的是轻量目录（不含每个颜色的实拍图）。解码/查单必须拿
+   * 完整目录，否则颜色规格图会被主图顶替 —— 这正是解码清单里图片不对的原因。 */
+  const incomplete = lightMode || partialIds.size > 0
+  if (status === 'ready' && cache.length && !incomplete) return cache
+  await loadProducts({ silent: status === 'ready', light: false })
   return cache
 }
 
