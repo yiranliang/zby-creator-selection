@@ -56,10 +56,14 @@ export function parseBulkQuery(raw) {
   const tokens = []
   const seen = new Set()
   for (const part of text.split(SEPARATORS)) {
-    const token = part
+    let token = part
       .trim()
       .replace(/^["'“”‘’]+|["'“”‘’]+$/g, '')
       .trim()
+    /* 从表格里复制时，第一格常常带着“货号 / SKU”列名；它不是货号，
+     * 不能成为搜索词，否则多词模糊搜索会要求每个词都命中而整批搜不到。 */
+    if (/^(?:货号|sku|skus|款号|编号)[:：#]?$/i.test(token)) continue
+    token = token.replace(/^(?:货号|sku|skus|款号|编号)\s*[:：#]\s*/i, '').trim()
     if (!token) continue
     const key = token.toLowerCase()
     if (seen.has(key)) continue
