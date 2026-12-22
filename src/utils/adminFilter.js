@@ -24,6 +24,7 @@ import { matchesQuery } from './sku.js'
 import { soldOutSummary, combinationsOf } from './soldOut.js'
 import { dealWindow } from './deal.js'
 import { TAG_VIEW, matchesTagView, tagTokens } from './navViews.js'
+import { isAcc } from './acc.js'
 
 /* Splitting a pasted list. Beyond the four separators we document (newline,
  * space, comma, semicolon) this also takes tab and the full-width Chinese
@@ -114,6 +115,9 @@ export function isDealItem(product, now = Date.now()) {
 export const ALL_TAGS = 'all'
 export const NO_TAG = 'none'
 
+/** 后台标签筛选里的 ACC 视图（按 has_acc 开关，不是文本标签）。 */
+export const ACC_TAG = '__acc__'
+
 /**
  * 标签筛选：视图（New / Bestseller / Holiday）+ 自由文本。
  *
@@ -122,8 +126,10 @@ export const NO_TAG = 'none'
  * 两个条件是 AND。
  */
 function matchesTagFilter(product, tagView, tagQuery) {
-  if (tagView === NO_TAG) {
-    if (tagTokens(product).length) return false
+  if (tagView === ACC_TAG) {
+    if (!isAcc(product)) return false
+  } else if (tagView === NO_TAG) {
+    if (tagTokens(product).length || isAcc(product)) return false
   } else if (tagView === TAG_VIEW.HOLIDAY) {
     /* Holiday 在这个筛选器里**只认标签**：它是独立开关（`is_holiday`），归
      * 「分类 → 节日特选」。之前这里复用了 `matchesTagView`，于是节日开关

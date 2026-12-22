@@ -108,6 +108,7 @@ import {
 import { copyToClipboard, downloadText } from '../../utils/clipboard.js'
 import { skuOf, variantKey } from '../../utils/sku.js'
 import {ALL_CATEGORIES as ALL,
+  ACC_TAG,
   ALL_TAGS,
   DEAL_ITEMS,
   HOLIDAY_ITEMS,
@@ -439,7 +440,8 @@ export default function ProductsPage() {
       [TAG_VIEW.NEW]: products.filter((item) => matchesTagView(item, TAG_VIEW.NEW)).length,
       [TAG_VIEW.BESTSELLER]: products.filter((item) => matchesTagView(item, TAG_VIEW.BESTSELLER)).length,
       [TAG_VIEW.HOLIDAY]: products.filter((item) => matchesTagView(item, TAG_VIEW.HOLIDAY)).length,
-      [NO_TAG]: products.filter((item) => !String(item.tag || '').trim()).length,
+      [ACC_TAG]: products.filter((item) => item.hasAcc === true).length,
+      [NO_TAG]: products.filter((item) => !String(item.tag || '').trim() && item.hasAcc !== true).length,
     }),
     [products],
   )
@@ -474,6 +476,7 @@ export default function ProductsPage() {
       { value: ALL_TAGS, label: '全部', count: products.length },
       { value: TAG_VIEW.NEW, label: 'New', count: tagCounts[TAG_VIEW.NEW] || 0 },
       { value: TAG_VIEW.BESTSELLER, label: 'Bestseller', count: tagCounts[TAG_VIEW.BESTSELLER] || 0 },
+      { value: ACC_TAG, label: 'ACC', count: tagCounts[ACC_TAG] || 0 },
       { value: NO_TAG, label: '无标签', count: tagCounts[NO_TAG] || 0 },
     ]
 

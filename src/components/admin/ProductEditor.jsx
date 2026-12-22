@@ -29,9 +29,11 @@ import {
   BADGE_TEMPLATES,
   badgeStyle,
   badgeTemplateMatch,
+  MAX_TAGS,
   normaliseBadgeColor,
   normaliseTagList,
 } from '../../utils/badge.js'
+import { ACC_BADGE } from '../../utils/acc.js'
 import { parsePriorityInput } from '../../utils/batchOps.js'
 import { t } from '../../i18n/admin.js'
 import {
@@ -937,7 +939,9 @@ export default function ProductEditor({
     setComposerOpen(false)
   }
 
-  const previewTags = normaliseTagList(draft.tag).split(', ').filter(Boolean)
+  const previewTagList = normaliseTagList(draft.tag).split(', ').filter(Boolean)
+  /* ACC 也占一个标签位，卡片最多展示 3 枚。 */
+  const previewTags = draft.hasAcc ? previewTagList.slice(0, MAX_TAGS - 1) : previewTagList
 
   /* 卡片预览上的 "N colors · M sizes"：按两个轴各自的选项数量算。 */
   const previewCounts = (() => {

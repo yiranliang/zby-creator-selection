@@ -231,6 +231,16 @@ check(
 )
 check('a list of nothing but campaigns is empty', trustBadgesFor({ tag: 'Black Friday, 50% OFF' }), [])
 check('at most three badges', trustBadgesFor({ tag: 'A, B, C, D, E' }).length, 3)
+check(
+  'ACC is a fixed-colour badge',
+  trustBadgesFor({ tag: '', hasAcc: true }),
+  [{ text: 'ACC', value: '#7A5C1A', kind: 'acc' }],
+)
+check(
+  'ACC takes one of the three card slots',
+  trustBadgesFor({ tag: 'A, B, C', hasAcc: true }).map((b) => b.text),
+  ['ACC', 'A', 'B'],
+)
 
 /* 秒杀窗口本身不该凭空造出一枚标 —— 那正是这一轮要去掉的东西。 */
 check(

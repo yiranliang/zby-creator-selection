@@ -25,6 +25,7 @@
  */
 
 import {
+  ACC_TAG,
   ALL_CATEGORIES,
   ALL_TAGS,
   BULK_MIN_TOKENS,
@@ -311,6 +312,16 @@ check('new view', idsOf(filterProducts(tagged, { tagView: TAG_VIEW.NEW })), ['a'
 check('bestseller view', idsOf(filterProducts(tagged, { tagView: TAG_VIEW.BESTSELLER })), ['b', 'c'])
 check('holiday view', idsOf(filterProducts(tagged, { tagView: TAG_VIEW.HOLIDAY })), ['d'])
 check('no tag', idsOf(filterProducts(tagged, { tagView: NO_TAG })), ['e'])
+check(
+  'ACC view matches the has_acc switch',
+  idsOf(filterProducts([{ id: 'a', hasAcc: true, tag: '' }, { id: 'b', tag: 'New' }], { tagView: ACC_TAG })),
+  ['a'],
+)
+check(
+  'no tag excludes ACC products',
+  idsOf(filterProducts([{ id: 'a', hasAcc: true, tag: '' }, { id: 'b', tag: '' }], { tagView: NO_TAG })),
+  ['b'],
+)
 check('all tags is not a filter', filterProducts(tagged, { tagView: ALL_TAGS }).length, 5)
 check('tag text is case-insensitive', idsOf(filterProducts(tagged, { tagQuery: 'BEST' })), ['b', 'c'])
 check('tag text matches inside a word', idsOf(filterProducts(tagged, { tagQuery: 'oliday' })), ['d'])

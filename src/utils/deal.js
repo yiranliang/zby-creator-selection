@@ -871,18 +871,26 @@ function isHolidayWord(text) {
 }
 
 export function trustBadgesFor(product, { campaign = '', max = 3 } = {}) {
+  const badges = []
+  /* ACC 作为一个固定金底的标签参与展示，并占用 3 个标签位中的一个。 */
+  if (isAcc(product) && max > 0) {
+    badges.push({ text: ACC_BADGE.text, value: ACC_BADGE.value, kind: 'acc' })
+  }
   const raw = String(product?.tag ?? '').trim()
-  if (!raw) return []
+  if (!raw || badges.length >= max) return badges
   /* 一个 `tag` 列里可以写多枚：`Bestseller, New`（逗号 / 顿号 / 竖线都认）。
    * 分隔符是运营手写时最自然的表达，不需要为"多标签"再加一张表。 */
-  return raw
-    .split(/[,，、|]/)
-    .map((part) => part.trim())
-    .filter(Boolean)
-    /* 活动名不上卡片，但 Holiday 这类节日属性标要留下。 */
-    .filter((text) => !isCampaignLabel(text) && !isSameCampaign(text, campaign) && !isHolidayWord(text))
-    .slice(0, max)
-    .map((text) => ({ text, value: product?.badgeColor || '', kind: 'tag' }))
+  badges.push(
+    ...raw
+      .split(/[,，、|]/)
+      .map((part) => part.trim())
+      .filter(Boolean)
+      /* 活动名不上卡片，但 Holiday 这类节日属性标要留下。 */
+      .filter((text) => !isCampaignLabel(text) && !isSameCampaign(text, campaign) && !isHolidayWord(text))
+      .slice(0, max - badges.length)
+      .map((text) => ({ text, value: product?.badgeColor || '', kind: 'tag' })),
+  )
+  return badges
 }
 
 /**
