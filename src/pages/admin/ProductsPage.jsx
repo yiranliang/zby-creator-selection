@@ -3210,6 +3210,8 @@ const handleBulkVisibility = async (hidden) => {
         onConfirm={runImport}
               placeAtTop={importPlaceTop}
         onPlaceAtTopChange={setImportPlaceTop}
+asinFixes={asinFixes}
+onAsinFixChange={setAsinFixes}
 />
 
       <ImportResultDialog
@@ -3896,6 +3898,8 @@ function ImportPreviewDialog({
   brands,
   onCancel,
   onConfirm,
+  asinFixes = {},
+  onAsinFixChange,
 }) {
   if (!plan) return null
   const s = plan.summary
@@ -4086,7 +4090,7 @@ function ImportPreviewDialog({
                           <input
                             value={asinFixes[fixKey] ?? entry.asin}
                             onChange={(event) =>
-                              setAsinFixes((current) => ({ ...current, [fixKey]: event.target.value }))
+                              onAsinFixChange?.((current) => ({ ...current, [fixKey]: event.target.value }))
                             }
                             className="input-field min-w-0 flex-1 font-mono text-[12px]"
                             placeholder="正确的 ASIN"
