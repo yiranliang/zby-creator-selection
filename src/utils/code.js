@@ -109,7 +109,7 @@ import { getProducts } from '../store/productStore.js'
 import { getAsinFor } from './asinStore.js'
 import { specPair } from './sku.js'
 import { resolveProductImage } from './variantImage.js'
-import { variantTokenFor, isValidVariantToken } from './variantIdentity.js'
+import { variantTokenFor, variantTokenCandidates, isValidVariantToken } from './variantIdentity.js'
 import { MAX_QTY, clampQty, sanitizeSpecs, isComplete } from './lines.js'
 
 /**
@@ -913,7 +913,7 @@ function specsForVariantToken(product, token) {
   for (let digit = 0; digit < count; digit += 1) {
     const specs = specsFromDigit(product, digit)
     if (!specs) continue
-    if (variantTokenFor(product, specs) === token) return specs
+    if (variantTokenCandidates(product, specs).includes(token)) return specs
   }
   return null
 }

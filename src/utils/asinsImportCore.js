@@ -53,6 +53,8 @@
 export const VALUE_ALIASES = {
   // US size notation → the spelling the catalogue already uses.
   '2xl': 'XXL',
+  // Some sheets spell it in lower case; force both spellings to the catalogue's XXL.
+  xxl: 'XXL',
   // IB-SKU sheets say `Navy`, the catalogue has said `Navy Blue` for 18
   // products since the first import. Same colour; without this the storefront
   // would show two chips that mean one thing.

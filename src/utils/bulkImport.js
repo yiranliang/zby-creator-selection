@@ -96,8 +96,14 @@ export function parseSheetGrid(rows) {
    * 这里只把结果原样返回 —— 老调用方拿到的字段一个不少，多出的 image/title
    * 供"上新"时写进商品。 */
   const parsed = readSheet(rows, { allowMissingAsin: true })
+  /* 2XL / XXL 是同一个尺码：入口统一成目录里的 XXL，否则已有商品的
+   * 2XL 规格会被当成一个新尺码，再追加一个 XXL，ASIN 就对不上了。 */
+  const records = parsed.records.map((record) => ({
+    ...record,
+    size: normaliseImportedSize(record.size),
+  }))
   return {
-    records: parsed.records,
+    records,
     rejected: parsed.rejected,
     blankRows: parsed.blankRows,
     headerLooksRight: parsed.headerLooksRight,

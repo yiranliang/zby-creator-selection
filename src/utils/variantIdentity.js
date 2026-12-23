@@ -74,11 +74,42 @@ export function normalizeVariantIds(value) {
   return out
 }
 
+/** Size spellings that mean the same variant in old codes. */
+const SIZE_ALIAS_GROUP = new Set(['2xl', 'xxl'])
+
+/** Every spelling of a specs key that should match the same variant. */
+function aliasSpecVariants(specs) {
+  let variants = [{ ...(specs || {}) }]
+  for (const [type, value] of Object.entries(specs || {})) {
+    if (!SIZE_ALIAS_GROUP.has(String(value).toLowerCase())) continue
+    const spellings = ['2XL', '2xl', 'XXL', 'xxl']
+    variants = variants.flatMap((current) =>
+      spellings.map((spelling) => ({ ...current, [type]: spelling })),
+    )
+  }
+  return variants
+}
+
 /** Token for one variant of a product: persisted map first, hash fallback. */
 export function variantTokenFor(product, specs) {
   const key = variantIdentityKey(specs)
   const stored = normalizeVariantIds(product?.variantIds)[key]
   return stored || stableVariantToken(key)
+}
+
+/**
+ * Tokens that should resolve this variant when decoding an old code:
+ * the canonical token plus tokens for 2XL/XXL spellings (old sheets and codes
+ * used both). Used only by the decoder — new codes encode the canonical token.
+ */
+export function variantTokenCandidates(product, specs) {
+  const map = normalizeVariantIds(product?.variantIds)
+  const tokens = new Set()
+  for (const variant of aliasSpecVariants(specs)) {
+    const key = variantIdentityKey(variant)
+    tokens.add(map[key] || stableVariantToken(key))
+  }
+  return [...tokens]
 }
 
 function cartesianSpecs(specs) {
@@ -128,6 +159,16 @@ export function nextVariantIds(previousIds, previousSpecs, nextSpecs, renamePlan
       /* Rename preservation must also work for products whose map has not been
        * persisted yet: the old code carried the deterministic fallback token. */
       if (oldKey !== key) token = previous[oldKey] || stableVariantToken(oldKey)
+      /* 2XL → XXL canonicalisation: keep a mapped old token if one exists. */
+      if (!token) {
+        for (const variant of aliasSpecVariants(specs)) {
+          const aliasKey = variantIdentityKey(variant)
+          if (aliasKey !== key && previous[aliasKey]) {
+            token = previous[aliasKey]
+            break
+          }
+        }
+      }
     }
     out[key] = token || stableVariantToken(key)
   }

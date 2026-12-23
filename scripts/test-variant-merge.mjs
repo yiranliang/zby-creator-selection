@@ -15,7 +15,7 @@ import {
   mergeOptionAsins,
   rekeyOnAxis,
 } from '../src/utils/variantMerge.js'
-import { normaliseImportedSize } from '../src/utils/bulkImport.js'
+import { normaliseImportedSize, parseSheetGrid } from '../src/utils/bulkImport.js'
 
 let passed = 0
 let failed = 0
@@ -137,6 +137,15 @@ check('an ordinary size is untouched', normaliseImportedSize('M'), 'M')
 check('a numeric size is untouched', normaliseImportedSize('10'), '10')
 check('empty stays empty', normaliseImportedSize(''), '')
 check('undefined does not throw', normaliseImportedSize(undefined), '')
+check('XXL stays XXL', normaliseImportedSize('XXL'), 'XXL')
+check('lower-case xxl becomes XXL', normaliseImportedSize('xxl'), 'XXL')
+const importedXxl = parseSheetGrid([
+  ['货号', 'asin', '颜色', '尺寸'],
+  ['P1', 'B0AAAAAAAA', 'Black', '2XL'],
+  ['P1', 'B0AAAAAAAB', 'Black', 'XXL'],
+])
+check('the sheet 2XL row is stored as XXL', importedXxl.records[0].size, 'XXL')
+check('the sheet XXL row stays XXL', importedXxl.records[1].size, 'XXL')
 
 console.log(
   `\n${failed === 0 ? '✓ ALL PASSED' : '✗ FAILURES'}: ${passed} passed, ${failed} failed\n`,

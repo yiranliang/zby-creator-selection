@@ -798,6 +798,30 @@ check('and the renamed variant is not flagged', afterRename.optionsChanged, fals
 
 setProducts(original)
 
+/* ── 21c. A 2XL variant keeps decoding after it is canonicalised to XXL ── */
+console.log('\n[21c] 2XL/XXL alias tokens')
+const xxlBefore = {
+  id: 'p901',
+  sku: 'STABLE-901',
+  name: 'Two XL Test',
+  category: 'Tops',
+  image: './placeholders/placeholder.svg',
+  specs: { Colour: ['Black'], Size: ['S', '2XL'] },
+}
+setProducts([xxlBefore])
+const twoXlCode = generateCodeFromLines('luna', [
+  { productId: 'p901', qty: 1, specs: { Colour: 'Black', Size: '2XL' } },
+]).code
+setProducts([{ ...xxlBefore, specs: { Colour: ['Black'], Size: ['S', 'XXL'] } }])
+const twoXlDecoded = decodeCode(twoXlCode)
+check('old 2XL code resolves to XXL after cleanup', twoXlDecoded.items[0].specs, {
+  Colour: 'Black',
+  Size: 'XXL',
+})
+check('and is not flagged as missing a variant', twoXlDecoded.items[0].variantUncertain, false)
+
+setProducts(original)
+
 /* ── 22. 校验和：任何手改都必须整条拒绝 ──
    线上事故：一条被截断的码（fp 只有 3 位）会提示"少了字母"，但**随手补一个
    字母**就能解析出商品 —— 因为旧版失配只记 warning。现在两种校验（整串校验
